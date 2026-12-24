@@ -96,7 +96,6 @@
 
       .app-shell {
         position: relative;
-        z-index: 1;
         max-width: 1180px;
         margin: 0 auto;
         padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
@@ -1034,18 +1033,389 @@
         min-height: 18px;
       }
 
-      @media (max-width: 640px) {
-        .seg-btn {
-          padding: 8px 10px;
+      /* Desktop-only vs Mobile-only helpers */
+      .mobile-list-btn,
+      .mobile-bucket-corner,
+      .sheet-handle-bar,
+      .sheet-backdrop,
+      .bucket-close-btn {
+        display: none;
+      }
+
+      .sheet-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 34;
+        background: rgba(3, 8, 15, 0.58);
+        backdrop-filter: blur(4px);
+      }
+
+      .sheet-backdrop.show {
+        display: block;
+      }
+
+      /* =======================================================
+         NATIVE FULLSCREEN MOBILE LAYOUT (<= 768px)
+         ======================================================= */
+      @media (max-width: 768px) {
+        html,
+        body {
+          height: 100dvh;
+          overflow: hidden;
+        }
+
+        .app-shell {
+          padding: 0;
+          gap: 0;
+          height: 100dvh;
+          max-width: none;
+          pointer-events: none;
+        }
+
+        /* Fullscreen Map Viewport */
+        .map-panel {
+          position: static;
+          padding: 0;
+          border: none !important;
+          border-radius: 0;
+          background: transparent !important;
+          box-shadow: none !important;
+          backdrop-filter: none;
+          gap: 0;
+          pointer-events: none;
+        }
+
+        .map-viewport {
+          position: fixed;
+          inset: 0;
+          width: 100vw;
+          height: 100dvh;
+          border-radius: 0;
+          border: none;
+          z-index: 1;
+          pointer-events: auto;
+        }
+
+        body.vip-noel .map-viewport {
+          box-shadow:
+            inset 0 0 38px rgba(251, 191, 36, 0.34),
+            inset 0 0 88px rgba(245, 158, 11, 0.2);
+        }
+
+        /* Top Floating HUD: Active Progress Pill + User Pill (normal flex flow, never overlaps) */
+        .top-panel {
+          position: relative;
+          z-index: 15;
+          padding: max(10px, env(safe-area-inset-top)) 10px 0;
+          border: none !important;
+          background: transparent !important;
+          box-shadow: none !important;
+          backdrop-filter: none;
+          gap: 8px;
+          pointer-events: none;
+        }
+
+        .brand {
+          display: none;
+        }
+
+        .progress-grid {
+          order: -1;
+          grid-template-columns: 1fr;
+          pointer-events: auto;
+        }
+
+        /* Show ONLY the active map's progress bar at the top */
+        body[data-active-map="usa"] #worldProgressCard {
+          display: none;
+        }
+        body[data-active-map="world"] #usaProgressCard {
+          display: none;
+        }
+
+        .progress-card {
+          padding: 10px 14px;
+          border-radius: 18px;
+          background: rgba(8, 17, 30, 0.78);
+          border: 1px solid var(--border-strong);
+          backdrop-filter: blur(16px);
+          box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+        }
+
+        body.vip-noel .progress-card {
+          background: rgba(28, 21, 7, 0.82);
+          border-color: rgba(251, 191, 36, 0.45);
+        }
+
+        .progress-head {
+          margin-bottom: 6px;
+        }
+
+        .progress-label {
           font-size: 0.78rem;
         }
-        .map-viewport {
-          height: clamp(270px, 46vh, 420px);
+
+        .progress-score {
+          font-size: 0.78rem;
+        }
+
+        .bar-track {
+          height: 9px;
+        }
+
+        .progress-breakdown {
+          margin-top: 6px;
+          gap: 10px;
+          font-size: 0.69rem;
+        }
+
+        /* Second Floating Row: Map Switcher Pill (left) + User & Theme Pills (right) */
+        .header-row {
+          justify-content: flex-end;
+          pointer-events: none;
+        }
+
+        .profile-controls {
+          pointer-events: auto;
+          gap: 6px;
+          margin-left: auto;
+        }
+
+        .sync-pill {
+          padding: 6px 9px;
+          font-size: 0.68rem;
+          backdrop-filter: blur(14px);
+          background: rgba(8, 17, 30, 0.78);
+        }
+
+        .user-btn {
+          padding: 7px 12px;
+          font-size: 0.76rem;
+          backdrop-filter: blur(14px);
+          box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .toolbar {
+          position: relative;
+          padding: 8px 10px 0;
+          z-index: 20;
+          pointer-events: none;
+          justify-content: space-between;
+        }
+
+        .segmented {
+          pointer-events: auto;
+          padding: 3px;
+          border-radius: 999px;
+          background: rgba(8, 17, 30, 0.8);
+          border: 1px solid var(--border-strong);
+          backdrop-filter: blur(16px);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+        }
+
+        .seg-btn {
+          padding: 7px 11px;
+          font-size: 0.74rem;
+          border-radius: 999px;
+        }
+
+        .theme-control {
+          pointer-events: auto;
+        }
+
+        .theme-btn {
+          padding: 7px 12px;
+          border-radius: 999px;
+          font-size: 0.74rem;
+          background: rgba(8, 17, 30, 0.8);
+          backdrop-filter: blur(16px);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+        }
+
+        .theme-popover {
+          position: fixed;
+          top: auto;
+          bottom: calc(max(18px, env(safe-area-inset-bottom)) + 56px);
+          left: 12px;
+          right: 12px;
+          width: auto;
+          max-height: 68dvh;
+          overflow-y: auto;
+          z-index: 39;
+        }
+
+        /* Compact Floating Zoom Controls on Bottom-Right */
+        .zoom-controls {
+          right: 12px;
+          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
+          gap: 6px;
+        }
+
+        .zoom-btn {
+          width: 38px;
+          height: 38px;
+          border-radius: 999px;
+          background: rgba(8, 17, 30, 0.82);
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+        }
+
+        /* Centered Floating "List" Pill at Bottom */
+        .mobile-list-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          position: fixed;
+          left: 50%;
+          bottom: max(16px, env(safe-area-inset-bottom));
+          transform: translateX(-50%);
+          z-index: 17;
+          appearance: none;
+          padding: 11px 22px;
+          border-radius: 999px;
+          background: rgba(10, 21, 37, 0.88);
+          border: 1px solid var(--border-strong);
+          color: var(--text);
+          font-family: inherit;
+          font-size: 0.88rem;
+          font-weight: 700;
+          backdrop-filter: blur(18px);
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+          cursor: pointer;
+        }
+
+        body.vip-noel .mobile-list-btn {
+          background: rgba(32, 23, 7, 0.9);
+          border-color: rgba(251, 191, 36, 0.5);
+          color: #fef3c7;
+        }
+
+        /* Bottom Sheet Drawer for List on Mobile */
+        .list-section {
+          display: none;
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 38;
+          pointer-events: auto;
+          max-height: 76dvh;
+          padding: 10px 14px max(18px, env(safe-area-inset-bottom));
+          border-top: 1px solid var(--border-strong);
+          border-radius: 24px 24px 0 0;
+          background: rgba(9, 19, 34, 0.96);
+          backdrop-filter: blur(22px);
+          box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+        }
+
+        .list-section.sheet-open {
+          display: flex;
+        }
+
+        .sheet-handle-bar {
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding-bottom: 6px;
+        }
+
+        .sheet-handle-pill {
+          width: 40px;
+          height: 4px;
+          border-radius: 999px;
+          background: rgba(255, 255, 255, 0.28);
+          margin: 0 auto;
+        }
+
+        .sheet-close-btn {
+          appearance: none;
+          border: none;
+          background: rgba(255, 255, 255, 0.08);
+          color: var(--text);
+          font-family: inherit;
+          font-size: 0.76rem;
+          font-weight: 700;
+          padding: 6px 12px;
+          border-radius: 999px;
+          cursor: pointer;
+        }
+
+        .chips-grid {
+          max-height: 50dvh;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        /* Noel VIP Peeking Bucket Emoji Button (NO pill, NO border, just peeking out bottom-left corner) */
+        .mobile-bucket-corner {
+          display: block;
+          position: fixed;
+          left: -4px;
+          bottom: max(-4px, calc(env(safe-area-inset-bottom) - 4px));
+          z-index: 18;
+          appearance: none;
+          background: transparent;
+          border: none;
+          padding: 8px 12px 4px 6px;
+          font-size: 2.35rem;
+          line-height: 1;
+          cursor: pointer;
+          transform: rotate(12deg);
+          filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.55));
+          transition: transform 0.2s ease;
+        }
+
+        .mobile-bucket-corner:active {
+          transform: rotate(4deg) scale(1.1);
+        }
+
+        .mobile-bucket-corner[hidden] {
+          display: none;
+        }
+
+        /* Noel VIP Bucket List opens as a full bottom-sheet modal on mobile */
+        .bucket-panel {
+          display: none;
+          position: fixed;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          z-index: 39;
+          pointer-events: auto;
+          max-height: 85dvh;
+          border-radius: 24px 24px 0 0;
+          padding: 16px 14px max(20px, env(safe-area-inset-bottom));
+          overflow-y: auto;
+        }
+
+        .bucket-panel.sheet-open {
+          display: flex;
+        }
+
+        .bucket-close-btn {
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          appearance: none;
+          border: 1px solid rgba(253, 224, 71, 0.4);
+          background: rgba(251, 191, 36, 0.16);
+          color: #fef3c7;
+          font-family: inherit;
+          font-size: 0.8rem;
+          font-weight: 700;
+          padding: 8px 12px;
+          border-radius: 10px;
+          cursor: pointer;
+        }
+
+        .firebase-banner {
+          pointer-events: auto;
+          font-size: 0.72rem;
+          padding: 8px 10px;
         }
       }
     </style>
   </head>
-  <body>
+  <body data-active-map="usa">
     <div class="app-shell">
       <!-- Top Bar + America 50-State Progress Bar -->
       <header class="top-panel">
@@ -1074,7 +1444,7 @@
 
         <div class="progress-grid">
           <!-- America 50-State Completion Progress Bar -->
-          <div class="progress-card">
+          <div class="progress-card" id="usaProgressCard">
             <div class="progress-head">
               <span class="progress-label">🇺🇸 Completing America (50 States)</span>
               <span class="progress-score" id="usaScoreLabel">0 / 50 (0%)</span>
@@ -1091,7 +1461,7 @@
           </div>
 
           <!-- World Countries Progress Bar -->
-          <div class="progress-card">
+          <div class="progress-card" id="worldProgressCard">
             <div class="progress-head">
               <span class="progress-label">🌍 World Explorer</span>
               <span class="progress-score" id="worldScoreLabel">0 / — (0%)</span>
@@ -1182,6 +1552,10 @@
                   <button type="button" class="bg-preset-btn" data-bg="forest">Emerald Night</button>
                   <button type="button" class="bg-preset-btn" data-bg="plum">Midnight Plum</button>
                   <button type="button" class="bg-preset-btn" data-bg="slate">Warm Slate</button>
+                  <button type="button" class="bg-preset-btn" data-bg="aurora">Aurora Lights</button>
+                  <button type="button" class="bg-preset-btn" data-bg="sunset">Coral Sunset</button>
+                  <button type="button" class="bg-preset-btn" data-bg="cyber">Neon Grid</button>
+                  <button type="button" class="bg-preset-btn" data-bg="atlas">Vintage Atlas</button>
                 </div>
               </div>
 
@@ -1203,8 +1577,13 @@
           </div>
         </div>
 
-        <!-- Searchable List for Easy Mobile Tapping (especially small states & islands) -->
-        <div class="list-section">
+        <!-- Searchable List (Bottom Sheet on Mobile, Inline on Desktop) -->
+        <div class="list-section" id="listSection">
+          <div class="sheet-handle-bar">
+            <span style="width: 52px;"></span>
+            <span class="sheet-handle-pill"></span>
+            <button type="button" class="sheet-close-btn" id="closeListBtn">Done</button>
+          </div>
           <div class="list-toolbar">
             <input
               type="search"
@@ -1243,6 +1622,7 @@
             >
               Open Map Site ↗
             </a>
+            <button type="button" class="bucket-close-btn" id="closeBucketBtn">Close</button>
           </div>
         </div>
         <div class="bucket-embed-wrap" id="bucketEmbedWrap" hidden>
@@ -1257,6 +1637,28 @@
         </div>
       </section>
     </div>
+
+    <!-- Mobile Floating Controls -->
+    <div class="sheet-backdrop" id="sheetBackdrop"></div>
+    <button type="button" class="mobile-list-btn" id="mobileListBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path
+          d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </svg>
+      <span>List</span>
+    </button>
+    <button
+      type="button"
+      class="mobile-bucket-corner"
+      id="mobileBucketBtn"
+      title="Noel's Bucket List Map"
+      aria-label="Open Noel's Bucket List Map"
+      hidden
+    >🪣</button>
 
     <div class="map-tooltip" id="mapTooltip"></div>
 
@@ -1376,6 +1778,28 @@
           slate: {
             pageBg: "radial-gradient(circle at 18% 12%, #292524 0%, #141211 58%, #090808 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #23201e 0%, #110f0e 100%)"
+          },
+          aurora: {
+            pageBg:
+              "radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28) 0%, transparent 45%), radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.26) 0%, transparent 42%), linear-gradient(160deg, #061a23 0%, #092629 48%, #0e1028 100%)",
+            mapOcean:
+              "radial-gradient(circle at 30% 25%, rgba(20, 184, 166, 0.2) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(124, 58, 237, 0.16) 0%, transparent 50%), #071923"
+          },
+          sunset: {
+            pageBg:
+              "radial-gradient(circle at 78% 16%, rgba(244, 63, 94, 0.26) 0%, transparent 45%), radial-gradient(circle at 18% 24%, rgba(245, 158, 11, 0.2) 0%, transparent 45%), linear-gradient(165deg, #271024 0%, #1a1026 52%, #0e0b1a 100%)",
+            mapOcean:
+              "radial-gradient(circle at 50% 30%, rgba(244, 63, 94, 0.16) 0%, transparent 55%), #160e20"
+          },
+          cyber: {
+            pageBg:
+              "radial-gradient(circle at 50% 10%, rgba(6, 182, 212, 0.24) 0%, transparent 48%), linear-gradient(180deg, #050b1f 0%, #090624 55%, #040512 100%)",
+            mapOcean:
+              "radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.14) 0%, transparent 60%), #06091b"
+          },
+          atlas: {
+            pageBg: "radial-gradient(circle at 25% 15%, #33271e 0%, #1c1510 56%, #0f0b08 100%)",
+            mapOcean: "radial-gradient(circle at 50% 45%, #2a2018 0%, #16100b 100%)"
           }
         };
 
@@ -1416,6 +1840,13 @@
         const toggleEmbedBtn = document.getElementById("toggleEmbedBtn");
         const bucketEmbedWrap = document.getElementById("bucketEmbedWrap");
         const bucketMapIframe = document.getElementById("bucketMapIframe");
+        const closeBucketBtn = document.getElementById("closeBucketBtn");
+
+        const listSection = document.getElementById("listSection");
+        const sheetBackdrop = document.getElementById("sheetBackdrop");
+        const mobileListBtn = document.getElementById("mobileListBtn");
+        const closeListBtn = document.getElementById("closeListBtn");
+        const mobileBucketBtn = document.getElementById("mobileBucketBtn");
 
         const usaScoreLabel = document.getElementById("usaScoreLabel");
         const usaVisitedBar = document.getElementById("usaVisitedBar");
@@ -1488,8 +1919,19 @@
           root.setProperty("--unvisited-hover", lightenHex(t.unvisited, 22));
 
           const preset = BG_PRESETS[t.bg] || BG_PRESETS.ocean;
-          root.setProperty("--page-bg", preset.pageBg);
-          root.setProperty("--map-ocean", preset.mapOcean);
+          if (isNoelVip() && t.bg === "ocean") {
+            root.setProperty(
+              "--page-bg",
+              "radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.24) 0%, transparent 45%), radial-gradient(circle at 82% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 42%), linear-gradient(135deg, #1b1404 0%, #2f2206 38%, #181103 70%, #2a1e06 100%)"
+            );
+            root.setProperty(
+              "--map-ocean",
+              "radial-gradient(circle at 50% 45%, rgba(62, 45, 11, 0.72) 0%, rgba(21, 15, 4, 0.86) 100%)"
+            );
+          } else {
+            root.setProperty("--page-bg", preset.pageBg);
+            root.setProperty("--map-ocean", preset.mapOcean);
+          }
 
           colorVisited.value = t.visited;
           colorLayover.value = t.layover;
@@ -1500,11 +1942,19 @@
           });
         }
 
+        function closeMobileSheets() {
+          listSection.classList.remove("sheet-open");
+          bucketListSection.classList.remove("sheet-open");
+          sheetBackdrop.classList.remove("show");
+        }
+
         function applyVipExperience() {
           const vip = isNoelVip();
           document.body.classList.toggle("vip-noel", vip);
           bucketListSection.hidden = !vip;
+          mobileBucketBtn.hidden = !vip;
           if (!vip) {
+            closeMobileSheets();
             bucketEmbedWrap.hidden = true;
             bucketMapIframe.removeAttribute("src");
             toggleEmbedBtn.textContent = "Show Bucket List Map";
@@ -1512,6 +1962,7 @@
           if (currentUser) {
             userLabel.textContent = vip ? "★ VIP Noel" : currentUser.displayName;
           }
+          applyTheme(profileData.theme);
         }
 
         // === Firebase Realtime Database REST Integration ===
@@ -1942,6 +2393,7 @@
         document.querySelectorAll("[data-map]").forEach((btn) => {
           btn.addEventListener("click", () => {
             activeMap = btn.dataset.map;
+            document.body.setAttribute("data-active-map", activeMap);
             document.querySelectorAll("[data-map]").forEach((b) => {
               const isAct = b === btn;
               b.classList.toggle("active", isAct);
@@ -1954,6 +2406,30 @@
             renderChips();
           });
         });
+
+        // Mobile Bottom Sheets ("List" & Noel's Peeking Bucket Button)
+        mobileListBtn.addEventListener("click", () => {
+          closeMobileSheets();
+          listSection.classList.add("sheet-open");
+          sheetBackdrop.classList.add("show");
+        });
+
+        closeListBtn.addEventListener("click", closeMobileSheets);
+        sheetBackdrop.addEventListener("click", closeMobileSheets);
+
+        mobileBucketBtn.addEventListener("click", () => {
+          if (!isNoelVip()) return;
+          closeMobileSheets();
+          bucketListSection.classList.add("sheet-open");
+          sheetBackdrop.classList.add("show");
+          bucketEmbedWrap.hidden = false;
+          if (!bucketMapIframe.getAttribute("src")) {
+            bucketMapIframe.setAttribute("src", bucketMapIframe.dataset.src);
+          }
+          toggleEmbedBtn.textContent = "Hide Bucket List Map";
+        });
+
+        closeBucketBtn.addEventListener("click", closeMobileSheets);
 
         // Theme Popup Controls
         themeToggleBtn.addEventListener("click", (e) => {
