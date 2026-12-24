@@ -9,7 +9,9 @@
       content="Interactive USA 50-state and World travel tracker with visited and layover tracking saved to your profile."
     />
     <link rel="canonical" href="https://flynewwings.me/map" />
-    <meta name="theme-color" content="#08121e" />
+    <meta name="theme-color" content="#07111d" id="metaThemeColor" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <link
       rel="icon"
       type="image/svg+xml"
@@ -39,6 +41,7 @@
         --unvisited-hover: #274266;
         --accent: #38bdf8;
         --danger: #f87171;
+        --bg-solid: #07111d;
         --page-bg: radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%);
         --map-ocean: radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%);
       }
@@ -57,18 +60,20 @@
         min-height: 100%;
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: var(--text);
-        background: var(--page-bg);
+        background-color: var(--bg-solid);
+        background-image: var(--page-bg);
         background-attachment: fixed;
-        transition: background 0.35s ease;
+        transition: background-color 0.35s ease;
       }
 
       /* Noel VIP Gold Shiny Experience */
       html:has(body.vip-noel) {
-        background: #181103;
+        background-color: #1b1404;
       }
 
       body.vip-noel {
         min-height: 100dvh;
+        --bg-solid: #1b1404;
         --page-bg:
           radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.24) 0%, transparent 45%),
           radial-gradient(circle at 82% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 42%),
@@ -1038,7 +1043,8 @@
       .mobile-bucket-corner,
       .sheet-handle-bar,
       .sheet-backdrop,
-      .bucket-close-btn {
+      .bucket-close-btn,
+      .chip-abbr-only {
         display: none;
       }
 
@@ -1060,15 +1066,24 @@
       @media (max-width: 768px) {
         html,
         body {
-          height: 100dvh;
+          position: fixed;
+          inset: 0;
+          width: 100%;
+          height: 100%;
           overflow: hidden;
+          overscroll-behavior: none;
+          background-color: var(--bg-solid);
         }
 
         .app-shell {
+          position: fixed;
+          inset: 0;
           padding: 0;
           gap: 0;
-          height: 100dvh;
+          width: 100%;
+          height: 100%;
           max-width: none;
+          overflow: hidden;
           pointer-events: none;
         }
 
@@ -1088,12 +1103,22 @@
         .map-viewport {
           position: fixed;
           inset: 0;
-          width: 100vw;
-          height: 100dvh;
+          width: 100%;
+          height: 100%;
           border-radius: 0;
           border: none;
+          background-color: var(--bg-solid);
           z-index: 1;
+          touch-action: none;
           pointer-events: auto;
+        }
+
+        .map-viewport svg {
+          touch-action: none;
+        }
+
+        .state-abbr {
+          font-size: 11px;
         }
 
         body.vip-noel .map-viewport {
@@ -1102,7 +1127,7 @@
             inset 0 0 88px rgba(245, 158, 11, 0.2);
         }
 
-        /* Top Floating HUD: Active Progress Pill + User Pill (normal flex flow, never overlaps) */
+        /* Top Floating HUD: Active Progress Pill + User Pill */
         .top-panel {
           position: relative;
           z-index: 15;
@@ -1134,42 +1159,42 @@
         }
 
         .progress-card {
-          padding: 10px 14px;
+          padding: 11px 14px;
           border-radius: 18px;
-          background: rgba(8, 17, 30, 0.78);
+          background: rgba(8, 17, 30, 0.8);
           border: 1px solid var(--border-strong);
           backdrop-filter: blur(16px);
           box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
         }
 
         body.vip-noel .progress-card {
-          background: rgba(28, 21, 7, 0.82);
+          background: rgba(28, 21, 7, 0.84);
           border-color: rgba(251, 191, 36, 0.45);
         }
 
         .progress-head {
-          margin-bottom: 6px;
+          margin-bottom: 7px;
         }
 
         .progress-label {
-          font-size: 0.78rem;
+          font-size: 0.92rem;
         }
 
         .progress-score {
-          font-size: 0.78rem;
+          font-size: 0.94rem;
         }
 
         .bar-track {
-          height: 9px;
+          height: 11px;
         }
 
         .progress-breakdown {
-          margin-top: 6px;
+          margin-top: 7px;
           gap: 10px;
-          font-size: 0.69rem;
+          font-size: 0.8rem;
         }
 
-        /* Second Floating Row: Map Switcher Pill (left) + User & Theme Pills (right) */
+        /* Second Floating Row: User & Sync Pills */
         .header-row {
           justify-content: flex-end;
           pointer-events: none;
@@ -1177,20 +1202,20 @@
 
         .profile-controls {
           pointer-events: auto;
-          gap: 6px;
+          gap: 7px;
           margin-left: auto;
         }
 
         .sync-pill {
-          padding: 6px 9px;
-          font-size: 0.68rem;
+          padding: 7px 11px;
+          font-size: 0.78rem;
           backdrop-filter: blur(14px);
-          background: rgba(8, 17, 30, 0.78);
+          background: rgba(8, 17, 30, 0.8);
         }
 
         .user-btn {
-          padding: 7px 12px;
-          font-size: 0.76rem;
+          padding: 8px 14px;
+          font-size: 0.86rem;
           backdrop-filter: blur(14px);
           box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
@@ -1205,17 +1230,17 @@
 
         .segmented {
           pointer-events: auto;
-          padding: 3px;
+          padding: 4px;
           border-radius: 999px;
-          background: rgba(8, 17, 30, 0.8);
+          background: rgba(8, 17, 30, 0.82);
           border: 1px solid var(--border-strong);
           backdrop-filter: blur(16px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
         }
 
         .seg-btn {
-          padding: 7px 11px;
-          font-size: 0.74rem;
+          padding: 8px 13px;
+          font-size: 0.86rem;
           border-radius: 999px;
         }
 
@@ -1224,10 +1249,10 @@
         }
 
         .theme-btn {
-          padding: 7px 12px;
+          padding: 9px 14px;
           border-radius: 999px;
-          font-size: 0.74rem;
-          background: rgba(8, 17, 30, 0.8);
+          font-size: 0.86rem;
+          background: rgba(8, 17, 30, 0.82);
           backdrop-filter: blur(16px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
         }
@@ -1235,27 +1260,42 @@
         .theme-popover {
           position: fixed;
           top: auto;
-          bottom: calc(max(18px, env(safe-area-inset-bottom)) + 56px);
+          bottom: calc(max(18px, env(safe-area-inset-bottom)) + 60px);
           left: 12px;
           right: 12px;
           width: auto;
-          max-height: 68dvh;
+          max-height: 70dvh;
           overflow-y: auto;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
           z-index: 39;
+        }
+
+        .theme-pop-head,
+        .color-row,
+        .toggle-row {
+          font-size: 0.92rem;
+        }
+
+        .theme-reset-btn,
+        .bg-preset-btn {
+          font-size: 0.84rem;
+          padding: 9px 10px;
         }
 
         /* Compact Floating Zoom Controls on Bottom-Right */
         .zoom-controls {
           right: 12px;
-          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 56px);
-          gap: 6px;
+          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px);
+          gap: 8px;
         }
 
         .zoom-btn {
-          width: 38px;
-          height: 38px;
+          width: 44px;
+          height: 44px;
+          font-size: 1.28rem;
           border-radius: 999px;
-          background: rgba(8, 17, 30, 0.82);
+          background: rgba(8, 17, 30, 0.84);
           box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
 
@@ -1264,20 +1304,20 @@
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 7px;
+          gap: 8px;
           position: fixed;
           left: 50%;
           bottom: max(16px, env(safe-area-inset-bottom));
           transform: translateX(-50%);
           z-index: 17;
           appearance: none;
-          padding: 11px 22px;
+          padding: 12px 26px;
           border-radius: 999px;
-          background: rgba(10, 21, 37, 0.88);
+          background: rgba(10, 21, 37, 0.9);
           border: 1px solid var(--border-strong);
           color: var(--text);
           font-family: inherit;
-          font-size: 0.88rem;
+          font-size: 0.98rem;
           font-weight: 700;
           backdrop-filter: blur(18px);
           box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
@@ -1285,8 +1325,8 @@
         }
 
         body.vip-noel .mobile-list-btn {
-          background: rgba(32, 23, 7, 0.9);
-          border-color: rgba(251, 191, 36, 0.5);
+          background: rgba(32, 23, 7, 0.92);
+          border-color: rgba(251, 191, 36, 0.52);
           color: #fef3c7;
         }
 
@@ -1299,13 +1339,14 @@
           bottom: 0;
           z-index: 38;
           pointer-events: auto;
-          max-height: 76dvh;
-          padding: 10px 14px max(18px, env(safe-area-inset-bottom));
+          max-height: 78dvh;
+          padding: 10px 14px max(20px, env(safe-area-inset-bottom));
           border-top: 1px solid var(--border-strong);
           border-radius: 24px 24px 0 0;
-          background: rgba(9, 19, 34, 0.96);
+          background: rgba(9, 19, 34, 0.97);
           backdrop-filter: blur(22px);
           box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.55);
+          overscroll-behavior: contain;
         }
 
         .list-section.sheet-open {
@@ -1320,8 +1361,8 @@
         }
 
         .sheet-handle-pill {
-          width: 40px;
-          height: 4px;
+          width: 44px;
+          height: 5px;
           border-radius: 999px;
           background: rgba(255, 255, 255, 0.28);
           margin: 0 auto;
@@ -1330,37 +1371,80 @@
         .sheet-close-btn {
           appearance: none;
           border: none;
-          background: rgba(255, 255, 255, 0.08);
+          background: rgba(255, 255, 255, 0.1);
           color: var(--text);
           font-family: inherit;
-          font-size: 0.76rem;
+          font-size: 0.88rem;
           font-weight: 700;
-          padding: 6px 12px;
+          padding: 8px 14px;
           border-radius: 999px;
           cursor: pointer;
         }
 
-        .chips-grid {
-          max-height: 50dvh;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+        /* 16px prevents iOS Safari auto-zoom on focus */
+        .search-input {
+          font-size: 1rem;
+          padding: 12px 14px;
         }
 
-        /* Noel VIP Peeking Bucket Emoji Button (NO pill, NO border, just peeking out bottom-left corner) */
+        .filter-pill {
+          font-size: 0.86rem;
+          padding: 8px 14px;
+        }
+
+        .chips-grid {
+          max-height: 48dvh;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
+          -webkit-overflow-scrolling: touch;
+          gap: 9px;
+        }
+
+        /* USA uses state abbreviations in a compact grid; World uses full country names */
+        body[data-active-map="usa"] .chips-grid {
+          grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+        }
+
+        body[data-active-map="usa"] .chip-full {
+          display: none;
+        }
+
+        body[data-active-map="usa"] .chip-abbr-only {
+          display: inline;
+          font-size: 1.06rem;
+          font-weight: 800;
+          letter-spacing: 0.03em;
+        }
+
+        body[data-active-map="world"] .chips-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .region-chip {
+          min-height: 48px;
+          padding: 11px 12px;
+          font-size: 0.96rem;
+        }
+
+        .chip-badge {
+          font-size: 0.78rem;
+        }
+
+        /* Noel VIP Peeking SVG Bucket Button (NO pill, NO border, just peeking out bottom-left corner) */
         .mobile-bucket-corner {
           display: block;
           position: fixed;
-          left: -4px;
-          bottom: max(-4px, calc(env(safe-area-inset-bottom) - 4px));
+          left: -3px;
+          bottom: max(-3px, calc(env(safe-area-inset-bottom) - 3px));
           z-index: 18;
           appearance: none;
           background: transparent;
           border: none;
-          padding: 8px 12px 4px 6px;
-          font-size: 2.35rem;
-          line-height: 1;
+          padding: 6px 10px 2px 4px;
+          line-height: 0;
           cursor: pointer;
-          transform: rotate(12deg);
-          filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.55));
+          transform: rotate(14deg);
+          filter: drop-shadow(0 4px 12px rgba(251, 191, 36, 0.65));
           transition: transform 0.2s ease;
         }
 
@@ -1383,12 +1467,27 @@
           pointer-events: auto;
           max-height: 85dvh;
           border-radius: 24px 24px 0 0;
-          padding: 16px 14px max(20px, env(safe-area-inset-bottom));
+          padding: 18px 16px max(22px, env(safe-area-inset-bottom));
           overflow-y: auto;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
         }
 
         .bucket-panel.sheet-open {
           display: flex;
+        }
+
+        .bucket-title {
+          font-size: 1.16rem;
+        }
+
+        .bucket-sub {
+          font-size: 0.86rem;
+        }
+
+        .vip-btn {
+          font-size: 0.92rem;
+          padding: 11px 16px;
         }
 
         .bucket-close-btn {
@@ -1400,17 +1499,17 @@
           background: rgba(251, 191, 36, 0.16);
           color: #fef3c7;
           font-family: inherit;
-          font-size: 0.8rem;
+          font-size: 0.9rem;
           font-weight: 700;
-          padding: 8px 12px;
-          border-radius: 10px;
+          padding: 10px 14px;
+          border-radius: 12px;
           cursor: pointer;
         }
 
         .firebase-banner {
           pointer-events: auto;
-          font-size: 0.72rem;
-          padding: 8px 10px;
+          font-size: 0.78rem;
+          padding: 9px 11px;
         }
       }
     </style>
@@ -1658,7 +1757,32 @@
       title="Noel's Bucket List Map"
       aria-label="Open Noel's Bucket List Map"
       hidden
-    >🪣</button>
+    >
+      <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <path
+          d="M18 24C18 14 24 8 32 8s14 6 14 16"
+          stroke="#fde68a"
+          stroke-width="4"
+          stroke-linecap="round"
+        />
+        <path
+          d="M13 24h38l-5 30a4 4 0 0 1-4 3H22a4 4 0 0 1-4-3l-5-30Z"
+          fill="url(#bucketGold)"
+          stroke="#fef3c7"
+          stroke-width="2.5"
+          stroke-linejoin="round"
+        />
+        <ellipse cx="32" cy="24" rx="19" ry="4.5" fill="#92400e" stroke="#fef3c7" stroke-width="2" />
+        <path d="M21 34h22" stroke="#fef3c7" stroke-width="2" stroke-linecap="round" opacity="0.55" />
+        <defs>
+          <linearGradient id="bucketGold" x1="13" y1="24" x2="51" y2="57" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#fcd34d" />
+            <stop offset="55%" stop-color="#f59e0b" />
+            <stop offset="100%" stop-color="#b45309" />
+          </linearGradient>
+        </defs>
+      </svg>
+    </button>
 
     <div class="map-tooltip" id="mapTooltip"></div>
 
@@ -1764,40 +1888,48 @@
 
         const BG_PRESETS = {
           ocean: {
+            solid: "#07111d",
             pageBg: "radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%)"
           },
           forest: {
+            solid: "#061712",
             pageBg: "radial-gradient(circle at 18% 12%, #0e3528 0%, #061712 58%, #030b08 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #0d2b22 0%, #061510 100%)"
           },
           plum: {
+            solid: "#10091e",
             pageBg: "radial-gradient(circle at 18% 12%, #291845 0%, #10091e 58%, #07040e 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #22143a 0%, #0e081a 100%)"
           },
           slate: {
+            solid: "#141211",
             pageBg: "radial-gradient(circle at 18% 12%, #292524 0%, #141211 58%, #090808 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #23201e 0%, #110f0e 100%)"
           },
           aurora: {
+            solid: "#061a23",
             pageBg:
               "radial-gradient(circle at 15% 20%, rgba(16, 185, 129, 0.28) 0%, transparent 45%), radial-gradient(circle at 82% 18%, rgba(139, 92, 246, 0.26) 0%, transparent 42%), linear-gradient(160deg, #061a23 0%, #092629 48%, #0e1028 100%)",
             mapOcean:
               "radial-gradient(circle at 30% 25%, rgba(20, 184, 166, 0.2) 0%, transparent 50%), radial-gradient(circle at 75% 75%, rgba(124, 58, 237, 0.16) 0%, transparent 50%), #071923"
           },
           sunset: {
+            solid: "#1a1026",
             pageBg:
               "radial-gradient(circle at 78% 16%, rgba(244, 63, 94, 0.26) 0%, transparent 45%), radial-gradient(circle at 18% 24%, rgba(245, 158, 11, 0.2) 0%, transparent 45%), linear-gradient(165deg, #271024 0%, #1a1026 52%, #0e0b1a 100%)",
             mapOcean:
               "radial-gradient(circle at 50% 30%, rgba(244, 63, 94, 0.16) 0%, transparent 55%), #160e20"
           },
           cyber: {
+            solid: "#050b1f",
             pageBg:
               "radial-gradient(circle at 50% 10%, rgba(6, 182, 212, 0.24) 0%, transparent 48%), linear-gradient(180deg, #050b1f 0%, #090624 55%, #040512 100%)",
             mapOcean:
               "radial-gradient(circle at 50% 45%, rgba(34, 211, 238, 0.14) 0%, transparent 60%), #06091b"
           },
           atlas: {
+            solid: "#1c1510",
             pageBg: "radial-gradient(circle at 25% 15%, #33271e 0%, #1c1510 56%, #0f0b08 100%)",
             mapOcean: "radial-gradient(circle at 50% 45%, #2a2018 0%, #16100b 100%)"
           }
@@ -1847,6 +1979,7 @@
         const mobileListBtn = document.getElementById("mobileListBtn");
         const closeListBtn = document.getElementById("closeListBtn");
         const mobileBucketBtn = document.getElementById("mobileBucketBtn");
+        const metaThemeColor = document.getElementById("metaThemeColor");
 
         const usaScoreLabel = document.getElementById("usaScoreLabel");
         const usaVisitedBar = document.getElementById("usaVisitedBar");
@@ -1919,7 +2052,10 @@
           root.setProperty("--unvisited-hover", lightenHex(t.unvisited, 22));
 
           const preset = BG_PRESETS[t.bg] || BG_PRESETS.ocean;
+          let activeSolid = preset.solid;
           if (isNoelVip() && t.bg === "ocean") {
+            activeSolid = "#1b1404";
+            root.setProperty("--bg-solid", activeSolid);
             root.setProperty(
               "--page-bg",
               "radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.24) 0%, transparent 45%), radial-gradient(circle at 82% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 42%), linear-gradient(135deg, #1b1404 0%, #2f2206 38%, #181103 70%, #2a1e06 100%)"
@@ -1929,8 +2065,13 @@
               "radial-gradient(circle at 50% 45%, rgba(62, 45, 11, 0.72) 0%, rgba(21, 15, 4, 0.86) 100%)"
             );
           } else {
+            root.setProperty("--bg-solid", activeSolid);
             root.setProperty("--page-bg", preset.pageBg);
             root.setProperty("--map-ocean", preset.mapOcean);
+          }
+
+          if (metaThemeColor) {
+            metaThemeColor.setAttribute("content", activeSolid);
           }
 
           colorVisited.value = t.visited;
@@ -2324,10 +2465,10 @@
 
           const zoom = d3
             .zoom()
-            .scaleExtent([1, 8])
+            .scaleExtent([0.85, 12])
             .translateExtent([
-              [-60, -60],
-              [width + 60, height + 60]
+              [-width * 0.65, -height * 0.65],
+              [width * 1.65, height * 1.65]
             ])
             .on("zoom", (event) => {
               g.attr("transform", event.transform);
@@ -2369,8 +2510,12 @@
               const badge =
                 st === "visited" ? "Visited" : st === "layover" ? "0.5×" : "—";
               const label = f._abbr ? `${f._regionName} (${f._abbr})` : f._regionName;
+              const safeLabel = label.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+              const nameHtml = f._abbr
+                ? `<span class="chip-full">${safeLabel}</span><span class="chip-abbr-only">${f._abbr}</span>`
+                : `<span>${safeLabel}</span>`;
               return `<button type="button" class="region-chip" data-id="${f._regionId}" data-status="${st}">
-                <span>${label.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>
+                ${nameHtml}
                 <span class="chip-badge">${badge}</span>
               </button>`;
             })
