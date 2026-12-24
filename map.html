@@ -402,6 +402,56 @@
         box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
       }
 
+      .toolbar-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      /* Lock Map Button (Mobile always visible; Desktop only when locked) */
+      .lock-btn {
+        appearance: none;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 9px 13px;
+        border-radius: 12px;
+        background: rgba(7, 17, 29, 0.74);
+        border: 1px solid var(--border-strong);
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.83rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      body.map-locked .lock-btn {
+        display: inline-flex;
+        background: rgba(245, 158, 11, 0.22);
+        border-color: rgba(251, 191, 36, 0.65);
+        color: #fde68a;
+        box-shadow: 0 0 18px rgba(245, 158, 11, 0.25);
+      }
+
+      .lock-btn.shake {
+        animation: lockShake 0.4s ease;
+      }
+
+      @keyframes lockShake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        25% {
+          transform: translateX(-4px);
+        }
+        75% {
+          transform: translateX(4px);
+        }
+      }
+
       /* Theme Selector Button & Popup */
       .theme-control {
         position: relative;
@@ -1114,12 +1164,284 @@
         position: fixed;
         inset: 0;
         z-index: 34;
-        background: rgba(3, 8, 15, 0.58);
-        backdrop-filter: blur(4px);
+        background: rgba(3, 8, 15, 0.56);
       }
 
       .sheet-backdrop.show {
         display: block;
+      }
+
+      /* Confirm Create Account & Desktop Unlock Modal & Animated Tutorial */
+      .confirm-box {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .confirm-box[hidden] {
+        display: none;
+      }
+
+      .confirm-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+      }
+
+      .btn-secondary-modal {
+        appearance: none;
+        padding: 13px 16px;
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.94rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .tutorial-modal {
+        width: min(100%, 440px);
+        background: #0e1d31;
+        border: 1px solid var(--border-strong);
+        border-radius: 26px;
+        padding: 26px 22px 22px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.65);
+        text-align: center;
+      }
+
+      .tutorial-modal h2 {
+        margin: 0 0 8px;
+        font-size: 1.35rem;
+        font-weight: 800;
+      }
+
+      .tutorial-modal p {
+        margin: 0 0 18px;
+        font-size: 0.92rem;
+        color: var(--text-soft);
+        line-height: 1.5;
+      }
+
+      .tut-stage {
+        height: 132px;
+        border-radius: 18px;
+        background: radial-gradient(circle at 50% 45%, #132844 0%, #091423 100%);
+        border: 1px solid var(--border);
+        margin-bottom: 18px;
+        display: grid;
+        place-items: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      /* Tutorial Step 1 Animation: Tap to Cycle 3 States */
+      .tut-cycle-demo {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .tut-state-tile {
+        width: 82px;
+        height: 62px;
+        border-radius: 14px;
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1.15rem;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        position: relative;
+        animation: tutCycleColor 4.5s infinite;
+      }
+
+      .tut-tap-dot {
+        position: absolute;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.85);
+        box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.6);
+        bottom: -6px;
+        right: -6px;
+        animation: tutTapPulse 1.5s infinite;
+      }
+
+      .tut-cycle-labels {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 5px;
+        font-size: 0.78rem;
+        font-weight: 700;
+      }
+
+      /* Tutorial Step 2 Animation: Switch USA / World */
+      .tut-switch-demo {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 14px;
+        width: 80%;
+      }
+
+      .tut-pill-track {
+        display: flex;
+        padding: 4px;
+        border-radius: 999px;
+        background: rgba(7, 17, 29, 0.9);
+        border: 1px solid var(--border-strong);
+        position: relative;
+        width: 210px;
+      }
+
+      .tut-pill-thumb {
+        position: absolute;
+        top: 4px;
+        left: 4px;
+        width: 98px;
+        height: calc(100% - 8px);
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.28);
+        border: 1px solid rgba(56, 189, 248, 0.55);
+        animation: tutSlideTab 3.4s ease-in-out infinite;
+      }
+
+      .tut-pill-opt {
+        flex: 1;
+        z-index: 1;
+        padding: 7px 0;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #f1f5f9;
+      }
+
+      .tut-mini-bar {
+        width: 100%;
+        height: 10px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.1);
+        overflow: hidden;
+      }
+
+      .tut-mini-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #10b981 65%, #f59e0b 65%);
+        animation: tutFillBar 3.4s ease-in-out infinite;
+      }
+
+      /* Tutorial Step 3 Animation: List, Theme & Lock */
+      .tut-icons-demo {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .tut-badge-float {
+        padding: 12px 16px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid var(--border-strong);
+        font-size: 0.9rem;
+        font-weight: 700;
+        animation: tutFloatBadge 2.6s ease-in-out infinite;
+      }
+
+      .tut-dots {
+        display: flex;
+        justify-content: center;
+        gap: 7px;
+        margin-bottom: 16px;
+      }
+
+      .tut-dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.22);
+        transition: all 0.25s ease;
+      }
+
+      .tut-dot.active {
+        width: 22px;
+        border-radius: 999px;
+        background: var(--accent);
+      }
+
+      @keyframes tutCycleColor {
+        0%,
+        28% {
+          background: #1b2e47;
+          color: #cbd5e1;
+        }
+        33%,
+        62% {
+          background: #10b981;
+          color: #032016;
+        }
+        67%,
+        95% {
+          background: #f59e0b;
+          color: #241602;
+        }
+        100% {
+          background: #1b2e47;
+          color: #cbd5e1;
+        }
+      }
+
+      @keyframes tutTapPulse {
+        0% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65);
+        }
+        70% {
+          transform: scale(0.82);
+          box-shadow: 0 0 0 14px rgba(255, 255, 255, 0);
+        }
+        100% {
+          transform: scale(0.95);
+          box-shadow: 0 0 0 0 rgba(255, 255, 255, 0);
+        }
+      }
+
+      @keyframes tutSlideTab {
+        0%,
+        40% {
+          transform: translateX(0);
+        }
+        50%,
+        90% {
+          transform: translateX(104px);
+        }
+        100% {
+          transform: translateX(0);
+        }
+      }
+
+      @keyframes tutFillBar {
+        0%,
+        40% {
+          width: 68%;
+        }
+        50%,
+        90% {
+          width: 28%;
+        }
+        100% {
+          width: 68%;
+        }
+      }
+
+      @keyframes tutFloatBadge {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-6px);
+        }
       }
 
       /* =======================================================
@@ -1325,6 +1647,25 @@
           border-radius: 999px;
         }
 
+        .toolbar-right {
+          pointer-events: auto;
+          gap: 6px;
+        }
+
+        .lock-btn {
+          display: inline-flex;
+          padding: 8px 11px;
+          border-radius: 999px;
+          font-size: 0.86rem;
+          background: rgba(8, 17, 30, 0.82);
+          backdrop-filter: blur(16px);
+          box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+        }
+
+        .lock-label-desktop {
+          display: none;
+        }
+
         .theme-control {
           pointer-events: auto;
         }
@@ -1481,9 +1822,9 @@
           gap: 9px;
         }
 
-        /* USA uses state abbreviations in a compact grid; World uses full country names */
+        /* USA uses 2-wide larger state abbreviations; World uses full country names */
         body[data-active-map="usa"] .chips-grid {
-          grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
 
         body[data-active-map="usa"] .chip-full {
@@ -1492,7 +1833,7 @@
 
         body[data-active-map="usa"] .chip-abbr-only {
           display: inline;
-          font-size: 1.06rem;
+          font-size: 1.24rem;
           font-weight: 800;
           letter-spacing: 0.03em;
         }
@@ -1502,13 +1843,14 @@
         }
 
         .region-chip {
-          min-height: 48px;
-          padding: 11px 12px;
-          font-size: 0.96rem;
+          min-height: 58px;
+          padding: 14px 16px;
+          border-radius: 14px;
+          font-size: 1.02rem;
         }
 
         .chip-badge {
-          font-size: 0.78rem;
+          font-size: 0.88rem;
         }
 
         /* Noel VIP Peeking SVG Bucket Button (NO pill, NO border, just peeking out bottom-left corner) */
@@ -1695,8 +2037,27 @@
             </button>
           </div>
 
-          <!-- Theme Selector -->
-          <div class="theme-control">
+          <!-- Right Controls: Lock + Theme -->
+          <div class="toolbar-right">
+            <button
+              type="button"
+              class="lock-btn"
+              id="lockToggleBtn"
+              aria-pressed="false"
+              title="Lock or unlock map edits"
+            >
+              <svg id="lockIconOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="2" />
+                <path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <svg id="lockIconClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+                <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="2" />
+                <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <span class="lock-label-desktop" id="lockLabelText">Locked</span>
+            </button>
+
+            <div class="theme-control">
             <button type="button" class="theme-btn" id="themeToggleBtn" aria-expanded="false">
               <span class="theme-swatch-dots" aria-hidden="true">
                 <i style="background: var(--visited)"></i>
@@ -1746,6 +2107,7 @@
                 <input type="checkbox" id="toggleLabels" checked />
               </label>
             </div>
+            </div>
           </div>
         </div>
 
@@ -1753,9 +2115,23 @@
           <div class="map-loading" id="mapLoading">Loading interactive map…</div>
           <svg id="mapSvg" aria-label="Interactive travel map"></svg>
           <div class="zoom-controls">
-            <button type="button" class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
-            <button type="button" class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
-            <button type="button" class="zoom-btn" id="zoomResetBtn" title="Reset view">⌖</button>
+            <button type="button" class="zoom-btn" id="zoomInBtn" title="Zoom in" aria-label="Zoom in">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" class="zoom-btn" id="zoomOutBtn" title="Zoom out" aria-label="Zoom out">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M5 12h14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" />
+              </svg>
+            </button>
+            <button type="button" class="zoom-btn" id="zoomResetBtn" title="Recenter map" aria-label="Recenter map">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="5" stroke="currentColor" stroke-width="2" />
+                <circle cx="12" cy="12" r="1.5" fill="currentColor" />
+                <path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </button>
           </div>
         </div>
 
@@ -1784,6 +2160,9 @@
           <div class="chips-grid" id="chipsGrid"></div>
         </div>
       </section>
+
+      <!-- Sheet Backdrop inside app-shell so z-index never blurs open sheets -->
+      <div class="sheet-backdrop" id="sheetBackdrop"></div>
 
       <!-- Noel VIP Bucket List Map Section (Only shown when logged in as Noel) -->
       <section class="bucket-panel" id="bucketListSection" hidden>
@@ -1820,7 +2199,6 @@
     </div>
 
     <!-- Mobile Floating Controls -->
-    <div class="sheet-backdrop" id="sheetBackdrop"></div>
     <button type="button" class="mobile-list-btn" id="mobileListBtn">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path
@@ -1874,27 +2252,69 @@
       <div class="noel-toast-progress"></div>
     </div>
 
-    <!-- Login Modal -->
+    <!-- Login Modal + New Account Confirmation -->
     <div class="login-backdrop" id="loginBackdrop">
       <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-        <h2 id="loginTitle">Sign in to Map Attack</h2>
-        <p>
-          Type your name to load your saved states and countries—or start a brand new profile if
-          it’s your first visit.
-        </p>
-        <form class="login-form" id="loginForm">
-          <input
-            type="text"
-            id="nameInput"
-            class="login-input"
-            placeholder="Your Name (Login)"
-            autocomplete="name"
-            maxlength="48"
-            required
-          />
-          <button type="submit" class="login-submit" id="loginSubmitBtn">Open My Map</button>
-          <div class="login-error" id="loginError"></div>
-        </form>
+        <div id="loginStepEntry">
+          <h2 id="loginTitle">Sign in to Map Attack</h2>
+          <p>
+            Type your name to load your saved states and countries—or start a brand new profile if
+            it’s your first visit.
+          </p>
+          <form class="login-form" id="loginForm">
+            <input
+              type="text"
+              id="nameInput"
+              class="login-input"
+              placeholder="Your Name (Login)"
+              autocomplete="name"
+              maxlength="48"
+              required
+            />
+            <button type="submit" class="login-submit" id="loginSubmitBtn">Open My Map</button>
+            <div class="login-error" id="loginError"></div>
+          </form>
+        </div>
+
+        <div class="confirm-box" id="loginStepConfirm" hidden>
+          <h2>New Explorer!</h2>
+          <p id="confirmPromptText" style="margin-bottom: 4px;"></p>
+          <div class="confirm-actions">
+            <button type="button" class="btn-secondary-modal" id="confirmBackBtn">Back</button>
+            <button type="button" class="login-submit" id="confirmYesBtn">Yes Please</button>
+          </div>
+          <div class="login-error" id="confirmError"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Desktop Unlock Prompt Modal -->
+    <div class="login-backdrop" id="unlockBackdrop" hidden>
+      <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="unlockTitle">
+        <h2 id="unlockTitle">🔒 Map Locked</h2>
+        <p>This map was locked on mobile, click to unlock and make changes.</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary-modal" id="unlockCancelBtn">Keep Locked</button>
+          <button type="button" class="login-submit" id="unlockConfirmBtn">Unlock Map</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Animated Welcome & Quick Tutorial Overlay -->
+    <div class="login-backdrop" id="tutorialBackdrop" hidden>
+      <div class="tutorial-modal" role="dialog" aria-modal="true" aria-labelledby="tutTitle">
+        <h2 id="tutTitle">Welcome!</h2>
+        <p id="tutDesc"></p>
+        <div class="tut-stage" id="tutStage"></div>
+        <div class="tut-dots" id="tutDots">
+          <span class="tut-dot active"></span>
+          <span class="tut-dot"></span>
+          <span class="tut-dot"></span>
+        </div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary-modal" id="tutSkipBtn">Skip</button>
+          <button type="button" class="login-submit" id="tutNextBtn">Next →</button>
+        </div>
       </div>
     </div>
 
@@ -2026,7 +2446,7 @@
         let activeMap = "usa"; // 'usa' | 'world'
         let listFilter = "all"; // 'all' | 'visited' | 'layover' | 'unvisited'
         let currentUser = null; // { key, displayName }
-        let profileData = { states: {}, countries: {}, theme: { ...DEFAULT_THEME } };
+        let profileData = { states: {}, countries: {}, theme: { ...DEFAULT_THEME }, locked: false };
         let usaFeatures = [];
         let worldFeatures = [];
         let currentZoom = null;
@@ -2073,6 +2493,33 @@
         const closeListBtn = document.getElementById("closeListBtn");
         const mobileBucketBtn = document.getElementById("mobileBucketBtn");
         const metaThemeColor = document.getElementById("metaThemeColor");
+
+        const lockToggleBtn = document.getElementById("lockToggleBtn");
+        const lockIconOpen = document.getElementById("lockIconOpen");
+        const lockIconClosed = document.getElementById("lockIconClosed");
+        const lockLabelText = document.getElementById("lockLabelText");
+        const unlockBackdrop = document.getElementById("unlockBackdrop");
+        const unlockCancelBtn = document.getElementById("unlockCancelBtn");
+        const unlockConfirmBtn = document.getElementById("unlockConfirmBtn");
+
+        const loginStepEntry = document.getElementById("loginStepEntry");
+        const loginStepConfirm = document.getElementById("loginStepConfirm");
+        const confirmPromptText = document.getElementById("confirmPromptText");
+        const confirmBackBtn = document.getElementById("confirmBackBtn");
+        const confirmYesBtn = document.getElementById("confirmYesBtn");
+        const confirmError = document.getElementById("confirmError");
+
+        const tutorialBackdrop = document.getElementById("tutorialBackdrop");
+        const tutTitle = document.getElementById("tutTitle");
+        const tutDesc = document.getElementById("tutDesc");
+        const tutStage = document.getElementById("tutStage");
+        const tutDots = document.getElementById("tutDots");
+        const tutSkipBtn = document.getElementById("tutSkipBtn");
+        const tutNextBtn = document.getElementById("tutNextBtn");
+
+        let pendingNewName = "";
+        let tutStep = 0;
+        let tutWelcomeName = "";
 
         const usaScoreLabel = document.getElementById("usaScoreLabel");
         const usaVisitedBar = document.getElementById("usaVisitedBar");
@@ -2182,6 +2629,15 @@
           sheetBackdrop.classList.remove("show");
         }
 
+        function applyLockState() {
+          const isLocked = Boolean(profileData.locked);
+          document.body.classList.toggle("map-locked", isLocked);
+          lockToggleBtn.setAttribute("aria-pressed", String(isLocked));
+          lockIconOpen.hidden = isLocked;
+          lockIconClosed.hidden = !isLocked;
+          lockLabelText.textContent = isLocked ? "Locked" : "Unlocked";
+        }
+
         function applyVipExperience() {
           const vip = isNoelVip();
           document.body.classList.toggle("vip-noel", vip);
@@ -2197,6 +2653,25 @@
             userLabel.textContent = vip ? "★ VIP Noel" : currentUser.displayName;
           }
           applyTheme(profileData.theme);
+          applyLockState();
+        }
+
+        async function checkProfileExists(rawName) {
+          const userKey = normalizeUserKey(rawName);
+          if (!userKey) {
+            throw new Error("Please enter a valid name with letters or numbers.");
+          }
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(userKey)}.json`;
+          try {
+            const res = await fetch(url);
+            if (res.ok) {
+              const data = await res.json();
+              if (data && typeof data === "object") return true;
+              return false;
+            }
+          } catch (_) {}
+          const backups = getLocalBackups();
+          return Boolean(backups[userKey]);
         }
 
         // === Firebase Realtime Database REST Integration ===
@@ -2224,7 +2699,8 @@
                 displayName: existing.displayName || cleanName,
                 states: existing.states || {},
                 countries: existing.countries || {},
-                theme: { ...DEFAULT_THEME, ...(existing.theme || {}) }
+                theme: { ...DEFAULT_THEME, ...(existing.theme || {}) },
+                locked: Boolean(existing.locked)
               };
             } else {
               profileData = {
@@ -2233,7 +2709,8 @@
                 updatedAt: Date.now(),
                 states: {},
                 countries: {},
-                theme: { ...DEFAULT_THEME }
+                theme: { ...DEFAULT_THEME },
+                locked: false
               };
               const createRes = await fetch(url, {
                 method: "PUT",
@@ -2254,14 +2731,16 @@
                 displayName: backups[userKey].displayName || cleanName,
                 states: backups[userKey].states || {},
                 countries: backups[userKey].countries || {},
-                theme: { ...DEFAULT_THEME, ...(backups[userKey].theme || {}) }
+                theme: { ...DEFAULT_THEME, ...(backups[userKey].theme || {}) },
+                locked: Boolean(backups[userKey].locked)
               };
             } else {
               profileData = {
                 displayName: cleanName,
                 states: {},
                 countries: {},
-                theme: { ...DEFAULT_THEME }
+                theme: { ...DEFAULT_THEME },
+                locked: false
               };
             }
             if (err && err.code === "PERMISSION") {
@@ -2289,7 +2768,8 @@
             updatedAt: Date.now(),
             states: profileData.states,
             countries: profileData.countries,
-            theme: profileData.theme || { ...DEFAULT_THEME }
+            theme: profileData.theme || { ...DEFAULT_THEME },
+            locked: Boolean(profileData.locked)
           };
           saveLocalBackup(currentUser.key, payload);
           setSyncState("Saving…", "");
@@ -2335,6 +2815,18 @@
         function toggleRegion(scope, id) {
           if (!currentUser) {
             openLoginModal();
+            return;
+          }
+          if (profileData.locked) {
+            if (window.innerWidth > 768) {
+              unlockBackdrop.hidden = false;
+            } else {
+              lockToggleBtn.classList.remove("shake");
+              void lockToggleBtn.offsetWidth;
+              lockToggleBtn.classList.add("shake");
+              setSyncState("🔒 Map locked", "warn");
+              setTimeout(() => setSyncState("✓ Saved to cloud", "saved"), 1400);
+            }
             return;
           }
           const targetObj = scope === "usa" ? profileData.states : profileData.countries;
@@ -2752,12 +3244,119 @@
 
         function openLoginModal() {
           loginError.textContent = "";
+          confirmError.textContent = "";
+          loginStepEntry.hidden = false;
+          loginStepConfirm.hidden = true;
           nameInput.value = currentUser ? currentUser.displayName : "";
           loginBackdrop.hidden = false;
           setTimeout(() => nameInput.focus(), 40);
         }
 
         switchUserBtn.addEventListener("click", openLoginModal);
+
+        // Lock Toggle & Desktop Unlock Popup
+        lockToggleBtn.addEventListener("click", () => {
+          if (!currentUser) return;
+          if (window.innerWidth > 768) {
+            if (profileData.locked) {
+              unlockBackdrop.hidden = false;
+            }
+            return;
+          }
+          profileData.locked = !profileData.locked;
+          applyLockState();
+          scheduleCloudSave();
+        });
+
+        unlockCancelBtn.addEventListener("click", () => {
+          unlockBackdrop.hidden = true;
+        });
+
+        unlockConfirmBtn.addEventListener("click", () => {
+          profileData.locked = false;
+          applyLockState();
+          scheduleCloudSave();
+          unlockBackdrop.hidden = true;
+        });
+
+        // Animated 3-Step Tutorial
+        function renderTutorialStep() {
+          const steps = [
+            {
+              title: `Welcome, ${tutWelcomeName}!`,
+              desc: "Tap any state or country to cycle through all 3 statuses: Not Visited, Visited (1.0), and Layover (0.5).",
+              stageHtml: `
+                <div class="tut-cycle-demo">
+                  <div class="tut-state-tile">
+                    <span>IN</span>
+                    <span class="tut-tap-dot"></span>
+                  </div>
+                  <div class="tut-cycle-labels">
+                    <span style="color:#94a3b8;">1. Not Visited</span>
+                    <span style="color:#34d399;">2. Visited (1.0)</span>
+                    <span style="color:#fbbf24;">3. Layover (0.5)</span>
+                  </div>
+                </div>
+              `
+            },
+            {
+              title: "Switch USA & World",
+              desc: "Use the top switcher pill to jump between your 50-state America map and the World map—each has its own live progress bar.",
+              stageHtml: `
+                <div class="tut-switch-demo">
+                  <div class="tut-pill-track">
+                    <div class="tut-pill-thumb"></div>
+                    <span class="tut-pill-opt">🇺🇸 USA</span>
+                    <span class="tut-pill-opt">🌍 World</span>
+                  </div>
+                  <div class="tut-mini-bar">
+                    <div class="tut-mini-fill"></div>
+                  </div>
+                </div>
+              `
+            },
+            {
+              title: "Themes, List & Lock",
+              desc: "Customize your map colors in Theme, tap List on mobile to quickly check off places, and use the Lock icon whenever you're finished.",
+              stageHtml: `
+                <div class="tut-icons-demo">
+                  <div class="tut-badge-float">🎨 Theme</div>
+                  <div class="tut-badge-float" style="animation-delay:0.3s;">📋 List</div>
+                  <div class="tut-badge-float" style="animation-delay:0.6s;">🔒 Lock</div>
+                </div>
+              `
+            }
+          ];
+
+          const s = steps[tutStep] || steps[0];
+          tutTitle.textContent = s.title;
+          tutDesc.textContent = s.desc;
+          tutStage.innerHTML = s.stageHtml;
+          Array.from(tutDots.children).forEach((dot, idx) => {
+            dot.classList.toggle("active", idx === tutStep);
+          });
+          tutNextBtn.textContent = tutStep >= steps.length - 1 ? "Start Exploring!" : "Next →";
+        }
+
+        function openTutorial(displayName) {
+          tutWelcomeName = displayName.trim();
+          tutStep = 0;
+          renderTutorialStep();
+          tutorialBackdrop.hidden = false;
+        }
+
+        tutNextBtn.addEventListener("click", () => {
+          if (tutStep < 2) {
+            tutStep++;
+            renderTutorialStep();
+          } else {
+            tutorialBackdrop.hidden = true;
+          }
+        });
+
+        tutSkipBtn.addEventListener("click", () => {
+          tutorialBackdrop.hidden = true;
+        });
 
         function hideNoelToast() {
           clearTimeout(noelToastTimer);
@@ -2778,18 +3377,24 @@
           }, 3200);
         }
 
-        async function completeLogin(rawName) {
+        async function completeLogin(rawName, isNewAccount = false) {
           if (nameInput) nameInput.blur();
           loginSubmitBtn.disabled = true;
+          confirmYesBtn.disabled = true;
           loginSubmitBtn.textContent = "Loading…";
           try {
             await loadOrCreateProfile(rawName);
             loginBackdrop.hidden = true;
             window.scrollTo(0, 0);
+            if (isNewAccount) {
+              openTutorial(rawName);
+            }
           } catch (err) {
             loginError.textContent = err.message || "Could not sign in.";
+            confirmError.textContent = err.message || "Could not create profile.";
           } finally {
             loginSubmitBtn.disabled = false;
+            confirmYesBtn.disabled = false;
             loginSubmitBtn.textContent = "Open My Map";
           }
         }
@@ -2801,10 +3406,22 @@
           if (now - lastNoelToastTap <= 450) {
             lastNoelToastTap = 0;
             hideNoelToast();
-            completeLogin(pendingNoelName);
+            completeLogin(pendingNoelName, false);
           } else {
             lastNoelToastTap = now;
           }
+        });
+
+        confirmBackBtn.addEventListener("click", () => {
+          confirmError.textContent = "";
+          loginStepConfirm.hidden = true;
+          loginStepEntry.hidden = false;
+          setTimeout(() => nameInput.focus(), 40);
+        });
+
+        confirmYesBtn.addEventListener("click", async () => {
+          confirmError.textContent = "";
+          await completeLogin(pendingNewName, true);
         });
 
         loginForm.addEventListener("submit", async (e) => {
@@ -2819,7 +3436,24 @@
             showNoelToast(raw);
             return;
           }
-          await completeLogin(raw);
+          loginSubmitBtn.disabled = true;
+          loginSubmitBtn.textContent = "Checking…";
+          try {
+            const exists = await checkProfileExists(raw);
+            if (exists) {
+              await completeLogin(raw, false);
+            } else {
+              pendingNewName = raw;
+              confirmPromptText.textContent = `Hey ${raw}, we don't have an account for you, should we whip one up?`;
+              loginStepEntry.hidden = true;
+              loginStepConfirm.hidden = false;
+            }
+          } catch (err) {
+            loginError.textContent = err.message || "Could not check account.";
+          } finally {
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Open My Map";
+          }
         });
 
         // Boot: restore saved user if present, otherwise prompt name login
