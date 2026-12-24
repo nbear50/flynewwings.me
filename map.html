@@ -1,0 +1,1507 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Travel Atlas — USA & World Tracker</title>
+    <meta
+      name="description"
+      content="Interactive USA 50-state and World travel tracker with visited and layover tracking saved to your profile."
+    />
+    <link rel="canonical" href="https://flynewwings.me/map" />
+    <meta name="theme-color" content="#08121e" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2308121e'/%3E%3Ccircle cx='32' cy='32' r='20' fill='none' stroke='%2310b981' stroke-width='3'/%3E%3Cellipse cx='32' cy='32' rx='10' ry='20' fill='none' stroke='%2338bdf8' stroke-width='2.2'/%3E%3Cpath d='M12 32h40M15 22h34M15 42h34' stroke='%2338bdf8' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #07111d;
+        --bg-elevated: rgba(13, 25, 42, 0.84);
+        --bg-card: rgba(15, 29, 49, 0.78);
+        --border: rgba(148, 179, 218, 0.18);
+        --border-strong: rgba(148, 179, 218, 0.34);
+        --text: #f1f5f9;
+        --text-soft: #94a3b8;
+        --text-dim: #64748b;
+        --visited: #10b981;
+        --visited-hover: #34d399;
+        --layover: #f59e0b;
+        --layover-hover: #fbbf24;
+        --unvisited: #1b2e47;
+        --unvisited-hover: #274266;
+        --accent: #38bdf8;
+        --danger: #f87171;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text);
+        background: radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%);
+        background-attachment: fixed;
+      }
+
+      .app-shell {
+        max-width: 1180px;
+        margin: 0 auto;
+        padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          max(32px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      /* Top Header + America 50-State Progress Bar */
+      .top-panel {
+        background: var(--bg-elevated);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 16px 18px;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .header-row {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 11px;
+      }
+
+      .brand-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        display: grid;
+        place-items: center;
+        color: var(--accent);
+        flex-shrink: 0;
+      }
+
+      .brand-title {
+        margin: 0;
+        font-size: clamp(1.08rem, 2.5vw, 1.32rem);
+        font-weight: 800;
+        letter-spacing: -0.02em;
+      }
+
+      .brand-sub {
+        margin: 2px 0 0;
+        font-size: 0.78rem;
+        color: var(--text-soft);
+      }
+
+      .profile-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .sync-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 999px;
+        font-size: 0.74rem;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid var(--border);
+        color: var(--text-soft);
+      }
+
+      .sync-pill.saved {
+        color: #6ee7b7;
+        border-color: rgba(16, 185, 129, 0.35);
+        background: rgba(16, 185, 129, 0.1);
+      }
+
+      .sync-pill.warn {
+        color: #fcd34d;
+        border-color: rgba(245, 158, 11, 0.4);
+        background: rgba(245, 158, 11, 0.12);
+      }
+
+      .user-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.35);
+        color: #e0f2fe;
+        font-family: inherit;
+        font-size: 0.82rem;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .user-btn:hover {
+        background: rgba(56, 189, 248, 0.24);
+        transform: translateY(-1px);
+      }
+
+      /* America Progress Bar Section */
+      .progress-grid {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      @media (min-width: 780px) {
+        .progress-grid {
+          grid-template-columns: 1.55fr 1fr;
+        }
+      }
+
+      .progress-card {
+        padding: 13px 15px;
+        border-radius: 16px;
+        background: rgba(7, 17, 29, 0.6);
+        border: 1px solid var(--border);
+      }
+
+      .progress-head {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 8px;
+        margin-bottom: 9px;
+      }
+
+      .progress-label {
+        font-size: 0.84rem;
+        font-weight: 700;
+        color: var(--text);
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+
+      .progress-score {
+        font-size: 0.86rem;
+        font-weight: 700;
+        color: #6ee7b7;
+      }
+
+      .bar-track {
+        width: 100%;
+        height: 13px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.08);
+        overflow: hidden;
+        display: flex;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.45);
+      }
+
+      .bar-fill-visited {
+        height: 100%;
+        background: linear-gradient(90deg, #059669, #10b981, #34d399);
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .bar-fill-layover {
+        height: 100%;
+        background: repeating-linear-gradient(
+          -45deg,
+          #f59e0b,
+          #f59e0b 6px,
+          #d97706 6px,
+          #d97706 12px
+        );
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .progress-breakdown {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        font-size: 0.75rem;
+        color: var(--text-soft);
+      }
+
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 5px;
+      }
+
+      .dot.visited {
+        background: var(--visited);
+      }
+      .dot.layover {
+        background: var(--layover);
+      }
+      .dot.unvisited {
+        background: var(--unvisited);
+        border: 1px solid var(--border-strong);
+      }
+
+      /* Permission / Warning Banner */
+      .firebase-banner {
+        display: none;
+        padding: 12px 15px;
+        border-radius: 14px;
+        background: rgba(245, 158, 11, 0.12);
+        border: 1px solid rgba(245, 158, 11, 0.4);
+        color: #fde68a;
+        font-size: 0.8rem;
+        line-height: 1.48;
+      }
+
+      .firebase-banner.show {
+        display: block;
+      }
+
+      .firebase-banner code {
+        background: rgba(0, 0, 0, 0.35);
+        padding: 2px 6px;
+        border-radius: 6px;
+        font-size: 0.76rem;
+        color: #fff;
+      }
+
+      /* Main Map Workspace */
+      .map-panel {
+        background: var(--bg-card);
+        border: 1px solid var(--border);
+        border-radius: 22px;
+        padding: 14px;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .segmented {
+        display: inline-flex;
+        padding: 4px;
+        border-radius: 14px;
+        background: rgba(7, 17, 29, 0.72);
+        border: 1px solid var(--border);
+        gap: 4px;
+      }
+
+      .seg-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.83rem;
+        font-weight: 700;
+        padding: 9px 14px;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .seg-btn:hover {
+        color: var(--text);
+      }
+
+      .seg-btn.active {
+        background: rgba(56, 189, 248, 0.2);
+        color: #f0f9ff;
+        box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
+      }
+
+      .mode-btn.active[data-mode="visited"] {
+        background: rgba(16, 185, 129, 0.22);
+        color: #a7f3d0;
+        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+      }
+
+      .mode-btn.active[data-mode="layover"] {
+        background: rgba(245, 158, 11, 0.22);
+        color: #fde68a;
+        box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+      }
+
+      .mode-btn.active[data-mode="clear"] {
+        background: rgba(248, 113, 113, 0.18);
+        color: #fecaca;
+        box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4);
+      }
+
+      .map-viewport {
+        position: relative;
+        width: 100%;
+        height: clamp(320px, 54vh, 590px);
+        border-radius: 18px;
+        background: radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%);
+        border: 1px solid var(--border);
+        overflow: hidden;
+        touch-action: none;
+        user-select: none;
+      }
+
+      .map-viewport svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .region-path {
+        fill: var(--unvisited);
+        stroke: #0b1829;
+        stroke-width: 0.75;
+        stroke-linejoin: round;
+        cursor: pointer;
+        transition: fill 0.15s ease, filter 0.15s ease;
+      }
+
+      .region-path:hover {
+        fill: var(--unvisited-hover);
+      }
+
+      .region-path[data-status="visited"] {
+        fill: var(--visited);
+      }
+
+      .region-path[data-status="visited"]:hover {
+        fill: var(--visited-hover);
+      }
+
+      .region-path[data-status="layover"] {
+        fill: var(--layover);
+      }
+
+      .region-path[data-status="layover"]:hover {
+        fill: var(--layover-hover);
+      }
+
+      .state-abbr {
+        font-size: 9px;
+        font-weight: 700;
+        fill: rgba(241, 245, 249, 0.85);
+        pointer-events: none;
+        text-anchor: middle;
+        dominant-baseline: central;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+      }
+
+      .zoom-controls {
+        position: absolute;
+        right: 12px;
+        bottom: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        z-index: 5;
+      }
+
+      .zoom-btn {
+        appearance: none;
+        width: 38px;
+        height: 38px;
+        border-radius: 11px;
+        background: rgba(8, 18, 30, 0.84);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 1.05rem;
+        font-weight: 700;
+        cursor: pointer;
+        backdrop-filter: blur(8px);
+        display: grid;
+        place-items: center;
+      }
+
+      .zoom-btn:hover {
+        background: rgba(20, 40, 66, 0.92);
+      }
+
+      .map-tooltip {
+        position: fixed;
+        z-index: 40;
+        pointer-events: none;
+        padding: 7px 11px;
+        border-radius: 10px;
+        background: rgba(6, 14, 24, 0.94);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-size: 0.78rem;
+        font-weight: 600;
+        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        transform: translate(-50%, -120%);
+        transition: opacity 0.12s ease;
+        white-space: nowrap;
+      }
+
+      .map-tooltip.visible {
+        opacity: 1;
+      }
+
+      .map-loading {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: var(--text-soft);
+        font-size: 0.9rem;
+        font-weight: 600;
+        background: rgba(7, 17, 29, 0.65);
+        z-index: 4;
+      }
+
+      /* Searchable Checklist Drawer Below Map */
+      .list-section {
+        border-top: 1px solid var(--border);
+        padding-top: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .list-toolbar {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .search-input {
+        flex: 1;
+        min-width: 210px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: rgba(7, 17, 29, 0.72);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.86rem;
+        outline: none;
+      }
+
+      .search-input:focus {
+        border-color: var(--accent);
+      }
+
+      .filter-pills {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .filter-pill {
+        appearance: none;
+        padding: 7px 12px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.76rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .filter-pill.active {
+        background: rgba(56, 189, 248, 0.18);
+        border-color: rgba(56, 189, 248, 0.45);
+        color: #e0f2fe;
+      }
+
+      .chips-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px;
+        max-height: 290px;
+        overflow-y: auto;
+        padding-right: 4px;
+      }
+
+      .region-chip {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 9px 11px;
+        border-radius: 12px;
+        background: rgba(27, 46, 71, 0.55);
+        border: 1px solid var(--border);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+
+      .region-chip:hover {
+        border-color: var(--border-strong);
+        background: rgba(39, 66, 102, 0.7);
+      }
+
+      .region-chip[data-status="visited"] {
+        background: rgba(16, 185, 129, 0.18);
+        border-color: rgba(16, 185, 129, 0.5);
+        color: #d1fae5;
+      }
+
+      .region-chip[data-status="layover"] {
+        background: rgba(245, 158, 11, 0.18);
+        border-color: rgba(245, 158, 11, 0.5);
+        color: #fef3c7;
+      }
+
+      .chip-badge {
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        opacity: 0.88;
+        flex-shrink: 0;
+      }
+
+      /* Name Login Modal */
+      .login-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 60;
+        background: rgba(4, 10, 18, 0.78);
+        backdrop-filter: blur(12px);
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .login-backdrop[hidden] {
+        display: none;
+      }
+
+      .login-modal {
+        width: min(100%, 420px);
+        background: #0e1d31;
+        border: 1px solid var(--border-strong);
+        border-radius: 24px;
+        padding: 28px 24px;
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.6);
+        text-align: center;
+      }
+
+      .login-modal h2 {
+        margin: 0 0 8px;
+        font-size: 1.35rem;
+        font-weight: 800;
+      }
+
+      .login-modal p {
+        margin: 0 0 18px;
+        font-size: 0.86rem;
+        color: var(--text-soft);
+        line-height: 1.5;
+      }
+
+      .login-form {
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+      }
+
+      .login-input {
+        width: 100%;
+        padding: 13px 15px;
+        border-radius: 14px;
+        border: 1px solid var(--border-strong);
+        background: rgba(7, 17, 29, 0.85);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 1rem;
+        outline: none;
+        text-align: center;
+      }
+
+      .login-input:focus {
+        border-color: var(--accent);
+      }
+
+      .login-submit {
+        appearance: none;
+        width: 100%;
+        padding: 13px 18px;
+        border-radius: 14px;
+        border: none;
+        background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+        color: #031510;
+        font-family: inherit;
+        font-size: 0.96rem;
+        font-weight: 800;
+        cursor: pointer;
+        transition: transform 0.16s ease, filter 0.16s ease;
+      }
+
+      .login-submit:hover {
+        filter: brightness(1.06);
+      }
+
+      .login-submit:disabled {
+        opacity: 0.6;
+        cursor: wait;
+      }
+
+      .login-error {
+        margin-top: 4px;
+        font-size: 0.8rem;
+        color: var(--danger);
+        min-height: 18px;
+      }
+
+      @media (max-width: 640px) {
+        .seg-btn {
+          padding: 8px 10px;
+          font-size: 0.78rem;
+        }
+        .map-viewport {
+          height: clamp(270px, 46vh, 420px);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app-shell">
+      <!-- Top Bar + America 50-State Progress Bar -->
+      <header class="top-panel">
+        <div class="header-row">
+          <div class="brand">
+            <div class="brand-icon" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+                <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
+                <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.5" />
+                <path d="M2.8 12h18.4M4.5 7.5h15M4.5 16.5h15" stroke="currentColor" stroke-width="1.4" />
+              </svg>
+            </div>
+            <div>
+              <h1 class="brand-title">Travel Atlas</h1>
+              <p class="brand-sub">Tap any state or country to mark Visited or Layover</p>
+            </div>
+          </div>
+
+          <div class="profile-controls">
+            <span class="sync-pill" id="syncPill">Not signed in</span>
+            <button type="button" class="user-btn" id="switchUserBtn">
+              <span id="userLabel">Sign In</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="progress-grid">
+          <!-- America 50-State Completion Progress Bar -->
+          <div class="progress-card">
+            <div class="progress-head">
+              <span class="progress-label">🇺🇸 Completing America (50 States)</span>
+              <span class="progress-score" id="usaScoreLabel">0 / 50 (0%)</span>
+            </div>
+            <div class="bar-track" aria-label="America completion progress">
+              <div class="bar-fill-visited" id="usaVisitedBar" style="width: 0%"></div>
+              <div class="bar-fill-layover" id="usaLayoverBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-breakdown" id="usaBreakdown">
+              <span><i class="dot visited"></i>0 Visited</span>
+              <span><i class="dot layover"></i>0 Layovers (0.5 each)</span>
+              <span><i class="dot unvisited"></i>50 Remaining</span>
+            </div>
+          </div>
+
+          <!-- World Countries Progress Bar -->
+          <div class="progress-card">
+            <div class="progress-head">
+              <span class="progress-label">🌍 World Explorer</span>
+              <span class="progress-score" id="worldScoreLabel">0 / — (0%)</span>
+            </div>
+            <div class="bar-track" aria-label="World completion progress">
+              <div class="bar-fill-visited" id="worldVisitedBar" style="width: 0%"></div>
+              <div class="bar-fill-layover" id="worldLayoverBar" style="width: 0%"></div>
+            </div>
+            <div class="progress-breakdown" id="worldBreakdown">
+              <span><i class="dot visited"></i>0 Visited</span>
+              <span><i class="dot layover"></i>0 Layovers (0.5 each)</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="firebase-banner" id="firebaseBanner">
+          <strong>Firebase Realtime Database permission needed:</strong> Cloud read/write returned
+          permission denied, so your changes are currently backed up locally in this browser. In
+          your Firebase Console → <strong>Realtime Database → Rules</strong>, allow read/write on
+          <code>traveler_profiles</code>:
+          <code>{"rules":{"traveler_profiles":{"$user":{".read":true,".write":true}}}}</code>
+        </div>
+      </header>
+
+      <!-- Interactive Map Panel -->
+      <section class="map-panel">
+        <div class="toolbar">
+          <!-- Map Switcher: USA vs World -->
+          <div class="segmented" role="tablist" aria-label="Map view">
+            <button
+              type="button"
+              class="seg-btn active"
+              id="tabUsa"
+              data-map="usa"
+              role="tab"
+              aria-selected="true"
+            >
+              🇺🇸 United States
+            </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="tabWorld"
+              data-map="world"
+              role="tab"
+              aria-selected="false"
+            >
+              🌍 World Map
+            </button>
+          </div>
+
+          <!-- Click Action Mode -->
+          <div class="segmented" role="group" aria-label="Click mode">
+            <button type="button" class="seg-btn mode-btn active" data-mode="cycle">
+              Cycle
+            </button>
+            <button type="button" class="seg-btn mode-btn" data-mode="visited">
+              Visited
+            </button>
+            <button type="button" class="seg-btn mode-btn" data-mode="layover">
+              Layover
+            </button>
+            <button type="button" class="seg-btn mode-btn" data-mode="clear">
+              Clear
+            </button>
+          </div>
+        </div>
+
+        <div class="map-viewport" id="mapViewport">
+          <div class="map-loading" id="mapLoading">Loading interactive map…</div>
+          <svg id="mapSvg" aria-label="Interactive travel map"></svg>
+          <div class="zoom-controls">
+            <button type="button" class="zoom-btn" id="zoomInBtn" title="Zoom in">+</button>
+            <button type="button" class="zoom-btn" id="zoomOutBtn" title="Zoom out">−</button>
+            <button type="button" class="zoom-btn" id="zoomResetBtn" title="Reset view">⌖</button>
+          </div>
+        </div>
+
+        <!-- Searchable List for Easy Mobile Tapping (especially small states & islands) -->
+        <div class="list-section">
+          <div class="list-toolbar">
+            <input
+              type="search"
+              id="regionSearch"
+              class="search-input"
+              placeholder="Search states or countries…"
+              aria-label="Filter regions"
+            />
+            <div class="filter-pills">
+              <button type="button" class="filter-pill active" data-filter="all">All</button>
+              <button type="button" class="filter-pill" data-filter="visited">Visited</button>
+              <button type="button" class="filter-pill" data-filter="layover">Layover</button>
+              <button type="button" class="filter-pill" data-filter="unvisited">Not Visited</button>
+            </div>
+          </div>
+          <div class="chips-grid" id="chipsGrid"></div>
+        </div>
+      </section>
+    </div>
+
+    <div class="map-tooltip" id="mapTooltip"></div>
+
+    <!-- Login Modal -->
+    <div class="login-backdrop" id="loginBackdrop">
+      <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <h2 id="loginTitle">Sign in to Your Travel Map</h2>
+        <p>
+          Type your name to load your saved states and countries—or start a brand new profile if
+          it’s your first visit.
+        </p>
+        <form class="login-form" id="loginForm">
+          <input
+            type="text"
+            id="nameInput"
+            class="login-input"
+            placeholder="Your name (e.g. Noel)"
+            autocomplete="name"
+            maxlength="48"
+            required
+          />
+          <button type="submit" class="login-submit" id="loginSubmitBtn">Open My Map</button>
+          <div class="login-error" id="loginError"></div>
+        </form>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/d3@7/dist/d3.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/topojson-client@3/dist/topojson-client.min.js"></script>
+    <script>
+      (function () {
+        "use strict";
+
+        const FIREBASE_BASE = "https://new-wings-58f46-default-rtdb.firebaseio.com";
+        const LOCAL_USER_KEY = "travel_atlas_active_user_v1";
+        const LOCAL_PROFILES_KEY = "travel_atlas_profiles_backup_v1";
+
+        // Official 50 U.S. States keyed by 2-digit FIPS code
+        const FIFTY_STATES = {
+          "01": { name: "Alabama", abbr: "AL" },
+          "02": { name: "Alaska", abbr: "AK" },
+          "04": { name: "Arizona", abbr: "AZ" },
+          "05": { name: "Arkansas", abbr: "AR" },
+          "06": { name: "California", abbr: "CA" },
+          "08": { name: "Colorado", abbr: "CO" },
+          "09": { name: "Connecticut", abbr: "CT" },
+          "10": { name: "Delaware", abbr: "DE" },
+          "12": { name: "Florida", abbr: "FL" },
+          "13": { name: "Georgia", abbr: "GA" },
+          "15": { name: "Hawaii", abbr: "HI" },
+          "16": { name: "Idaho", abbr: "ID" },
+          "17": { name: "Illinois", abbr: "IL" },
+          "18": { name: "Indiana", abbr: "IN" },
+          "19": { name: "Iowa", abbr: "IA" },
+          "20": { name: "Kansas", abbr: "KS" },
+          "21": { name: "Kentucky", abbr: "KY" },
+          "22": { name: "Louisiana", abbr: "LA" },
+          "23": { name: "Maine", abbr: "ME" },
+          "24": { name: "Maryland", abbr: "MD" },
+          "25": { name: "Massachusetts", abbr: "MA" },
+          "26": { name: "Michigan", abbr: "MI" },
+          "27": { name: "Minnesota", abbr: "MN" },
+          "28": { name: "Mississippi", abbr: "MS" },
+          "29": { name: "Missouri", abbr: "MO" },
+          "30": { name: "Montana", abbr: "MT" },
+          "31": { name: "Nebraska", abbr: "NE" },
+          "32": { name: "Nevada", abbr: "NV" },
+          "33": { name: "New Hampshire", abbr: "NH" },
+          "34": { name: "New Jersey", abbr: "NJ" },
+          "35": { name: "New Mexico", abbr: "NM" },
+          "36": { name: "New York", abbr: "NY" },
+          "37": { name: "North Carolina", abbr: "NC" },
+          "38": { name: "North Dakota", abbr: "ND" },
+          "39": { name: "Ohio", abbr: "OH" },
+          "40": { name: "Oklahoma", abbr: "OK" },
+          "41": { name: "Oregon", abbr: "OR" },
+          "42": { name: "Pennsylvania", abbr: "PA" },
+          "44": { name: "Rhode Island", abbr: "RI" },
+          "45": { name: "South Carolina", abbr: "SC" },
+          "46": { name: "South Dakota", abbr: "SD" },
+          "47": { name: "Tennessee", abbr: "TN" },
+          "48": { name: "Texas", abbr: "TX" },
+          "49": { name: "Utah", abbr: "UT" },
+          "50": { name: "Vermont", abbr: "VT" },
+          "51": { name: "Virginia", abbr: "VA" },
+          "53": { name: "Washington", abbr: "WA" },
+          "54": { name: "West Virginia", abbr: "WV" },
+          "55": { name: "Wisconsin", abbr: "WI" },
+          "56": { name: "Wyoming", abbr: "WY" }
+        };
+
+        // Tiny Northeast states where labels overlap if drawn inside polygon
+        const SKIP_LABEL_FIPS = new Set(["09", "10", "24", "25", "33", "34", "44", "50"]);
+
+        let activeMap = "usa"; // 'usa' | 'world'
+        let clickMode = "cycle"; // 'cycle' | 'visited' | 'layover' | 'clear'
+        let listFilter = "all"; // 'all' | 'visited' | 'layover' | 'unvisited'
+        let currentUser = null; // { key, displayName }
+        let profileData = { states: {}, countries: {} };
+        let usaFeatures = [];
+        let worldFeatures = [];
+        let currentZoom = null;
+        let currentSvgSelection = null;
+        let saveTimer = null;
+
+        const syncPill = document.getElementById("syncPill");
+        const userLabel = document.getElementById("userLabel");
+        const switchUserBtn = document.getElementById("switchUserBtn");
+        const firebaseBanner = document.getElementById("firebaseBanner");
+        const mapSvg = document.getElementById("mapSvg");
+        const mapLoading = document.getElementById("mapLoading");
+        const mapTooltip = document.getElementById("mapTooltip");
+        const chipsGrid = document.getElementById("chipsGrid");
+        const regionSearch = document.getElementById("regionSearch");
+        const loginBackdrop = document.getElementById("loginBackdrop");
+        const loginForm = document.getElementById("loginForm");
+        const nameInput = document.getElementById("nameInput");
+        const loginSubmitBtn = document.getElementById("loginSubmitBtn");
+        const loginError = document.getElementById("loginError");
+
+        const usaScoreLabel = document.getElementById("usaScoreLabel");
+        const usaVisitedBar = document.getElementById("usaVisitedBar");
+        const usaLayoverBar = document.getElementById("usaLayoverBar");
+        const usaBreakdown = document.getElementById("usaBreakdown");
+
+        const worldScoreLabel = document.getElementById("worldScoreLabel");
+        const worldVisitedBar = document.getElementById("worldVisitedBar");
+        const worldLayoverBar = document.getElementById("worldLayoverBar");
+        const worldBreakdown = document.getElementById("worldBreakdown");
+
+        function normalizeUserKey(rawName) {
+          return rawName
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+        }
+
+        function slugify(str) {
+          return String(str || "unknown")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+        }
+
+        function getLocalBackups() {
+          try {
+            return JSON.parse(localStorage.getItem(LOCAL_PROFILES_KEY) || "{}");
+          } catch (_) {
+            return {};
+          }
+        }
+
+        function saveLocalBackup(key, data) {
+          try {
+            const all = getLocalBackups();
+            all[key] = data;
+            localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(all));
+          } catch (_) {}
+        }
+
+        function setSyncState(text, kind) {
+          syncPill.textContent = text;
+          syncPill.className = "sync-pill" + (kind ? ` ${kind}` : "");
+        }
+
+        // === Firebase Realtime Database REST Integration ===
+        async function loadOrCreateProfile(displayName) {
+          const cleanName = displayName.trim();
+          const userKey = normalizeUserKey(cleanName);
+          if (!userKey) {
+            throw new Error("Please enter a valid name with letters or numbers.");
+          }
+
+          setSyncState("Loading profile…", "");
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(userKey)}.json`;
+
+          try {
+            const res = await fetch(url);
+            if (res.status === 401 || res.status === 403) {
+              throw Object.assign(new Error("Permission denied"), { code: "PERMISSION" });
+            }
+            if (!res.ok) {
+              throw new Error(`Firebase responded with ${res.status}`);
+            }
+            const existing = await res.json();
+            if (existing && typeof existing === "object") {
+              profileData = {
+                displayName: existing.displayName || cleanName,
+                states: existing.states || {},
+                countries: existing.countries || {}
+              };
+            } else {
+              profileData = {
+                displayName: cleanName,
+                createdAt: Date.now(),
+                updatedAt: Date.now(),
+                states: {},
+                countries: {}
+              };
+              const createRes = await fetch(url, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(profileData)
+              });
+              if (createRes.status === 401 || createRes.status === 403) {
+                throw Object.assign(new Error("Permission denied"), { code: "PERMISSION" });
+              }
+            }
+            firebaseBanner.classList.remove("show");
+            setSyncState("✓ Saved to cloud", "saved");
+            saveLocalBackup(userKey, profileData);
+          } catch (err) {
+            const backups = getLocalBackups();
+            if (backups[userKey]) {
+              profileData = {
+                displayName: backups[userKey].displayName || cleanName,
+                states: backups[userKey].states || {},
+                countries: backups[userKey].countries || {}
+              };
+            } else {
+              profileData = {
+                displayName: cleanName,
+                states: {},
+                countries: {}
+              };
+            }
+            if (err && err.code === "PERMISSION") {
+              firebaseBanner.classList.add("show");
+              setSyncState("⚠ Local only (rules locked)", "warn");
+            } else {
+              setSyncState("⚠ Offline backup", "warn");
+            }
+          }
+
+          currentUser = { key: userKey, displayName: profileData.displayName || cleanName };
+          userLabel.textContent = currentUser.displayName;
+          try {
+            localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+          } catch (_) {}
+
+          updateAllUI();
+        }
+
+        function scheduleCloudSave() {
+          if (!currentUser) return;
+          const payload = {
+            displayName: currentUser.displayName,
+            updatedAt: Date.now(),
+            states: profileData.states,
+            countries: profileData.countries
+          };
+          saveLocalBackup(currentUser.key, payload);
+          setSyncState("Saving…", "");
+
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(async () => {
+            const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(
+              currentUser.key
+            )}.json`;
+            try {
+              const res = await fetch(url, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+              });
+              if (res.status === 401 || res.status === 403) {
+                firebaseBanner.classList.add("show");
+                setSyncState("⚠ Local only (rules locked)", "warn");
+                return;
+              }
+              if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              firebaseBanner.classList.remove("show");
+              setSyncState("✓ Saved to cloud", "saved");
+            } catch (_) {
+              setSyncState("⚠ Saved locally", "warn");
+            }
+          }, 320);
+        }
+
+        // === Status & Progress Computation ===
+        function getStatus(scope, id) {
+          const mapObj = scope === "usa" ? profileData.states : profileData.countries;
+          return (mapObj && mapObj[id]) || "unvisited";
+        }
+
+        function nextStatus(current) {
+          if (clickMode === "visited") return "visited";
+          if (clickMode === "layover") return "layover";
+          if (clickMode === "clear") return "unvisited";
+          // Cycle: unvisited -> visited -> layover -> unvisited
+          if (current === "unvisited") return "visited";
+          if (current === "visited") return "layover";
+          return "unvisited";
+        }
+
+        function toggleRegion(scope, id) {
+          if (!currentUser) {
+            openLoginModal();
+            return;
+          }
+          const targetObj = scope === "usa" ? profileData.states : profileData.countries;
+          const updated = nextStatus(getStatus(scope, id));
+          if (updated === "unvisited") {
+            delete targetObj[id];
+          } else {
+            targetObj[id] = updated;
+          }
+          updateProgressBars();
+          refreshMapFills();
+          renderChips();
+          scheduleCloudSave();
+        }
+
+        function formatScore(num) {
+          return Number.isInteger(num) ? String(num) : num.toFixed(1);
+        }
+
+        function updateProgressBars() {
+          // USA: strict 50 states, layover = 0.5
+          let usaVisited = 0;
+          let usaLayover = 0;
+          for (const fips of Object.keys(FIFTY_STATES)) {
+            const st = profileData.states[fips];
+            if (st === "visited") usaVisited++;
+            else if (st === "layover") usaLayover++;
+          }
+          const usaScore = usaVisited + usaLayover * 0.5;
+          const usaPct = Math.round((usaScore / 50) * 1000) / 10;
+          const usaRemaining = 50 - usaVisited - usaLayover;
+
+          usaScoreLabel.textContent = `${formatScore(usaScore)} / 50 (${usaPct}%)`;
+          usaVisitedBar.style.width = `${(usaVisited / 50) * 100}%`;
+          usaLayoverBar.style.width = `${((usaLayover * 0.5) / 50) * 100}%`;
+          usaBreakdown.innerHTML = `
+            <span><i class="dot visited"></i>${usaVisited} Visited</span>
+            <span><i class="dot layover"></i>${usaLayover} Layover${usaLayover === 1 ? "" : "s"} (0.5 each)</span>
+            <span><i class="dot unvisited"></i>${usaRemaining} Not Visited</span>
+          `;
+
+          // World: based on loaded worldFeatures
+          const totalCountries = worldFeatures.length || 176;
+          let wVisited = 0;
+          let wLayover = 0;
+          const validIds = new Set(worldFeatures.map((f) => f._regionId));
+          for (const [cid, st] of Object.entries(profileData.countries || {})) {
+            if (validIds.size > 0 && !validIds.has(cid)) continue;
+            if (st === "visited") wVisited++;
+            else if (st === "layover") wLayover++;
+          }
+          const wScore = wVisited + wLayover * 0.5;
+          const wPct = totalCountries > 0 ? Math.round((wScore / totalCountries) * 1000) / 10 : 0;
+
+          worldScoreLabel.textContent = `${formatScore(wScore)} / ${totalCountries} (${wPct}%)`;
+          worldVisitedBar.style.width = `${(wVisited / totalCountries) * 100}%`;
+          worldLayoverBar.style.width = `${((wLayover * 0.5) / totalCountries) * 100}%`;
+          worldBreakdown.innerHTML = `
+            <span><i class="dot visited"></i>${wVisited} Visited</span>
+            <span><i class="dot layover"></i>${wLayover} Layover${wLayover === 1 ? "" : "s"} (0.5 each)</span>
+          `;
+        }
+
+        // === Map Rendering (D3 + TopoJSON) ===
+        async function loadMapData() {
+          mapLoading.style.display = "grid";
+          try {
+            const [usTopo, worldTopo] = await Promise.all([
+              d3.json("https://cdn.jsdelivr.net/npm/us-atlas@3/states-albers-10m.json"),
+              d3.json("https://cdn.jsdelivr.net/npm/world-atlas@2/countries-110m.json")
+            ]);
+
+            const rawStates = topojson.feature(usTopo, usTopo.objects.states).features;
+            usaFeatures = rawStates
+              .map((f) => {
+                const fips = String(f.id).padStart(2, "0");
+                if (!FIFTY_STATES[fips]) return null;
+                f._regionId = fips;
+                f._regionName = FIFTY_STATES[fips].name;
+                f._abbr = FIFTY_STATES[fips].abbr;
+                return f;
+              })
+              .filter(Boolean)
+              .sort((a, b) => a._regionName.localeCompare(b._regionName));
+
+            const rawCountries = topojson.feature(worldTopo, worldTopo.objects.countries).features;
+            worldFeatures = rawCountries
+              .filter((f) => String(f.id).padStart(3, "0") !== "010") // Exclude Antarctica from country count
+              .map((f) => {
+                const name = (f.properties && f.properties.name) || "Territory";
+                const cid = f.id != null ? String(f.id).padStart(3, "0") : slugify(name);
+                f._regionId = cid;
+                f._regionName = name;
+                return f;
+              })
+              .sort((a, b) => a._regionName.localeCompare(b._regionName));
+
+            mapLoading.style.display = "none";
+            updateAllUI();
+          } catch (err) {
+            mapLoading.textContent = "Could not load map geometry. Check your connection and refresh.";
+          }
+        }
+
+        function showTooltip(evt, name, status) {
+          const label =
+            status === "visited"
+              ? "Visited"
+              : status === "layover"
+              ? "Layover (0.5)"
+              : "Not Visited";
+          mapTooltip.textContent = `${name} • ${label}`;
+          mapTooltip.style.left = `${evt.clientX}px`;
+          mapTooltip.style.top = `${evt.clientY}px`;
+          mapTooltip.classList.add("visible");
+        }
+
+        function hideTooltip() {
+          mapTooltip.classList.remove("visible");
+        }
+
+        function renderActiveMap() {
+          const features = activeMap === "usa" ? usaFeatures : worldFeatures;
+          if (!features || features.length === 0) return;
+
+          const svg = d3.select(mapSvg);
+          svg.selectAll("*").remove();
+
+          const width = activeMap === "usa" ? 975 : 980;
+          const height = activeMap === "usa" ? 610 : 520;
+          svg.attr("viewBox", `0 0 ${width} ${height}`);
+
+          const g = svg.append("g");
+
+          let pathGen;
+          if (activeMap === "usa") {
+            pathGen = d3.geoPath(); // states-albers-10m is already projected to 975x610
+          } else {
+            const projection = d3.geoNaturalEarth1().fitExtent(
+              [
+                [16, 16],
+                [width - 16, height - 16]
+              ],
+              { type: "FeatureCollection", features }
+            );
+            pathGen = d3.geoPath(projection);
+          }
+
+          g.selectAll("path")
+            .data(features)
+            .join("path")
+            .attr("class", "region-path")
+            .attr("d", pathGen)
+            .attr("data-id", (d) => d._regionId)
+            .attr("data-status", (d) => getStatus(activeMap, d._regionId))
+            .on("click", (evt, d) => {
+              evt.stopPropagation();
+              toggleRegion(activeMap, d._regionId);
+              if (evt.pointerType !== "touch") {
+                showTooltip(evt, d._regionName, getStatus(activeMap, d._regionId));
+              }
+            })
+            .on("pointermove", (evt, d) => {
+              if (evt.pointerType === "touch") return;
+              showTooltip(evt, d._regionName, getStatus(activeMap, d._regionId));
+            })
+            .on("pointerleave", hideTooltip);
+
+          if (activeMap === "usa") {
+            g.selectAll("text.state-abbr")
+              .data(features.filter((d) => !SKIP_LABEL_FIPS.has(d._regionId)))
+              .join("text")
+              .attr("class", "state-abbr")
+              .attr("transform", (d) => {
+                const c = pathGen.centroid(d);
+                return Number.isFinite(c[0]) ? `translate(${c[0]},${c[1]})` : null;
+              })
+              .text((d) => d._abbr);
+          }
+
+          const zoom = d3
+            .zoom()
+            .scaleExtent([1, 8])
+            .translateExtent([
+              [-60, -60],
+              [width + 60, height + 60]
+            ])
+            .on("zoom", (event) => {
+              g.attr("transform", event.transform);
+            });
+
+          svg.call(zoom);
+          currentZoom = zoom;
+          currentSvgSelection = svg;
+        }
+
+        function refreshMapFills() {
+          d3.select(mapSvg)
+            .selectAll("path.region-path")
+            .attr("data-status", (d) => getStatus(activeMap, d._regionId));
+        }
+
+        function renderChips() {
+          const features = activeMap === "usa" ? usaFeatures : worldFeatures;
+          const query = regionSearch.value.trim().toLowerCase();
+
+          const filtered = features.filter((f) => {
+            const status = getStatus(activeMap, f._regionId);
+            if (listFilter !== "all" && status !== listFilter) return false;
+            if (!query) return true;
+            return (
+              f._regionName.toLowerCase().includes(query) ||
+              (f._abbr && f._abbr.toLowerCase() === query)
+            );
+          });
+
+          if (filtered.length === 0) {
+            chipsGrid.innerHTML = `<div style="grid-column:1/-1;color:var(--text-soft);font-size:0.84rem;padding:10px 2px;">No matching places found.</div>`;
+            return;
+          }
+
+          chipsGrid.innerHTML = filtered
+            .map((f) => {
+              const st = getStatus(activeMap, f._regionId);
+              const badge =
+                st === "visited" ? "Visited" : st === "layover" ? "0.5×" : "—";
+              const label = f._abbr ? `${f._regionName} (${f._abbr})` : f._regionName;
+              return `<button type="button" class="region-chip" data-id="${f._regionId}" data-status="${st}">
+                <span>${label.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</span>
+                <span class="chip-badge">${badge}</span>
+              </button>`;
+            })
+            .join("");
+        }
+
+        function updateAllUI() {
+          updateProgressBars();
+          renderActiveMap();
+          renderChips();
+        }
+
+        // === Event Listeners ===
+        chipsGrid.addEventListener("click", (e) => {
+          const chip = e.target.closest(".region-chip");
+          if (!chip) return;
+          toggleRegion(activeMap, chip.dataset.id);
+        });
+
+        document.querySelectorAll("[data-map]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            activeMap = btn.dataset.map;
+            document.querySelectorAll("[data-map]").forEach((b) => {
+              const isAct = b === btn;
+              b.classList.toggle("active", isAct);
+              b.setAttribute("aria-selected", String(isAct));
+            });
+            regionSearch.value = "";
+            regionSearch.placeholder =
+              activeMap === "usa" ? "Search all 50 US states…" : "Search countries…";
+            renderActiveMap();
+            renderChips();
+          });
+        });
+
+        document.querySelectorAll("[data-mode]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            clickMode = btn.dataset.mode;
+            document
+              .querySelectorAll("[data-mode]")
+              .forEach((b) => b.classList.toggle("active", b === btn));
+          });
+        });
+
+        document.querySelectorAll("[data-filter]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            listFilter = btn.dataset.filter;
+            document
+              .querySelectorAll("[data-filter]")
+              .forEach((b) => b.classList.toggle("active", b === btn));
+            renderChips();
+          });
+        });
+
+        regionSearch.addEventListener("input", renderChips);
+
+        document.getElementById("zoomInBtn").addEventListener("click", () => {
+          if (currentSvgSelection && currentZoom) {
+            currentSvgSelection.transition().duration(240).call(currentZoom.scaleBy, 1.5);
+          }
+        });
+        document.getElementById("zoomOutBtn").addEventListener("click", () => {
+          if (currentSvgSelection && currentZoom) {
+            currentSvgSelection.transition().duration(240).call(currentZoom.scaleBy, 0.67);
+          }
+        });
+        document.getElementById("zoomResetBtn").addEventListener("click", () => {
+          if (currentSvgSelection && currentZoom) {
+            currentSvgSelection.transition().duration(280).call(currentZoom.transform, d3.zoomIdentity);
+          }
+        });
+
+        function openLoginModal() {
+          loginError.textContent = "";
+          nameInput.value = currentUser ? currentUser.displayName : "";
+          loginBackdrop.hidden = false;
+          setTimeout(() => nameInput.focus(), 40);
+        }
+
+        switchUserBtn.addEventListener("click", openLoginModal);
+
+        loginForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          loginError.textContent = "";
+          const raw = nameInput.value.trim();
+          if (!raw) {
+            loginError.textContent = "Please enter your name.";
+            return;
+          }
+          loginSubmitBtn.disabled = true;
+          loginSubmitBtn.textContent = "Loading…";
+          try {
+            await loadOrCreateProfile(raw);
+            loginBackdrop.hidden = true;
+          } catch (err) {
+            loginError.textContent = err.message || "Could not sign in.";
+          } finally {
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Open My Map";
+          }
+        });
+
+        // Boot: restore saved user if present, otherwise prompt name login
+        (async function init() {
+          await loadMapData();
+          try {
+            const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
+            if (saved && saved.displayName) {
+              loginBackdrop.hidden = true;
+              await loadOrCreateProfile(saved.displayName);
+              return;
+            }
+          } catch (_) {}
+          openLoginModal();
+        })();
+      })();
+    </script>
+  </body>
+</html>
