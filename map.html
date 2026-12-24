@@ -39,6 +39,8 @@
         --unvisited-hover: #274266;
         --accent: #38bdf8;
         --danger: #f87171;
+        --page-bg: radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%);
+        --map-ocean: radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%);
       }
 
       *,
@@ -55,11 +57,46 @@
         min-height: 100%;
         font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
         color: var(--text);
-        background: radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%);
+        background: var(--page-bg);
         background-attachment: fixed;
+        transition: background 0.35s ease;
+      }
+
+      /* Noel VIP Gold Shiny Experience */
+      html:has(body.vip-noel) {
+        background: #181103;
+      }
+
+      body.vip-noel {
+        min-height: 100dvh;
+        --page-bg:
+          radial-gradient(circle at 20% 15%, rgba(253, 224, 71, 0.24) 0%, transparent 45%),
+          radial-gradient(circle at 82% 20%, rgba(245, 158, 11, 0.22) 0%, transparent 42%),
+          linear-gradient(135deg, #1b1404 0%, #2f2206 38%, #181103 70%, #2a1e06 100%);
+      }
+
+      body.vip-noel::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 0;
+        background: linear-gradient(
+          115deg,
+          transparent 20%,
+          rgba(254, 240, 138, 0.09) 38%,
+          rgba(251, 191, 36, 0.16) 46%,
+          rgba(255, 255, 255, 0.12) 50%,
+          rgba(251, 191, 36, 0.12) 55%,
+          transparent 72%
+        );
+        background-size: 240% 240%;
+        animation: vipGoldShine 8s ease-in-out infinite alternate;
       }
 
       .app-shell {
+        position: relative;
+        z-index: 1;
         max-width: 1180px;
         margin: 0 auto;
         padding: max(14px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
@@ -231,20 +268,21 @@
 
       .bar-fill-visited {
         height: 100%;
-        background: linear-gradient(90deg, #059669, #10b981, #34d399);
-        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        background: var(--visited);
+        filter: brightness(1.05);
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
       }
 
       .bar-fill-layover {
         height: 100%;
         background: repeating-linear-gradient(
           -45deg,
-          #f59e0b,
-          #f59e0b 6px,
-          #d97706 6px,
-          #d97706 12px
+          var(--layover),
+          var(--layover) 6px,
+          color-mix(in srgb, var(--layover) 74%, #000) 6px,
+          color-mix(in srgb, var(--layover) 74%, #000) 12px
         );
-        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
       }
 
       .progress-breakdown {
@@ -313,6 +351,7 @@
       }
 
       .toolbar {
+        position: relative;
         display: flex;
         flex-wrap: wrap;
         align-items: center;
@@ -356,22 +395,167 @@
         box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.4);
       }
 
-      .mode-btn.active[data-mode="visited"] {
-        background: rgba(16, 185, 129, 0.22);
-        color: #a7f3d0;
-        box-shadow: inset 0 0 0 1px rgba(16, 185, 129, 0.45);
+      /* Theme Selector Button & Popup */
+      .theme-control {
+        position: relative;
       }
 
-      .mode-btn.active[data-mode="layover"] {
-        background: rgba(245, 158, 11, 0.22);
-        color: #fde68a;
-        box-shadow: inset 0 0 0 1px rgba(245, 158, 11, 0.45);
+      .theme-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 14px;
+        border-radius: 12px;
+        background: rgba(7, 17, 29, 0.74);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.83rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s ease;
       }
 
-      .mode-btn.active[data-mode="clear"] {
-        background: rgba(248, 113, 113, 0.18);
-        color: #fecaca;
-        box-shadow: inset 0 0 0 1px rgba(248, 113, 113, 0.4);
+      .theme-btn:hover {
+        background: rgba(25, 45, 72, 0.82);
+        border-color: var(--accent);
+      }
+
+      .theme-swatch-dots {
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+      }
+
+      .theme-swatch-dots i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+        border: 1px solid rgba(255, 255, 255, 0.35);
+      }
+
+      .theme-popover {
+        position: absolute;
+        top: calc(100% + 8px);
+        right: 0;
+        z-index: 30;
+        width: min(88vw, 290px);
+        padding: 15px;
+        border-radius: 18px;
+        background: rgba(10, 20, 35, 0.96);
+        border: 1px solid var(--border-strong);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+        backdrop-filter: blur(18px);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+      }
+
+      .theme-popover[hidden] {
+        display: none;
+      }
+
+      .theme-pop-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .theme-reset-btn {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--accent);
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+        padding: 2px 6px;
+        border-radius: 6px;
+      }
+
+      .theme-reset-btn:hover {
+        background: rgba(56, 189, 248, 0.14);
+      }
+
+      .color-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
+
+      .color-input {
+        -webkit-appearance: none;
+        appearance: none;
+        width: 44px;
+        height: 28px;
+        padding: 0;
+        border: 1px solid var(--border-strong);
+        border-radius: 8px;
+        background: transparent;
+        cursor: pointer;
+        overflow: hidden;
+      }
+
+      .color-input::-webkit-color-swatch-wrapper {
+        padding: 2px;
+      }
+
+      .color-input::-webkit-color-swatch {
+        border: none;
+        border-radius: 5px;
+      }
+
+      .bg-presets {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 6px;
+      }
+
+      .bg-preset-btn {
+        appearance: none;
+        padding: 7px 8px;
+        border-radius: 9px;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.74rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .bg-preset-btn.active {
+        border-color: var(--accent);
+        color: var(--text);
+        background: rgba(56, 189, 248, 0.16);
+      }
+
+      .toggle-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.79rem;
+        font-weight: 600;
+        color: var(--text-soft);
+        padding-top: 6px;
+        border-top: 1px solid var(--border);
+        cursor: pointer;
+      }
+
+      .toggle-row input {
+        accent-color: var(--accent);
+        width: 16px;
+        height: 16px;
+        cursor: pointer;
       }
 
       .map-viewport {
@@ -379,11 +563,160 @@
         width: 100%;
         height: clamp(320px, 54vh, 590px);
         border-radius: 18px;
-        background: radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%);
+        background: var(--map-ocean);
         border: 1px solid var(--border);
         overflow: hidden;
         touch-action: none;
         user-select: none;
+        transition: box-shadow 0.45s ease, border-color 0.45s ease;
+      }
+
+      /* Noel VIP Map Glow & Kokomo Heart */
+      body.vip-noel .top-panel,
+      body.vip-noel .map-panel {
+        border-color: rgba(251, 191, 36, 0.44);
+        background: rgba(28, 21, 7, 0.78);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.45), 0 0 28px rgba(245, 158, 11, 0.16);
+      }
+
+      body.vip-noel .map-viewport {
+        border-color: rgba(253, 224, 71, 0.58);
+        box-shadow:
+          0 0 34px rgba(251, 191, 36, 0.36),
+          0 0 76px rgba(245, 158, 11, 0.22),
+          inset 0 0 24px rgba(253, 224, 71, 0.14);
+      }
+
+      body.vip-noel .user-btn {
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.26), rgba(217, 119, 6, 0.26));
+        border-color: rgba(253, 224, 71, 0.55);
+        color: #fef3c7;
+        box-shadow: 0 0 16px rgba(251, 191, 36, 0.24);
+      }
+
+      .kokomo-heart {
+        cursor: pointer;
+        filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.85))
+          drop-shadow(0 0 12px rgba(253, 224, 71, 0.65));
+      }
+
+      .kokomo-heart-shape {
+        animation: heartBeat 2.1s ease-in-out infinite;
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      /* Noel VIP Bucket List Section */
+      .bucket-panel {
+        background: rgba(28, 21, 7, 0.82);
+        border: 1px solid rgba(251, 191, 36, 0.45);
+        border-radius: 22px;
+        padding: 18px;
+        backdrop-filter: blur(18px);
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.42), 0 0 32px rgba(245, 158, 11, 0.18);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+      }
+
+      .bucket-panel[hidden] {
+        display: none;
+      }
+
+      .bucket-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .bucket-title {
+        margin: 0;
+        font-size: 1.06rem;
+        font-weight: 800;
+        color: #fef3c7;
+      }
+
+      .bucket-sub {
+        margin: 2px 0 0;
+        font-size: 0.78rem;
+        color: #fde68a;
+        opacity: 0.82;
+      }
+
+      .bucket-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+      }
+
+      .vip-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 10px 16px;
+        border-radius: 12px;
+        font-family: inherit;
+        font-size: 0.83rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid rgba(253, 224, 71, 0.45);
+        background: rgba(251, 191, 36, 0.16);
+        color: #fef3c7;
+        transition: all 0.2s ease;
+      }
+
+      .vip-btn:hover {
+        background: rgba(251, 191, 36, 0.28);
+        transform: translateY(-1px);
+      }
+
+      .vip-btn.primary {
+        background: linear-gradient(135deg, #f59e0b, #d97706);
+        border-color: rgba(254, 240, 138, 0.65);
+        color: #1c1302;
+      }
+
+      .bucket-embed-wrap {
+        width: 100%;
+        border-radius: 16px;
+        overflow: hidden;
+        border: 1px solid rgba(251, 191, 36, 0.35);
+        background: #0c1420;
+      }
+
+      .bucket-embed-wrap[hidden] {
+        display: none;
+      }
+
+      .bucket-embed-wrap iframe {
+        display: block;
+        width: 100%;
+        height: min(65vh, 480px);
+        border: 0;
+      }
+
+      @keyframes vipGoldShine {
+        0% {
+          background-position: 0% 50%;
+        }
+        100% {
+          background-position: 100% 50%;
+        }
+      }
+
+      @keyframes heartBeat {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.16);
+        }
       }
 
       .map-viewport svg {
@@ -588,15 +921,15 @@
       }
 
       .region-chip[data-status="visited"] {
-        background: rgba(16, 185, 129, 0.18);
-        border-color: rgba(16, 185, 129, 0.5);
-        color: #d1fae5;
+        background: color-mix(in srgb, var(--visited) 20%, transparent);
+        border-color: color-mix(in srgb, var(--visited) 58%, transparent);
+        color: #ecfdf5;
       }
 
       .region-chip[data-status="layover"] {
-        background: rgba(245, 158, 11, 0.18);
-        border-color: rgba(245, 158, 11, 0.5);
-        color: #fef3c7;
+        background: color-mix(in srgb, var(--layover) 20%, transparent);
+        border-color: color-mix(in srgb, var(--layover) 58%, transparent);
+        color: #fffbeb;
       }
 
       .chip-badge {
@@ -810,20 +1143,53 @@
             </button>
           </div>
 
-          <!-- Click Action Mode -->
-          <div class="segmented" role="group" aria-label="Click mode">
-            <button type="button" class="seg-btn mode-btn active" data-mode="cycle">
-              Cycle
+          <!-- Theme Selector -->
+          <div class="theme-control">
+            <button type="button" class="theme-btn" id="themeToggleBtn" aria-expanded="false">
+              <span class="theme-swatch-dots" aria-hidden="true">
+                <i style="background: var(--visited)"></i>
+                <i style="background: var(--layover)"></i>
+                <i style="background: var(--unvisited)"></i>
+              </span>
+              <span>Theme</span>
             </button>
-            <button type="button" class="seg-btn mode-btn" data-mode="visited">
-              Visited
-            </button>
-            <button type="button" class="seg-btn mode-btn" data-mode="layover">
-              Layover
-            </button>
-            <button type="button" class="seg-btn mode-btn" data-mode="clear">
-              Clear
-            </button>
+
+            <div class="theme-popover" id="themePopover" hidden>
+              <div class="theme-pop-head">
+                <span>Customize Map Theme</span>
+                <button type="button" class="theme-reset-btn" id="themeResetBtn">Reset</button>
+              </div>
+
+              <label class="color-row">
+                <span>Visited Color</span>
+                <input type="color" id="colorVisited" class="color-input" value="#10b981" />
+              </label>
+
+              <label class="color-row">
+                <span>Layover Color</span>
+                <input type="color" id="colorLayover" class="color-input" value="#f59e0b" />
+              </label>
+
+              <label class="color-row">
+                <span>Not Visited Color</span>
+                <input type="color" id="colorUnvisited" class="color-input" value="#1b2e47" />
+              </label>
+
+              <div class="color-row" style="flex-direction: column; align-items: stretch; gap: 6px;">
+                <span>Background Style</span>
+                <div class="bg-presets" id="bgPresets">
+                  <button type="button" class="bg-preset-btn active" data-bg="ocean">Deep Ocean</button>
+                  <button type="button" class="bg-preset-btn" data-bg="forest">Emerald Night</button>
+                  <button type="button" class="bg-preset-btn" data-bg="plum">Midnight Plum</button>
+                  <button type="button" class="bg-preset-btn" data-bg="slate">Warm Slate</button>
+                </div>
+              </div>
+
+              <label class="toggle-row">
+                <span>Show State Labels</span>
+                <input type="checkbox" id="toggleLabels" checked />
+              </label>
+            </div>
           </div>
         </div>
 
@@ -857,6 +1223,39 @@
           <div class="chips-grid" id="chipsGrid"></div>
         </div>
       </section>
+
+      <!-- Noel VIP Bucket List Map Section (Only shown when logged in as Noel) -->
+      <section class="bucket-panel" id="bucketListSection" hidden>
+        <div class="bucket-header">
+          <div>
+            <h2 class="bucket-title">★ Noel's Bucket List Map</h2>
+            <p class="bucket-sub">VIP Kokomo Edition • Google My Maps</p>
+          </div>
+          <div class="bucket-actions">
+            <button type="button" class="vip-btn primary" id="toggleEmbedBtn">
+              Show Bucket List Map
+            </button>
+            <a
+              class="vip-btn"
+              href="https://www.google.com/maps/d/u/0/edit?mid=1Ox1jfzCffJDsqgNnIHSwLy6b6DvqqYU&usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Map Site ↗
+            </a>
+          </div>
+        </div>
+        <div class="bucket-embed-wrap" id="bucketEmbedWrap" hidden>
+          <iframe
+            id="bucketMapIframe"
+            data-src="https://www.google.com/maps/d/u/0/embed?mid=1Ox1jfzCffJDsqgNnIHSwLy6b6DvqqYU&ehbc=2E312F"
+            width="640"
+            height="480"
+            title="Noel's Bucket List Map"
+            loading="lazy"
+          ></iframe>
+        </div>
+      </section>
     </div>
 
     <div class="map-tooltip" id="mapTooltip"></div>
@@ -864,7 +1263,7 @@
     <!-- Login Modal -->
     <div class="login-backdrop" id="loginBackdrop">
       <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
-        <h2 id="loginTitle">Sign in to Your Travel Map</h2>
+        <h2 id="loginTitle">Sign in to Map Attack</h2>
         <p>
           Type your name to load your saved states and countries—or start a brand new profile if
           it’s your first visit.
@@ -874,7 +1273,7 @@
             type="text"
             id="nameInput"
             class="login-input"
-            placeholder="Your name (e.g. Noel)"
+            placeholder="Your Name (Login)"
             autocomplete="name"
             maxlength="48"
             required
@@ -951,12 +1350,39 @@
 
         // Tiny Northeast states where labels overlap if drawn inside polygon
         const SKIP_LABEL_FIPS = new Set(["09", "10", "24", "25", "33", "34", "44", "50"]);
+        const KOKOMO_COORDS = [-86.1336, 40.4864]; // Kokomo, Indiana
+
+        const DEFAULT_THEME = {
+          visited: "#10b981",
+          layover: "#f59e0b",
+          unvisited: "#1b2e47",
+          bg: "ocean",
+          showLabels: true
+        };
+
+        const BG_PRESETS = {
+          ocean: {
+            pageBg: "radial-gradient(circle at 18% 12%, #112744 0%, #07111d 55%, #040a12 100%)",
+            mapOcean: "radial-gradient(circle at 50% 45%, #0d2138 0%, #071322 100%)"
+          },
+          forest: {
+            pageBg: "radial-gradient(circle at 18% 12%, #0e3528 0%, #061712 58%, #030b08 100%)",
+            mapOcean: "radial-gradient(circle at 50% 45%, #0d2b22 0%, #061510 100%)"
+          },
+          plum: {
+            pageBg: "radial-gradient(circle at 18% 12%, #291845 0%, #10091e 58%, #07040e 100%)",
+            mapOcean: "radial-gradient(circle at 50% 45%, #22143a 0%, #0e081a 100%)"
+          },
+          slate: {
+            pageBg: "radial-gradient(circle at 18% 12%, #292524 0%, #141211 58%, #090808 100%)",
+            mapOcean: "radial-gradient(circle at 50% 45%, #23201e 0%, #110f0e 100%)"
+          }
+        };
 
         let activeMap = "usa"; // 'usa' | 'world'
-        let clickMode = "cycle"; // 'cycle' | 'visited' | 'layover' | 'clear'
         let listFilter = "all"; // 'all' | 'visited' | 'layover' | 'unvisited'
         let currentUser = null; // { key, displayName }
-        let profileData = { states: {}, countries: {} };
+        let profileData = { states: {}, countries: {}, theme: { ...DEFAULT_THEME } };
         let usaFeatures = [];
         let worldFeatures = [];
         let currentZoom = null;
@@ -977,6 +1403,19 @@
         const nameInput = document.getElementById("nameInput");
         const loginSubmitBtn = document.getElementById("loginSubmitBtn");
         const loginError = document.getElementById("loginError");
+
+        const themeToggleBtn = document.getElementById("themeToggleBtn");
+        const themePopover = document.getElementById("themePopover");
+        const themeResetBtn = document.getElementById("themeResetBtn");
+        const colorVisited = document.getElementById("colorVisited");
+        const colorLayover = document.getElementById("colorLayover");
+        const colorUnvisited = document.getElementById("colorUnvisited");
+        const toggleLabels = document.getElementById("toggleLabels");
+
+        const bucketListSection = document.getElementById("bucketListSection");
+        const toggleEmbedBtn = document.getElementById("toggleEmbedBtn");
+        const bucketEmbedWrap = document.getElementById("bucketEmbedWrap");
+        const bucketMapIframe = document.getElementById("bucketMapIframe");
 
         const usaScoreLabel = document.getElementById("usaScoreLabel");
         const usaVisitedBar = document.getElementById("usaVisitedBar");
@@ -1024,6 +1463,57 @@
           syncPill.className = "sync-pill" + (kind ? ` ${kind}` : "");
         }
 
+        function isNoelVip() {
+          return Boolean(currentUser && currentUser.key === "noel");
+        }
+
+        function lightenHex(hex, amount = 28) {
+          const clean = String(hex || "").replace("#", "");
+          if (!/^[0-9a-fA-F]{6}$/.test(clean)) return hex;
+          const r = Math.min(255, parseInt(clean.slice(0, 2), 16) + amount);
+          const g = Math.min(255, parseInt(clean.slice(2, 4), 16) + amount);
+          const b = Math.min(255, parseInt(clean.slice(4, 6), 16) + amount);
+          return `rgb(${r}, ${g}, ${b})`;
+        }
+
+        function applyTheme(themeObj) {
+          const t = { ...DEFAULT_THEME, ...(themeObj || {}) };
+          profileData.theme = t;
+          const root = document.documentElement.style;
+          root.setProperty("--visited", t.visited);
+          root.setProperty("--visited-hover", lightenHex(t.visited, 26));
+          root.setProperty("--layover", t.layover);
+          root.setProperty("--layover-hover", lightenHex(t.layover, 26));
+          root.setProperty("--unvisited", t.unvisited);
+          root.setProperty("--unvisited-hover", lightenHex(t.unvisited, 22));
+
+          const preset = BG_PRESETS[t.bg] || BG_PRESETS.ocean;
+          root.setProperty("--page-bg", preset.pageBg);
+          root.setProperty("--map-ocean", preset.mapOcean);
+
+          colorVisited.value = t.visited;
+          colorLayover.value = t.layover;
+          colorUnvisited.value = t.unvisited;
+          toggleLabels.checked = t.showLabels !== false;
+          document.querySelectorAll("#bgPresets .bg-preset-btn").forEach((btn) => {
+            btn.classList.toggle("active", btn.dataset.bg === t.bg);
+          });
+        }
+
+        function applyVipExperience() {
+          const vip = isNoelVip();
+          document.body.classList.toggle("vip-noel", vip);
+          bucketListSection.hidden = !vip;
+          if (!vip) {
+            bucketEmbedWrap.hidden = true;
+            bucketMapIframe.removeAttribute("src");
+            toggleEmbedBtn.textContent = "Show Bucket List Map";
+          }
+          if (currentUser) {
+            userLabel.textContent = vip ? "★ VIP Noel" : currentUser.displayName;
+          }
+        }
+
         // === Firebase Realtime Database REST Integration ===
         async function loadOrCreateProfile(displayName) {
           const cleanName = displayName.trim();
@@ -1048,7 +1538,8 @@
               profileData = {
                 displayName: existing.displayName || cleanName,
                 states: existing.states || {},
-                countries: existing.countries || {}
+                countries: existing.countries || {},
+                theme: { ...DEFAULT_THEME, ...(existing.theme || {}) }
               };
             } else {
               profileData = {
@@ -1056,7 +1547,8 @@
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
                 states: {},
-                countries: {}
+                countries: {},
+                theme: { ...DEFAULT_THEME }
               };
               const createRes = await fetch(url, {
                 method: "PUT",
@@ -1076,13 +1568,15 @@
               profileData = {
                 displayName: backups[userKey].displayName || cleanName,
                 states: backups[userKey].states || {},
-                countries: backups[userKey].countries || {}
+                countries: backups[userKey].countries || {},
+                theme: { ...DEFAULT_THEME, ...(backups[userKey].theme || {}) }
               };
             } else {
               profileData = {
                 displayName: cleanName,
                 states: {},
-                countries: {}
+                countries: {},
+                theme: { ...DEFAULT_THEME }
               };
             }
             if (err && err.code === "PERMISSION") {
@@ -1094,11 +1588,12 @@
           }
 
           currentUser = { key: userKey, displayName: profileData.displayName || cleanName };
-          userLabel.textContent = currentUser.displayName;
           try {
             localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
           } catch (_) {}
 
+          applyTheme(profileData.theme);
+          applyVipExperience();
           updateAllUI();
         }
 
@@ -1108,7 +1603,8 @@
             displayName: currentUser.displayName,
             updatedAt: Date.now(),
             states: profileData.states,
-            countries: profileData.countries
+            countries: profileData.countries,
+            theme: profileData.theme || { ...DEFAULT_THEME }
           };
           saveLocalBackup(currentUser.key, payload);
           setSyncState("Saving…", "");
@@ -1145,9 +1641,6 @@
         }
 
         function nextStatus(current) {
-          if (clickMode === "visited") return "visited";
-          if (clickMode === "layover") return "layover";
-          if (clickMode === "clear") return "unvisited";
           // Cycle: unvisited -> visited -> layover -> unvisited
           if (current === "unvisited") return "visited";
           if (current === "visited") return "layover";
@@ -1292,17 +1785,19 @@
           const g = svg.append("g");
 
           let pathGen;
+          let activeProjection;
           if (activeMap === "usa") {
             pathGen = d3.geoPath(); // states-albers-10m is already projected to 975x610
+            activeProjection = d3.geoAlbersUsa().scale(1300).translate([487.5, 305]);
           } else {
-            const projection = d3.geoNaturalEarth1().fitExtent(
+            activeProjection = d3.geoNaturalEarth1().fitExtent(
               [
                 [16, 16],
                 [width - 16, height - 16]
               ],
               { type: "FeatureCollection", features }
             );
-            pathGen = d3.geoPath(projection);
+            pathGen = d3.geoPath(activeProjection);
           }
 
           g.selectAll("path")
@@ -1325,7 +1820,8 @@
             })
             .on("pointerleave", hideTooltip);
 
-          if (activeMap === "usa") {
+          const showLabels = !profileData.theme || profileData.theme.showLabels !== false;
+          if (activeMap === "usa" && showLabels) {
             g.selectAll("text.state-abbr")
               .data(features.filter((d) => !SKIP_LABEL_FIPS.has(d._regionId)))
               .join("text")
@@ -1335,6 +1831,44 @@
                 return Number.isFinite(c[0]) ? `translate(${c[0]},${c[1]})` : null;
               })
               .text((d) => d._abbr);
+          }
+
+          // Noel VIP Exclusive: Little Heart in Kokomo, Indiana
+          if (isNoelVip() && activeProjection) {
+            const pt = activeProjection(KOKOMO_COORDS);
+            if (pt && Number.isFinite(pt[0]) && Number.isFinite(pt[1])) {
+              const heartScale = activeMap === "usa" ? 0.68 : 0.48;
+              const heartGroup = g
+                .append("g")
+                .attr("class", "kokomo-heart")
+                .attr("transform", `translate(${pt[0]}, ${pt[1]}) scale(${heartScale})`)
+                .on("pointermove", (evt) => {
+                  if (evt.pointerType === "touch") return;
+                  mapTooltip.textContent = "Kokomo, IN ♥";
+                  mapTooltip.style.left = `${evt.clientX}px`;
+                  mapTooltip.style.top = `${evt.clientY}px`;
+                  mapTooltip.classList.add("visible");
+                })
+                .on("pointerleave", hideTooltip)
+                .on("click", (evt) => {
+                  evt.stopPropagation();
+                  mapTooltip.textContent = "Kokomo, IN ♥";
+                  mapTooltip.style.left = `${evt.clientX}px`;
+                  mapTooltip.style.top = `${evt.clientY}px`;
+                  mapTooltip.classList.add("visible");
+                });
+
+              heartGroup
+                .append("path")
+                .attr("class", "kokomo-heart-shape")
+                .attr(
+                  "d",
+                  "M0,5.5 C0,5.5 -9,-1.2 -9,-6.2 C-9,-9.6 -6.2,-12 -3.1,-12 C-1.2,-12 0,-10.7 0,-9.5 C0,-10.7 1.2,-12 3.1,-12 C6.2,-12 9,-9.6 9,-6.2 C9,-1.2 0,5.5 0,5.5 Z"
+                )
+                .attr("fill", "#fb7185")
+                .attr("stroke", "#fef08a")
+                .attr("stroke-width", "1.4");
+            }
           }
 
           const zoom = d3
@@ -1421,13 +1955,57 @@
           });
         });
 
-        document.querySelectorAll("[data-mode]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            clickMode = btn.dataset.mode;
-            document
-              .querySelectorAll("[data-mode]")
-              .forEach((b) => b.classList.toggle("active", b === btn));
-          });
+        // Theme Popup Controls
+        themeToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const willOpen = themePopover.hidden;
+          themePopover.hidden = !willOpen;
+          themeToggleBtn.setAttribute("aria-expanded", String(willOpen));
+        });
+
+        themePopover.addEventListener("click", (e) => e.stopPropagation());
+
+        document.addEventListener("click", () => {
+          if (!themePopover.hidden) {
+            themePopover.hidden = true;
+            themeToggleBtn.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        function updateThemeField(patch) {
+          const next = { ...(profileData.theme || DEFAULT_THEME), ...patch };
+          applyTheme(next);
+          scheduleCloudSave();
+        }
+
+        colorVisited.addEventListener("input", (e) => updateThemeField({ visited: e.target.value }));
+        colorLayover.addEventListener("input", (e) => updateThemeField({ layover: e.target.value }));
+        colorUnvisited.addEventListener("input", (e) => updateThemeField({ unvisited: e.target.value }));
+
+        document.querySelectorAll("#bgPresets .bg-preset-btn").forEach((btn) => {
+          btn.addEventListener("click", () => updateThemeField({ bg: btn.dataset.bg }));
+        });
+
+        toggleLabels.addEventListener("change", (e) => {
+          updateThemeField({ showLabels: e.target.checked });
+          renderActiveMap();
+        });
+
+        themeResetBtn.addEventListener("click", () => {
+          applyTheme({ ...DEFAULT_THEME });
+          renderActiveMap();
+          scheduleCloudSave();
+        });
+
+        // Noel VIP Bucket List Embed Toggle
+        toggleEmbedBtn.addEventListener("click", () => {
+          if (!isNoelVip()) return;
+          const willShow = bucketEmbedWrap.hidden;
+          bucketEmbedWrap.hidden = !willShow;
+          if (willShow && !bucketMapIframe.getAttribute("src")) {
+            bucketMapIframe.setAttribute("src", bucketMapIframe.dataset.src);
+          }
+          toggleEmbedBtn.textContent = willShow ? "Hide Bucket List Map" : "Show Bucket List Map";
         });
 
         document.querySelectorAll("[data-filter]").forEach((btn) => {
