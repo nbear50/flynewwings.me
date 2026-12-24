@@ -1038,6 +1038,64 @@
         min-height: 18px;
       }
 
+      /* Secret "You're Not Noel!" Toast Bar */
+      .noel-toast {
+        position: fixed;
+        top: max(18px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%) translateY(-14px);
+        z-index: 80;
+        min-width: min(88vw, 310px);
+        padding: 14px 20px 16px;
+        border-radius: 16px;
+        background: rgba(24, 16, 20, 0.96);
+        border: 1px solid rgba(248, 113, 113, 0.55);
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(248, 113, 113, 0.22);
+        color: #fecaca;
+        font-size: 1rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        text-align: center;
+        overflow: hidden;
+        cursor: pointer;
+        user-select: none;
+        -webkit-user-select: none;
+        touch-action: manipulation;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .noel-toast.visible {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+        pointer-events: auto;
+      }
+
+      .noel-toast-progress {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 4px;
+        background: linear-gradient(90deg, #f87171, #fbbf24);
+        transform-origin: left center;
+        transform: scaleX(1);
+      }
+
+      .noel-toast.draining .noel-toast-progress {
+        animation: toastDrain 3.2s linear forwards;
+      }
+
+      @keyframes toastDrain {
+        from {
+          transform: scaleX(1);
+        }
+        to {
+          transform: scaleX(0);
+        }
+      }
+
       /* Desktop-only vs Mobile-only helpers */
       .mobile-list-btn,
       .mobile-bucket-corner,
@@ -1786,6 +1844,12 @@
 
     <div class="map-tooltip" id="mapTooltip"></div>
 
+    <!-- Secret "You're Not Noel!" Toast Bar -->
+    <div class="noel-toast" id="noelToast" role="alert" aria-live="assertive">
+      <span>You're Not Noel!</span>
+      <div class="noel-toast-progress"></div>
+    </div>
+
     <!-- Login Modal -->
     <div class="login-backdrop" id="loginBackdrop">
       <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
@@ -1959,6 +2023,11 @@
         const nameInput = document.getElementById("nameInput");
         const loginSubmitBtn = document.getElementById("loginSubmitBtn");
         const loginError = document.getElementById("loginError");
+        const noelToast = document.getElementById("noelToast");
+
+        let noelToastTimer = null;
+        let lastNoelToastTap = 0;
+        let pendingNoelName = "Noel";
 
         const themeToggleBtn = document.getElementById("themeToggleBtn");
         const themePopover = document.getElementById("themePopover");
@@ -2666,6 +2735,52 @@
 
         switchUserBtn.addEventListener("click", openLoginModal);
 
+        function hideNoelToast() {
+          clearTimeout(noelToastTimer);
+          noelToastTimer = null;
+          noelToast.classList.remove("visible", "draining");
+        }
+
+        function showNoelToast(rawName) {
+          pendingNoelName = rawName || "Noel";
+          lastNoelToastTap = 0;
+          clearTimeout(noelToastTimer);
+          noelToast.classList.remove("visible", "draining");
+          // Force reflow so the sliding drain bar restarts cleanly every time
+          void noelToast.offsetWidth;
+          noelToast.classList.add("visible", "draining");
+          noelToastTimer = setTimeout(() => {
+            hideNoelToast();
+          }, 3200);
+        }
+
+        async function completeLogin(rawName) {
+          loginSubmitBtn.disabled = true;
+          loginSubmitBtn.textContent = "Loading…";
+          try {
+            await loadOrCreateProfile(rawName);
+            loginBackdrop.hidden = true;
+          } catch (err) {
+            loginError.textContent = err.message || "Could not sign in.";
+          } finally {
+            loginSubmitBtn.disabled = false;
+            loginSubmitBtn.textContent = "Open My Map";
+          }
+        }
+
+        noelToast.addEventListener("pointerup", (e) => {
+          e.preventDefault();
+          if (!noelToast.classList.contains("visible")) return;
+          const now = performance.now();
+          if (now - lastNoelToastTap <= 450) {
+            lastNoelToastTap = 0;
+            hideNoelToast();
+            completeLogin(pendingNoelName);
+          } else {
+            lastNoelToastTap = now;
+          }
+        });
+
         loginForm.addEventListener("submit", async (e) => {
           e.preventDefault();
           loginError.textContent = "";
@@ -2674,17 +2789,11 @@
             loginError.textContent = "Please enter your name.";
             return;
           }
-          loginSubmitBtn.disabled = true;
-          loginSubmitBtn.textContent = "Loading…";
-          try {
-            await loadOrCreateProfile(raw);
-            loginBackdrop.hidden = true;
-          } catch (err) {
-            loginError.textContent = err.message || "Could not sign in.";
-          } finally {
-            loginSubmitBtn.disabled = false;
-            loginSubmitBtn.textContent = "Open My Map";
+          if (normalizeUserKey(raw) === "noel") {
+            showNoelToast(raw);
+            return;
           }
+          await completeLogin(raw);
         });
 
         // Boot: restore saved user if present, otherwise prompt name login
