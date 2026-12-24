@@ -1,0 +1,1694 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Daily Light — Encouraging Bible Verse</title>
+    <meta
+      name="description"
+      content="An encouraging Bible verse set over real photography of God's creation, dynamically themed with a link to open in YouVersion."
+    />
+    <meta name="theme-color" content="#0d1b18" id="metaThemeColor" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2388d4ab'/%3E%3Cstop offset='100%25' stop-color='%232d6a4f'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%230d241c'/%3E%3Cpath d='M48 16C30 16 18 28 18 46c18 0 30-12 30-30Z' fill='url(%23g)'/%3E%3Cpath d='M18 46c8-8 16-16 24-24' stroke='%23e9f5db' stroke-width='2.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-fallback: radial-gradient(circle at 70% 20%, #244a42 0%, #0d1f1c 65%, #07110f 100%);
+        --glass-bg: rgba(12, 24, 22, 0.56);
+        --glass-border: rgba(255, 255, 255, 0.22);
+        --glass-glow: rgba(167, 215, 184, 0.16);
+        --text-primary: #f7f9f5;
+        --text-secondary: rgba(244, 248, 242, 0.8);
+        --text-muted: rgba(232, 238, 230, 0.62);
+        --theme-accent: #f3c98b;
+        --btn-bg: linear-gradient(135deg, #d87a43 0%, #b85627 100%);
+        --btn-bg-hover: linear-gradient(135deg, #e58852 0%, #c96231 100%);
+        --btn-shadow: rgba(190, 92, 42, 0.42);
+        --prism-tint: rgba(255, 255, 255, 0.24);
+        --prism-glow: rgba(243, 201, 139, 0.18);
+        --particle-rgb: 255, 232, 186;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        width: 100%;
+        overflow-x: hidden;
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: var(--text-primary);
+        background: #091311;
+      }
+
+      /* Real Earth Photography Backdrop */
+      .earth-stage {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        overflow: hidden;
+        background: var(--bg-fallback);
+        perspective: 1100px;
+      }
+
+      .earth-photo {
+        position: absolute;
+        inset: -3%;
+        width: 106%;
+        height: 106%;
+        object-fit: cover;
+        object-position: center;
+        opacity: 0;
+        transform: scale(1.04);
+        transition: opacity 1.1s ease, transform 18s ease-out;
+        will-change: opacity, transform;
+      }
+
+      .earth-photo.loaded {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      /* Adaptive dark scrim so scripture always reads crisply over bright skies/snow */
+      .earth-scrim {
+        position: absolute;
+        inset: 0;
+        background:
+          radial-gradient(circle at 50% 45%, rgba(6, 12, 12, 0.22) 0%, rgba(5, 10, 10, 0.56) 100%),
+          linear-gradient(180deg, rgba(6, 12, 12, 0.34) 0%, rgba(6, 12, 12, 0.18) 50%, rgba(6, 12, 12, 0.48) 100%);
+        pointer-events: none;
+        z-index: 1;
+      }
+
+      /* Atmospheric Motes Canvas */
+      #particleCanvas {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+        z-index: 2;
+      }
+
+      /* Floating 3D Glass & Nature Elements */
+      .scene-3d {
+        position: absolute;
+        inset: 0;
+        transform-style: preserve-3d;
+        pointer-events: none;
+        z-index: 3;
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      .float-3d-wrapper {
+        position: absolute;
+        transform-style: preserve-3d;
+        will-change: transform;
+        animation: floatDrift var(--dur, 14s) ease-in-out infinite alternate;
+        animation-delay: var(--delay, 0s);
+      }
+
+      .float-3d-inner {
+        transform-style: preserve-3d;
+        animation: tumble3d var(--spin-dur, 18s) ease-in-out infinite alternate;
+        animation-delay: var(--delay, 0s);
+      }
+
+      .prism-3d {
+        position: relative;
+        width: var(--size, 46px);
+        height: var(--size, 46px);
+        transform-style: preserve-3d;
+      }
+
+      .prism-face {
+        position: absolute;
+        inset: 0;
+        border-radius: 12px;
+        background: linear-gradient(
+          135deg,
+          var(--prism-tint) 0%,
+          rgba(255, 255, 255, 0.05) 55%,
+          var(--prism-glow) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.28);
+        box-shadow: inset 0 0 14px rgba(255, 255, 255, 0.12);
+        transition: background 0.8s ease;
+      }
+
+      .prism-face.front {
+        transform: translateZ(calc(var(--size, 46px) * 0.5));
+      }
+      .prism-face.back {
+        transform: rotateY(180deg) translateZ(calc(var(--size, 46px) * 0.5));
+      }
+      .prism-face.right {
+        transform: rotateY(90deg) translateZ(calc(var(--size, 46px) * 0.5));
+      }
+      .prism-face.left {
+        transform: rotateY(-90deg) translateZ(calc(var(--size, 46px) * 0.5));
+      }
+      .prism-face.top {
+        transform: rotateX(90deg) translateZ(calc(var(--size, 46px) * 0.5));
+      }
+      .prism-face.bottom {
+        transform: rotateX(-90deg) translateZ(calc(var(--size, 46px) * 0.5));
+      }
+
+      .dew-3d {
+        width: var(--size, 38px);
+        height: var(--size, 38px);
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 28%,
+          rgba(255, 255, 255, 0.72) 0%,
+          var(--prism-glow) 45%,
+          rgba(255, 255, 255, 0.04) 100%
+        );
+        border: 1px solid rgba(255, 255, 255, 0.34);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22),
+          inset -5px -6px 14px rgba(255, 255, 255, 0.16);
+        transition: background 0.8s ease;
+      }
+
+      .leaf-3d {
+        width: var(--size, 52px);
+        height: var(--size, 52px);
+        filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+        opacity: var(--alpha, 0.76);
+      }
+
+      /* Centered Mobile-First Layout */
+      .viewport-center {
+        position: relative;
+        z-index: 10;
+        min-height: 100dvh;
+        width: 100%;
+        display: grid;
+        place-items: center;
+        padding: max(18px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+          max(22px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+        perspective: 1100px;
+      }
+
+      /* Frosted Glass Verse Card */
+      .verse-card {
+        position: relative;
+        width: min(100%, 560px);
+        padding: clamp(26px, 6vw, 46px) clamp(20px, 5.5vw, 48px);
+        border-radius: 26px;
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45),
+          0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+          0 1px 0 0 rgba(255, 255, 255, 0.2) inset;
+        backdrop-filter: blur(22px) saturate(140%);
+        -webkit-backdrop-filter: blur(22px) saturate(140%);
+        transform-style: preserve-3d;
+        transition: background 0.85s ease, border-color 0.85s ease,
+          box-shadow 0.85s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        text-align: center;
+      }
+
+      .verse-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: radial-gradient(
+          circle at 50% 0%,
+          var(--glass-glow),
+          transparent 64%
+        );
+        pointer-events: none;
+        transition: background 0.85s ease;
+      }
+
+      .verse-body {
+        min-height: 120px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 0.3s ease;
+      }
+
+      .verse-body.loading {
+        opacity: 0.6;
+      }
+
+      .quote-mark {
+        font-family: "Cormorant Garamond", Georgia, serif;
+        font-size: 2.5rem;
+        line-height: 0.65;
+        color: var(--theme-accent);
+        opacity: 0.82;
+        margin-bottom: 10px;
+        user-select: none;
+        transition: color 0.85s ease;
+      }
+
+      .verse-text {
+        margin: 0;
+        font-family: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+        font-size: clamp(1.42rem, 5.1vw, 2.08rem);
+        font-weight: 500;
+        line-height: 1.44;
+        letter-spacing: 0.004em;
+        color: var(--text-primary);
+        text-shadow: 0 2px 14px rgba(0, 0, 0, 0.3);
+      }
+
+      .verse-text.long-verse {
+        font-size: clamp(1.22rem, 4.2vw, 1.66rem);
+        line-height: 1.48;
+      }
+
+      .verse-meta {
+        margin-top: 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+      }
+
+      .verse-reference {
+        margin: 0;
+        font-size: clamp(1rem, 3.6vw, 1.15rem);
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        color: var(--theme-accent);
+        transition: color 0.85s ease;
+      }
+
+      .verse-translation {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-muted);
+        letter-spacing: 0.03em;
+      }
+
+      /* Loading Skeleton */
+      .skeleton-wrap {
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        padding: 16px 0;
+      }
+
+      .skeleton-line {
+        height: 18px;
+        border-radius: 999px;
+        background: linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.08) 25%,
+          rgba(255, 255, 255, 0.18) 50%,
+          rgba(255, 255, 255, 0.08) 75%
+        );
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite linear;
+      }
+
+      /* Error State */
+      .error-box {
+        padding: 16px;
+        border-radius: 16px;
+        background: rgba(255, 160, 120, 0.12);
+        border: 1px solid rgba(255, 180, 140, 0.28);
+        color: #ffe3d5;
+        font-size: 0.92rem;
+        line-height: 1.5;
+      }
+
+      /* Mobile-First Action Area */
+      .card-actions {
+        margin-top: 26px;
+        padding-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.13);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .secondary-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        width: 100%;
+      }
+
+      .btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        min-height: 48px;
+        padding: 12px 18px;
+        border-radius: 16px;
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--text-primary);
+        transition: transform 0.18s ease, background 0.25s ease, box-shadow 0.25s ease,
+          border-color 0.25s ease;
+      }
+
+      .btn:active:not(:disabled) {
+        transform: scale(0.98);
+      }
+
+      .btn-youversion {
+        width: 100%;
+        min-height: 52px;
+        background: var(--btn-bg);
+        border-color: rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        box-shadow: 0 10px 28px var(--btn-shadow);
+        transition: transform 0.18s ease, background 0.85s ease, box-shadow 0.85s ease,
+          border-color 0.85s ease;
+      }
+
+      @media (hover: hover) {
+        .btn:hover:not(:disabled) {
+          transform: translateY(-2px);
+          background: rgba(255, 255, 255, 0.17);
+          border-color: rgba(255, 255, 255, 0.32);
+        }
+
+        .btn-youversion:hover:not(:disabled) {
+          background: var(--btn-bg-hover);
+          border-color: rgba(255, 255, 255, 0.45);
+          box-shadow: 0 14px 32px var(--btn-shadow);
+        }
+      }
+
+      /* Stylized Custom Translation Dropdown */
+      .translation-picker {
+        position: relative;
+        display: flex;
+        align-items: center;
+        min-height: 48px;
+        border-radius: 16px;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        transition: background 0.2s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+      }
+
+      .translation-picker:focus-within {
+        border-color: var(--theme-accent);
+        box-shadow: 0 0 0 3px var(--glass-glow);
+      }
+
+      .translation-icon {
+        position: absolute;
+        left: 14px;
+        display: inline-flex;
+        color: var(--theme-accent);
+        pointer-events: none;
+        transition: color 0.85s ease;
+      }
+
+      .translation-select {
+        appearance: none;
+        -webkit-appearance: none;
+        width: 100%;
+        height: 100%;
+        min-height: 48px;
+        padding: 0 36px 0 38px;
+        border: none;
+        border-radius: 16px;
+        background: transparent;
+        color: var(--text-primary);
+        font-family: inherit;
+        font-size: 0.92rem;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+        text-align: center;
+        text-align-last: center;
+        cursor: pointer;
+        outline: none;
+      }
+
+      .translation-select option {
+        background: #101b19;
+        color: #f7f9f5;
+        font-weight: 500;
+      }
+
+      .select-chevron {
+        position: absolute;
+        right: 13px;
+        pointer-events: none;
+        color: var(--text-secondary);
+        transition: transform 0.2s ease;
+      }
+
+      .translation-picker:focus-within .select-chevron {
+        transform: rotate(180deg);
+      }
+
+      /* Desktop enhancement while staying mobile-first */
+      @media (min-width: 640px) {
+        .card-actions {
+          flex-direction: row;
+          align-items: center;
+        }
+
+        .btn-youversion {
+          flex: 1.5;
+        }
+
+        .secondary-actions {
+          flex: 1.3;
+        }
+      }
+
+      /* Subtle photo credit in bottom corner only if needed - kept ultra-faint & unobtrusive */
+      .photo-attribution {
+        position: fixed;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(8px, env(safe-area-inset-bottom));
+        z-index: 5;
+        font-size: 0.65rem;
+        color: rgba(255, 255, 255, 0.36);
+        text-decoration: none;
+        pointer-events: auto;
+        max-width: 55vw;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .photo-attribution:hover {
+        color: rgba(255, 255, 255, 0.72);
+      }
+
+      @keyframes floatDrift {
+        0% {
+          transform: translate3d(0, 0, var(--z, 0px));
+        }
+        50% {
+          transform: translate3d(var(--dx, 14px), var(--dy, -18px), var(--z, 0px));
+        }
+        100% {
+          transform: translate3d(
+            calc(var(--dx, 14px) * -0.5),
+            calc(var(--dy, -18px) * -0.6),
+            var(--z, 0px)
+          );
+        }
+      }
+
+      @keyframes tumble3d {
+        0% {
+          transform: rotateX(var(--rx1, 14deg)) rotateY(var(--ry1, -18deg))
+            rotateZ(var(--rz1, -8deg));
+        }
+        100% {
+          transform: rotateX(var(--rx2, -22deg)) rotateY(var(--ry2, 26deg))
+            rotateZ(var(--rz2, 16deg));
+        }
+      }
+
+      @keyframes shimmer {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .hide-mobile {
+          display: none;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .earth-photo,
+        .float-3d-wrapper,
+        .float-3d-inner {
+          animation: none !important;
+          transition: none !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Real Earth Photography + 3D Floating Elements -->
+    <div class="earth-stage" aria-hidden="true">
+      <img id="earthPhoto" class="earth-photo" alt="" />
+      <div class="earth-scrim"></div>
+      <canvas id="particleCanvas"></canvas>
+
+      <div class="scene-3d" id="scene3d">
+        <!-- 3D Leaf Top-Left -->
+        <div
+          class="float-3d-wrapper"
+          style="top: 8%; left: 6%; --z: 50px; --dx: 16px; --dy: -18px; --dur: 13s; --delay: -2s"
+        >
+          <div
+            class="float-3d-inner"
+            style="--spin-dur: 16s; --rx1: 20deg; --ry1: -28deg; --rz1: -14deg; --rx2: -24deg; --ry2: 32deg; --rz2: 18deg"
+          >
+            <svg class="leaf-3d" style="--size: 56px; --alpha: 0.78" viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="leafG1" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#d8f3dc" />
+                  <stop offset="100%" stop-color="#52b788" />
+                </linearGradient>
+              </defs>
+              <path d="M52 12C28 12 12 28 12 52c24 0 40-16 40-40Z" fill="url(#leafG1)" />
+              <path
+                d="M12 52c10-10 21-21 31-31"
+                stroke="#ffffff"
+                stroke-width="2"
+                stroke-linecap="round"
+                fill="none"
+                opacity="0.65"
+              />
+            </svg>
+          </div>
+        </div>
+
+        <!-- 3D Glass Prism Top-Right -->
+        <div
+          class="float-3d-wrapper"
+          style="top: 10%; right: 7%; --z: 75px; --dx: -14px; --dy: 16px; --dur: 15s; --delay: -5s"
+        >
+          <div
+            class="float-3d-inner"
+            style="--spin-dur: 20s; --rx1: 24deg; --ry1: 35deg; --rz1: 12deg; --rx2: -30deg; --ry2: -25deg; --rz2: -18deg"
+          >
+            <div class="prism-3d" style="--size: 42px">
+              <div class="prism-face front"></div>
+              <div class="prism-face back"></div>
+              <div class="prism-face right"></div>
+              <div class="prism-face left"></div>
+              <div class="prism-face top"></div>
+              <div class="prism-face bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3D Dewdrop Bottom-Left -->
+        <div
+          class="float-3d-wrapper"
+          style="bottom: 10%; left: 7%; --z: 85px; --dx: 12px; --dy: -16px; --dur: 16s; --delay: -4s"
+        >
+          <div class="float-3d-inner">
+            <div class="dew-3d" style="--size: 36px"></div>
+          </div>
+        </div>
+
+        <!-- 3D Leaf Bottom-Right -->
+        <div
+          class="float-3d-wrapper"
+          style="bottom: 9%; right: 8%; --z: 65px; --dx: -18px; --dy: -14px; --dur: 14s; --delay: -7s"
+        >
+          <div
+            class="float-3d-inner"
+            style="--spin-dur: 19s; --rx1: -18deg; --ry1: 24deg; --rz1: 22deg; --rx2: 26deg; --ry2: -30deg; --rz2: -15deg"
+          >
+            <svg class="leaf-3d" style="--size: 52px; --alpha: 0.72" viewBox="0 0 64 64">
+              <defs>
+                <linearGradient id="leafG2" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#e9f5db" />
+                  <stop offset="100%" stop-color="#74c69d" />
+                </linearGradient>
+              </defs>
+              <path d="M52 12C28 12 12 28 12 52c24 0 40-16 40-40Z" fill="url(#leafG2)" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Extra Desktop/Tablet 3D Prism -->
+        <div
+          class="float-3d-wrapper hide-mobile"
+          style="top: 52%; left: 6%; --z: -50px; --dx: 14px; --dy: 16px; --dur: 18s; --delay: -8s"
+        >
+          <div
+            class="float-3d-inner"
+            style="--spin-dur: 22s; --rx1: 40deg; --ry1: 15deg; --rz1: -20deg; --rx2: -15deg; --ry2: 65deg; --rz2: 25deg"
+          >
+            <div class="prism-3d" style="--size: 36px">
+              <div class="prism-face front"></div>
+              <div class="prism-face back"></div>
+              <div class="prism-face right"></div>
+              <div class="prism-face left"></div>
+              <div class="prism-face top"></div>
+              <div class="prism-face bottom"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Extra Desktop/Tablet 3D Dewdrop -->
+        <div
+          class="float-3d-wrapper hide-mobile"
+          style="top: 46%; right: 6%; --z: 105px; --dx: -15px; --dy: -18px; --dur: 16s; --delay: -1s"
+        >
+          <div class="float-3d-inner">
+            <div class="dew-3d" style="--size: 38px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <a
+      id="photoAttrib"
+      class="photo-attribution"
+      href="https://commons.wikimedia.org"
+      target="_blank"
+      rel="noopener noreferrer"
+      hidden
+    ></a>
+
+    <!-- Centered Verse Card -->
+    <main class="viewport-center">
+      <article class="verse-card" id="verseCard" aria-live="polite">
+        <div class="verse-body" id="verseBody">
+          <div class="skeleton-wrap">
+            <div class="skeleton-line" style="width: 92%"></div>
+            <div class="skeleton-line" style="width: 80%"></div>
+            <div class="skeleton-line" style="width: 58%"></div>
+          </div>
+        </div>
+
+        <div class="card-actions">
+          <a
+            id="youversionLink"
+            class="btn btn-youversion"
+            href="https://www.bible.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M6.5 3.5h11A2.5 2.5 0 0 1 20 6v13.5a1 1 0 0 1-1.5.86L12 16.6l-6.5 3.76A1 1 0 0 1 4 19.5V6a2.5 2.5 0 0 1 2.5-2.5Z"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M12 7v5.5M9.5 9.5h5"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+            <span>Open in YouVersion</span>
+          </a>
+
+          <div class="secondary-actions">
+            <button type="button" class="btn" id="copyBtn">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect
+                  x="9"
+                  y="9"
+                  width="11"
+                  height="11"
+                  rx="2.2"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                />
+                <path
+                  d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                />
+              </svg>
+              <span id="copyLabel">Copy</span>
+            </button>
+
+            <div class="translation-picker">
+              <span class="translation-icon" aria-hidden="true">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
+                  <path
+                    d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linecap="round"
+                  />
+                  <path
+                    d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z"
+                    stroke="currentColor"
+                    stroke-width="1.9"
+                    stroke-linejoin="round"
+                  />
+                </svg>
+              </span>
+              <select
+                id="translationSelect"
+                class="translation-select"
+                aria-label="Bible translation"
+              >
+                <option value="csb" selected>CSB</option>
+                <option value="esv">ESV</option>
+                <option value="nlt">NLT</option>
+                <option value="web">WEB</option>
+                <option value="kjv">KJV</option>
+                <option value="asv">ASV</option>
+              </select>
+              <svg
+                class="select-chevron"
+                width="14"
+                height="14"
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="m6 9 6 6 6-6"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </article>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        // 365 curated, practical, encouraging, and applicable Bible verses.
+        const CURATED_VERSES = [
+          "Joshua 1:9", "Isaiah 40:29", "Isaiah 40:31", "Isaiah 41:10", "Philippians 4:13",
+          "2 Timothy 1:7", "Psalm 27:1", "Psalm 28:7", "Psalm 46:1", "Psalm 18:32",
+          "Psalm 73:26", "Psalm 138:3", "Nehemiah 8:10", "Ephesians 6:10", "1 Corinthians 16:13",
+          "Deuteronomy 31:6", "Deuteronomy 31:8", "2 Chronicles 15:7", "2 Thessalonians 3:3", "Habakkuk 3:19",
+          "2 Corinthians 12:9", "2 Corinthians 12:10", "Psalm 29:11", "Psalm 31:24", "Psalm 118:14",
+          "Isaiah 12:2", "Isaiah 35:4", "Exodus 15:2", "1 Chronicles 16:11", "Zechariah 4:6",
+          "Psalm 18:1-2", "Psalm 59:16", "Psalm 84:5", "Psalm 118:6", "Proverbs 18:10",
+          "Philippians 4:6-7", "John 14:27", "John 16:33", "Isaiah 26:3", "Psalm 4:8",
+          "Psalm 23:1-3", "Psalm 23:4", "Psalm 34:4", "Psalm 55:22", "Psalm 94:19",
+          "Psalm 119:165", "Matthew 6:25-26", "Matthew 6:34", "Matthew 11:28-30", "1 Peter 5:7",
+          "Colossians 3:15", "2 Thessalonians 3:16", "Isaiah 32:17", "Isaiah 54:10", "Proverbs 12:25",
+          "Proverbs 3:24", "Psalm 46:10", "Psalm 62:1-2", "Psalm 91:1-2", "Psalm 91:4",
+          "Psalm 121:7-8", "Romans 8:6", "Romans 15:13", "Numbers 6:24-26", "Psalm 3:5",
+          "Psalm 34:17", "Psalm 42:5", "Psalm 61:2", "Isaiah 30:15", "Isaiah 41:13",
+          "Proverbs 3:5-6", "James 1:5", "Psalm 32:8", "Psalm 25:4-5", "Psalm 37:23-24",
+          "Psalm 119:105", "Psalm 143:8", "Isaiah 30:21", "Isaiah 48:17", "Jeremiah 29:11",
+          "Proverbs 2:6", "Proverbs 4:18", "Proverbs 11:14", "Proverbs 15:22", "Proverbs 16:3",
+          "Proverbs 16:9", "Proverbs 19:20-21", "Proverbs 20:24", "Proverbs 21:5", "Proverbs 24:6",
+          "Proverbs 27:17", "Ecclesiastes 3:1", "Ecclesiastes 7:12", "Colossians 1:9", "Colossians 4:5-6",
+          "Ephesians 5:15-16", "James 3:17", "John 8:12", "John 16:13", "Psalm 16:11",
+          "Psalm 25:9", "Psalm 119:130", "Psalm 139:23-24", "Micah 6:8", "Proverbs 1:7",
+          "Proverbs 4:7", "Proverbs 8:11", "Proverbs 9:9", "Proverbs 13:20", "Proverbs 15:33",
+          "Romans 15:4", "Romans 8:28", "Romans 8:31", "Romans 8:38-39", "Jeremiah 31:3",
+          "Lamentations 3:22-23", "Lamentations 3:25", "Isaiah 43:1-2", "Isaiah 43:18-19", "Isaiah 55:12",
+          "Psalm 27:13-14", "Psalm 30:5", "Psalm 33:20-22", "Psalm 39:7", "Psalm 42:11",
+          "Psalm 62:5", "Psalm 71:14", "Psalm 130:5", "Psalm 147:11", "Proverbs 23:18",
+          "1 Peter 1:3", "Hebrews 6:19", "Hebrews 10:23", "2 Corinthians 4:16-18", "Revelation 21:4",
+          "Psalm 126:5", "Isaiah 61:3", "Joel 2:25", "2 Corinthians 5:17", "Romans 8:18",
+          "Psalm 9:10", "Psalm 20:7", "Psalm 34:8", "Psalm 37:3-5", "Psalm 40:4",
+          "Psalm 56:3-4", "Psalm 62:8", "Psalm 84:11-12", "Psalm 112:7", "Psalm 118:8",
+          "Psalm 125:1", "Proverbs 29:25", "Proverbs 30:5", "Nahum 1:7", "Mark 9:23",
+          "Mark 11:24", "Luke 1:37", "John 14:1", "2 Corinthians 5:7", "Galatians 2:20",
+          "Ephesians 3:20", "Hebrews 11:1", "Hebrews 11:6", "Hebrews 13:5-6", "James 1:6",
+          "1 John 5:4", "1 John 5:14", "Jude 1:24-25", "Psalm 13:5", "Psalm 31:14-15",
+          "Psalm 33:4", "Psalm 36:5", "Psalm 91:9-10", "Isaiah 50:7", "Matthew 17:20",
+          "Galatians 6:9", "James 1:2-4", "James 1:12", "James 5:7-8", "Romans 5:3-5",
+          "Romans 12:12", "Hebrews 12:1-2", "Hebrews 10:36", "1 Corinthians 15:58", "2 Corinthians 4:8-9",
+          "2 Timothy 4:7", "Philippians 1:6", "Philippians 3:13-14", "Colossians 1:11", "Psalm 37:7",
+          "Psalm 40:1", "Ecclesiastes 3:11", "Ecclesiastes 7:8", "Proverbs 14:29", "Proverbs 16:32",
+          "Proverbs 24:16", "Isaiah 40:28", "Matthew 24:13", "2 Peter 1:5-7", "Hebrews 12:11",
+          "James 1:19", "Proverbs 17:3", "Psalm 66:10-12", "1 Peter 5:10", "2 Timothy 2:15",
+          "1 Corinthians 13:4-7", "1 Corinthians 13:13", "1 John 3:1", "1 John 4:7-8", "1 John 4:18",
+          "1 John 4:19", "John 3:16-17", "John 15:9", "John 15:12-13", "Romans 5:8",
+          "Romans 8:1", "Ephesians 2:8-9", "Ephesians 3:17-19", "Ephesians 4:32", "Colossians 3:12-14",
+          "1 Peter 4:8", "Proverbs 10:12", "Proverbs 17:9", "Proverbs 17:17", "Psalm 86:5",
+          "Psalm 103:8", "Psalm 103:11-12", "Psalm 136:1", "Micah 7:18", "1 John 1:9",
+          "Isaiah 1:18", "Isaiah 49:15-16", "Zephaniah 3:17", "Galatians 5:22-23", "John 1:16",
+          "Romans 12:9", "Psalm 32:1-2", "Psalm 51:10", "Psalm 145:8-9", "2 Corinthians 1:3-4",
+          "Proverbs 3:3-4", "Proverbs 11:25", "Proverbs 15:1", "Proverbs 16:24", "Proverbs 18:24",
+          "Proverbs 25:11", "Proverbs 27:9", "Proverbs 31:26", "Matthew 5:9", "Matthew 5:14-16",
+          "Matthew 7:12", "Luke 6:31", "Luke 6:38", "Romans 12:10", "Romans 12:18",
+          "Galatians 6:2", "Galatians 6:10", "Ephesians 4:2", "Ephesians 4:29", "Philippians 2:3-4",
+          "Colossians 3:23", "Hebrews 10:24", "Hebrews 13:16", "1 Thessalonians 5:11", "1 Peter 3:8-9",
+          "Titus 3:1-2", "Proverbs 11:17", "Proverbs 12:18", "Proverbs 22:9", "2 Corinthians 9:7",
+          "1 Thessalonians 5:16-18", "Philippians 4:4", "Philippians 4:8", "Philippians 4:11-12", "Psalm 16:8-9",
+          "Psalm 19:14", "Psalm 34:1", "Psalm 90:14", "Psalm 95:1-2", "Psalm 100:4-5",
+          "Psalm 107:1", "Psalm 118:24", "Psalm 126:3", "Psalm 145:18", "Proverbs 15:13",
+          "Proverbs 15:15", "Proverbs 17:22", "Ecclesiastes 3:12-13", "Ecclesiastes 5:19", "John 15:11",
+          "Romans 14:17", "1 Timothy 4:4", "1 Timothy 6:6", "Hebrews 12:28", "James 1:17",
+          "Habakkuk 3:17-18", "Psalm 19:1", "Psalm 63:3", "Psalm 104:24", "Colossians 3:16",
+          "Ephesians 2:10", "Colossians 3:17", "1 Corinthians 10:31", "Proverbs 10:4", "Proverbs 12:11",
+          "Proverbs 13:4", "Proverbs 14:23", "Proverbs 16:18", "Proverbs 22:29", "Proverbs 27:1",
+          "Ecclesiastes 9:10", "Ecclesiastes 4:9-10", "Matthew 5:5", "Matthew 6:33", "Matthew 20:26-28",
+          "Matthew 25:21", "Luke 16:10", "Romans 12:1-2", "Romans 12:6-8", "1 Peter 5:6",
+          "James 4:6", "James 4:10", "1 Timothy 4:12", "Titus 2:7-8", "Philemon 1:6",
+          "3 John 1:2", "Psalm 90:17", "Psalm 139:14", "Proverbs 11:3", "Proverbs 20:7",
+          "Psalm 121:1-2", "Psalm 121:3-4", "Psalm 127:2", "Psalm 139:1-3", "Psalm 139:9-10",
+          "Psalm 147:3", "Psalm 3:3", "Psalm 5:3", "Psalm 16:1", "Psalm 17:8",
+          "Psalm 23:6", "Psalm 34:18", "Psalm 36:7", "Psalm 46:5", "Psalm 57:1",
+          "Psalm 63:1", "Psalm 71:5", "Psalm 91:11", "Psalm 103:2-5", "Psalm 116:7",
+          "Isaiah 46:4", "Isaiah 58:11", "Matthew 7:7-8", "Luke 12:6-7", "John 10:10",
+          "2 Corinthians 3:17", "2 Corinthians 9:8", "Psalm 1:1-3", "Psalm 8:3-4", "Psalm 27:4",
+          "Psalm 65:11", "Psalm 119:114", "Proverbs 16:20", "Jeremiah 17:7-8", "1 Peter 2:9"
+        ];
+
+        // Full 66-book lookup for Bolls Life (num 1-66) and YouVersion (USFM code)
+        const BOOK_META = {
+          "genesis": { num: 1, usfm: "GEN" },
+          "exodus": { num: 2, usfm: "EXO" },
+          "leviticus": { num: 3, usfm: "LEV" },
+          "numbers": { num: 4, usfm: "NUM" },
+          "deuteronomy": { num: 5, usfm: "DEU" },
+          "joshua": { num: 6, usfm: "JOS" },
+          "judges": { num: 7, usfm: "JDG" },
+          "ruth": { num: 8, usfm: "RUT" },
+          "1 samuel": { num: 9, usfm: "1SA" },
+          "2 samuel": { num: 10, usfm: "2SA" },
+          "1 kings": { num: 11, usfm: "1KI" },
+          "2 kings": { num: 12, usfm: "2KI" },
+          "1 chronicles": { num: 13, usfm: "1CH" },
+          "2 chronicles": { num: 14, usfm: "2CH" },
+          "ezra": { num: 15, usfm: "EZR" },
+          "nehemiah": { num: 16, usfm: "NEH" },
+          "esther": { num: 17, usfm: "EST" },
+          "job": { num: 18, usfm: "JOB" },
+          "psalm": { num: 19, usfm: "PSA" },
+          "psalms": { num: 19, usfm: "PSA" },
+          "proverbs": { num: 20, usfm: "PRO" },
+          "ecclesiastes": { num: 21, usfm: "ECC" },
+          "song of solomon": { num: 22, usfm: "SNG" },
+          "isaiah": { num: 23, usfm: "ISA" },
+          "jeremiah": { num: 24, usfm: "JER" },
+          "lamentations": { num: 25, usfm: "LAM" },
+          "ezekiel": { num: 26, usfm: "EZK" },
+          "daniel": { num: 27, usfm: "DAN" },
+          "hosea": { num: 28, usfm: "HOS" },
+          "joel": { num: 29, usfm: "JOL" },
+          "amos": { num: 30, usfm: "AMO" },
+          "obadiah": { num: 31, usfm: "OBA" },
+          "jonah": { num: 32, usfm: "JON" },
+          "micah": { num: 33, usfm: "MIC" },
+          "nahum": { num: 34, usfm: "NAM" },
+          "habakkuk": { num: 35, usfm: "HAB" },
+          "zephaniah": { num: 36, usfm: "ZEP" },
+          "haggai": { num: 37, usfm: "HAG" },
+          "zechariah": { num: 38, usfm: "ZEC" },
+          "malachi": { num: 39, usfm: "MAL" },
+          "matthew": { num: 40, usfm: "MAT" },
+          "mark": { num: 41, usfm: "MRK" },
+          "luke": { num: 42, usfm: "LUK" },
+          "john": { num: 43, usfm: "JHN" },
+          "acts": { num: 44, usfm: "ACT" },
+          "romans": { num: 45, usfm: "ROM" },
+          "1 corinthians": { num: 46, usfm: "1CO" },
+          "2 corinthians": { num: 47, usfm: "2CO" },
+          "galatians": { num: 48, usfm: "GAL" },
+          "ephesians": { num: 49, usfm: "EPH" },
+          "philippians": { num: 50, usfm: "PHP" },
+          "colossians": { num: 51, usfm: "COL" },
+          "1 thessalonians": { num: 52, usfm: "1TH" },
+          "2 thessalonians": { num: 53, usfm: "2TH" },
+          "1 timothy": { num: 54, usfm: "1TI" },
+          "2 timothy": { num: 55, usfm: "2TI" },
+          "titus": { num: 56, usfm: "TIT" },
+          "philemon": { num: 57, usfm: "PHM" },
+          "hebrews": { num: 58, usfm: "HEB" },
+          "james": { num: 59, usfm: "JAS" },
+          "1 peter": { num: 60, usfm: "1PE" },
+          "2 peter": { num: 61, usfm: "2PE" },
+          "1 john": { num: 62, usfm: "1JN" },
+          "2 john": { num: 63, usfm: "2JN" },
+          "3 john": { num: 64, usfm: "3JN" },
+          "jude": { num: 65, usfm: "JUD" },
+          "revelation": { num: 66, usfm: "REV" }
+        };
+
+        const TRANSLATIONS = {
+          csb: {
+            provider: "bolls",
+            slug: "CSB",
+            name: "Christian Standard Bible",
+            yvId: 1713,
+            yvCode: "CSB"
+          },
+          esv: {
+            provider: "bolls",
+            slug: "ESV",
+            name: "English Standard Version",
+            yvId: 59,
+            yvCode: "ESV"
+          },
+          nlt: {
+            provider: "bolls",
+            slug: "NLT",
+            name: "New Living Translation",
+            yvId: 116,
+            yvCode: "NLT"
+          },
+          web: {
+            provider: "bible-api",
+            slug: "web",
+            name: "World English Bible",
+            yvId: 206,
+            yvCode: "WEBUS"
+          },
+          kjv: {
+            provider: "bible-api",
+            slug: "kjv",
+            name: "King James Version",
+            yvId: 1,
+            yvCode: "KJV"
+          },
+          asv: {
+            provider: "bible-api",
+            slug: "asv",
+            name: "American Standard Version",
+            yvId: 12,
+            yvCode: "ASV"
+          }
+        };
+
+        const EARTH_CATEGORIES = [
+          "Category:Featured_pictures_of_landscapes",
+          "Category:Featured_pictures_of_mountains",
+          "Category:Featured_pictures_of_sunsets",
+          "Category:Featured_pictures_of_bodies_of_water",
+          "Category:Featured_pictures_of_nature"
+        ];
+
+        const DECK_KEY = "daily_light_verse_deck_v2";
+        const TRANS_KEY = "daily_light_translation_v2";
+        const PHOTO_CACHE_KEY = "daily_light_earth_photos_v1";
+        const RECENT_PHOTOS_KEY = "daily_light_recent_photos_v1";
+        const RECENT_GUARD = 40;
+
+        const verseBody = document.getElementById("verseBody");
+        const youversionLink = document.getElementById("youversionLink");
+        const copyBtn = document.getElementById("copyBtn");
+        const copyLabel = document.getElementById("copyLabel");
+        const translationSelect = document.getElementById("translationSelect");
+        const verseCard = document.getElementById("verseCard");
+        const scene3d = document.getElementById("scene3d");
+        const earthPhoto = document.getElementById("earthPhoto");
+        const photoAttrib = document.getElementById("photoAttrib");
+        const metaThemeColor = document.getElementById("metaThemeColor");
+
+        let currentRef = null;
+        let currentRendered = null;
+        let isFetching = false;
+        let memoryState = null;
+        let particleRgb = "255, 232, 186";
+
+        function secureRandomInt(max) {
+          if (window.crypto && window.crypto.getRandomValues && max > 0) {
+            const array = new Uint32Array(1);
+            const limit = Math.floor(0xffffffff / max) * max;
+            let rand;
+            do {
+              window.crypto.getRandomValues(array);
+              rand = array[0];
+            } while (rand >= limit);
+            return rand % max;
+          }
+          return Math.floor(Math.random() * max);
+        }
+
+        function shuffleIndices(length, recentToAvoid = []) {
+          const arr = Array.from({ length }, (_, i) => i);
+          for (let i = arr.length - 1; i > 0; i--) {
+            const j = secureRandomInt(i + 1);
+            const tmp = arr[i];
+            arr[i] = arr[j];
+            arr[j] = tmp;
+          }
+          if (recentToAvoid.length > 0 && length > recentToAvoid.length * 2) {
+            const recentSet = new Set(recentToAvoid);
+            const safeWindow = Math.min(RECENT_GUARD, Math.floor(length / 3));
+            for (let i = 0; i < safeWindow; i++) {
+              if (recentSet.has(arr[i])) {
+                const backIdx = safeWindow + secureRandomInt(length - safeWindow);
+                const tmp = arr[i];
+                arr[i] = arr[backIdx];
+                arr[backIdx] = tmp;
+              }
+            }
+          }
+          return arr;
+        }
+
+        function loadDeckState() {
+          try {
+            const raw = localStorage.getItem(DECK_KEY);
+            if (raw) {
+              const parsed = JSON.parse(raw);
+              if (
+                parsed &&
+                Array.isArray(parsed.deck) &&
+                parsed.total === CURATED_VERSES.length
+              ) {
+                return parsed;
+              }
+            }
+          } catch (_) {}
+          if (memoryState) return memoryState;
+          return {
+            total: CURATED_VERSES.length,
+            deck: shuffleIndices(CURATED_VERSES.length),
+            recent: []
+          };
+        }
+
+        function saveDeckState(state) {
+          memoryState = state;
+          try {
+            localStorage.setItem(DECK_KEY, JSON.stringify(state));
+          } catch (_) {}
+        }
+
+        function drawNextVerseRef() {
+          const state = loadDeckState();
+          if (!state.deck || state.deck.length === 0) {
+            state.deck = shuffleIndices(CURATED_VERSES.length, state.recent || []);
+          }
+          const idx = state.deck.pop();
+          state.recent = [...(state.recent || []), idx].slice(-RECENT_GUARD);
+          saveDeckState(state);
+          return CURATED_VERSES[idx];
+        }
+
+        function parseRef(ref) {
+          const match = ref.trim().match(/^(.+?)\s+(\d+):(\d+)(?:-(\d+))?$/);
+          if (!match) return null;
+          const bookName = match[1].trim();
+          const chapter = parseInt(match[2], 10);
+          const startVerse = parseInt(match[3], 10);
+          const endVerse = match[4] ? parseInt(match[4], 10) : startVerse;
+          const meta = BOOK_META[bookName.toLowerCase()];
+          if (!meta) return null;
+          return {
+            ref,
+            bookName,
+            bookNum: meta.num,
+            usfm: meta.usfm,
+            chapter,
+            startVerse,
+            endVerse
+          };
+        }
+
+        function decodeAndStripHtml(html) {
+          const cleaned = String(html || "")
+            .replace(/<S>[\s\S]*?<\/S>/gi, "")
+            .replace(/<sup[\s\S]*?<\/sup>/gi, "")
+            .replace(/<br\s*\/?>/gi, " ")
+            .replace(/<[^>]+>/g, " ");
+          const ta = document.createElement("textarea");
+          ta.innerHTML = cleaned;
+          return ta.value.replace(/\s+/g, " ").trim();
+        }
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
+        }
+
+        function buildYouVersionUrl(parsed, translationKey) {
+          const t = TRANSLATIONS[translationKey] || TRANSLATIONS.csb;
+          if (!parsed) return "https://www.bible.com/";
+          const versePart =
+            parsed.endVerse > parsed.startVerse
+              ? `${parsed.startVerse}-${parsed.endVerse}`
+              : `${parsed.startVerse}`;
+          return `https://www.bible.com/bible/${t.yvId}/${parsed.usfm}.${parsed.chapter}.${versePart}.${t.yvCode}`;
+        }
+
+        async function fetchFromBolls(parsed, transSlug) {
+          const url = `https://bolls.life/get-text/${encodeURIComponent(
+            transSlug
+          )}/${parsed.bookNum}/${parsed.chapter}/`;
+          const res = await fetch(url);
+          if (!res.ok) {
+            throw new Error(`Bolls API returned ${res.status}`);
+          }
+          const chapterVerses = await res.json();
+          if (!Array.isArray(chapterVerses)) {
+            throw new Error("Unexpected response from scripture service.");
+          }
+          const selected = chapterVerses.filter(
+            (v) => v.verse >= parsed.startVerse && v.verse <= parsed.endVerse
+          );
+          if (selected.length === 0) {
+            throw new Error("Requested verse range was not found.");
+          }
+          const text = selected.map((v) => decodeAndStripHtml(v.text)).join(" ");
+          return {
+            reference: parsed.ref,
+            text: text.replace(/\s+/g, " ").trim()
+          };
+        }
+
+        async function fetchFromBibleApi(parsed, transSlug) {
+          // Matches bible-api.com User Input API: https://bible-api.com/BOOK+CHAPTER:VERSE
+          const slug = parsed.ref.trim().toLowerCase().replace(/\s+/g, "+");
+          const url = `https://bible-api.com/${slug}?translation=${encodeURIComponent(
+            transSlug
+          )}`;
+          const res = await fetch(url, { mode: "cors" });
+          if (res.status === 429) {
+            throw new Error("Rate limit reached briefly. Please try again in a moment.");
+          }
+          if (!res.ok) {
+            throw new Error(`Bible API returned status ${res.status}.`);
+          }
+          const data = await res.json();
+          if (!data || (!data.text && (!data.verses || !data.verses.length))) {
+            throw new Error("Received an empty passage.");
+          }
+          const text =
+            Array.isArray(data.verses) && data.verses.length > 0
+              ? data.verses.map((v) => (v.text || "").replace(/\s+/g, " ").trim()).join(" ")
+              : (data.text || "").replace(/\s+/g, " ").trim();
+          return {
+            reference: data.reference || parsed.ref,
+            text
+          };
+        }
+
+        function renderSkeleton() {
+          verseBody.classList.add("loading");
+          verseBody.innerHTML = `
+            <div class="skeleton-wrap">
+              <div class="skeleton-line" style="width: 92%"></div>
+              <div class="skeleton-line" style="width: 80%"></div>
+              <div class="skeleton-line" style="width: 58%"></div>
+            </div>
+          `;
+        }
+
+        function renderVerse(parsed, translationKey, payload, fallbackNote) {
+          const transInfo = TRANSLATIONS[translationKey] || TRANSLATIONS.csb;
+          currentRendered = {
+            text: payload.text,
+            reference: payload.reference,
+            translationLabel: translationKey.toUpperCase()
+          };
+
+          const isLong = payload.text.length > 185;
+          const transDisplay = fallbackNote
+            ? `${transInfo.name} (${fallbackNote})`
+            : transInfo.name;
+
+          verseBody.classList.remove("loading");
+          verseBody.innerHTML = `
+            <div class="quote-mark" aria-hidden="true">“</div>
+            <blockquote class="verse-text ${isLong ? "long-verse" : ""}">${escapeHtml(
+            payload.text
+          )}</blockquote>
+            <div class="verse-meta">
+              <p class="verse-reference">${escapeHtml(payload.reference)}</p>
+              <p class="verse-translation">${escapeHtml(transDisplay)}</p>
+            </div>
+          `;
+
+          youversionLink.href = buildYouVersionUrl(parsed, translationKey);
+        }
+
+        function renderError(ref, message) {
+          verseBody.classList.remove("loading");
+          verseBody.innerHTML = `
+            <div class="error-box">
+              <p style="margin: 0 0 8px 0;"><strong>Could not load ${escapeHtml(
+                ref
+              )}</strong></p>
+              <p style="margin: 0 0 12px 0; opacity: 0.9;">${escapeHtml(message)}</p>
+              <button type="button" class="btn" id="retryBtn">Try Again</button>
+            </div>
+          `;
+          const retryBtn = document.getElementById("retryBtn");
+          if (retryBtn) {
+            retryBtn.addEventListener("click", () => fetchAndDisplayVerse(currentRef));
+          }
+        }
+
+        async function fetchAndDisplayVerse(ref) {
+          if (isFetching) return;
+          isFetching = true;
+          const parsed = parseRef(ref);
+          const transKey = translationSelect.value;
+          const trans = TRANSLATIONS[transKey] || TRANSLATIONS.csb;
+
+          renderSkeleton();
+
+          try {
+            let result;
+            let activeKey = transKey;
+            let fallbackNote = "";
+
+            if (trans.provider === "bolls") {
+              try {
+                result = await fetchFromBolls(parsed, trans.slug);
+              } catch (_) {
+                // Graceful fallback to bible-api.com (WEB) if Bolls is temporarily unreachable
+                result = await fetchFromBibleApi(parsed, "web");
+                activeKey = "web";
+                fallbackNote = `${transKey.toUpperCase()} unavailable offline`;
+              }
+            } else {
+              result = await fetchFromBibleApi(parsed, trans.slug);
+            }
+
+            renderVerse(parsed, activeKey, result, fallbackNote);
+          } catch (err) {
+            renderError(
+              ref,
+              err && err.message ? err.message : "Please check your connection and retry."
+            );
+          } finally {
+            isFetching = false;
+          }
+        }
+
+        // Translation preference persistence (CSB default)
+        try {
+          const savedTrans = localStorage.getItem(TRANS_KEY);
+          if (savedTrans && TRANSLATIONS[savedTrans]) {
+            translationSelect.value = savedTrans;
+          }
+        } catch (_) {}
+
+        translationSelect.addEventListener("change", () => {
+          try {
+            localStorage.setItem(TRANS_KEY, translationSelect.value);
+          } catch (_) {}
+          if (currentRef) {
+            fetchAndDisplayVerse(currentRef);
+          }
+        });
+
+        copyBtn.addEventListener("click", async () => {
+          if (!currentRendered) return;
+          const formatted = `"${currentRendered.text}" — ${currentRendered.reference} (${currentRendered.translationLabel})`;
+          try {
+            await navigator.clipboard.writeText(formatted);
+            copyLabel.textContent = "Copied!";
+            setTimeout(() => {
+              copyLabel.textContent = "Copy";
+            }, 1800);
+          } catch (_) {
+            copyLabel.textContent = "Copied";
+            setTimeout(() => {
+              copyLabel.textContent = "Copy";
+            }, 1400);
+          }
+        });
+
+        // === Real Earth Photography & Dynamic UI Color Extraction ===
+        function rgbToHsl(r, g, b) {
+          r /= 255;
+          g /= 255;
+          b /= 255;
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          let h = 0;
+          let s = 0;
+          const l = (max + min) / 2;
+
+          if (max !== min) {
+            const d = max - min;
+            s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+            switch (max) {
+              case r:
+                h = (g - b) / d + (g < b ? 6 : 0);
+                break;
+              case g:
+                h = (b - r) / d + 2;
+                break;
+              case b:
+                h = (r - g) / d + 4;
+                break;
+            }
+            h /= 6;
+          }
+          return [Math.round(h * 360), Math.round(s * 100), Math.round(l * 100)];
+        }
+
+        function hslToRgb(h, s, l) {
+          s /= 100;
+          l /= 100;
+          const k = (n) => (n + h / 30) % 12;
+          const a = s * Math.min(l, 1 - l);
+          const f = (n) =>
+            l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+          return [
+            Math.round(255 * f(0)),
+            Math.round(255 * f(8)),
+            Math.round(255 * f(4))
+          ];
+        }
+
+        function applyDynamicThemeFromImage(img) {
+          try {
+            const sampleCanvas = document.createElement("canvas");
+            const size = 28;
+            sampleCanvas.width = size;
+            sampleCanvas.height = size;
+            const sctx = sampleCanvas.getContext("2d", { willReadFrequently: true });
+            sctx.drawImage(img, 0, 0, size, size);
+            const data = sctx.getImageData(0, 0, size, size).data;
+
+            let sumR = 0;
+            let sumG = 0;
+            let sumB = 0;
+            let count = 0;
+
+            let bestScore = -1;
+            let bestRgb = [216, 122, 67];
+
+            for (let i = 0; i < data.length; i += 4) {
+              const r = data[i];
+              const g = data[i + 1];
+              const b = data[i + 2];
+              sumR += r;
+              sumG += g;
+              sumB += b;
+              count++;
+
+              const [, s, l] = rgbToHsl(r, g, b);
+              // Favor rich natural hues that are neither crushed black nor blown-out white
+              if (l >= 18 && l <= 80 && s >= 18) {
+                const lBalance = 1 - Math.abs(l - 48) / 50;
+                const score = s * (0.55 + 0.45 * lBalance);
+                if (score > bestScore) {
+                  bestScore = score;
+                  bestRgb = [r, g, b];
+                }
+              }
+            }
+
+            const avgR = Math.round(sumR / count);
+            const avgG = Math.round(sumG / count);
+            const avgB = Math.round(sumB / count);
+            const [avgH, avgS] = rgbToHsl(avgR, avgG, avgB);
+
+            const [accH, accS] = rgbToHsl(bestRgb[0], bestRgb[1], bestRgb[2]);
+            const clampedAccS = Math.max(46, Math.min(78, accS || 52));
+            const clampedGlassS = Math.min(34, avgS);
+            const shiftedHue = (accH + 14) % 360;
+
+            const root = document.documentElement.style;
+            root.setProperty(
+              "--glass-bg",
+              `hsla(${avgH}, ${clampedGlassS}%, 10%, 0.56)`
+            );
+            root.setProperty(
+              "--glass-border",
+              `hsla(${accH}, ${Math.min(60, clampedAccS)}%, 84%, 0.25)`
+            );
+            root.setProperty(
+              "--glass-glow",
+              `hsla(${accH}, ${clampedAccS}%, 66%, 0.22)`
+            );
+            root.setProperty(
+              "--theme-accent",
+              `hsl(${accH}, ${Math.min(82, clampedAccS + 6)}%, 78%)`
+            );
+            root.setProperty(
+              "--btn-bg",
+              `linear-gradient(135deg, hsl(${accH}, ${clampedAccS}%, 44%) 0%, hsl(${shiftedHue}, ${clampedAccS}%, 34%) 100%)`
+            );
+            root.setProperty(
+              "--btn-bg-hover",
+              `linear-gradient(135deg, hsl(${accH}, ${clampedAccS}%, 49%) 0%, hsl(${shiftedHue}, ${clampedAccS}%, 39%) 100%)`
+            );
+            root.setProperty(
+              "--btn-shadow",
+              `hsla(${accH}, ${clampedAccS}%, 38%, 0.44)`
+            );
+            root.setProperty(
+              "--prism-tint",
+              `hsla(${accH}, ${clampedAccS}%, 82%, 0.26)`
+            );
+            root.setProperty(
+              "--prism-glow",
+              `hsla(${accH}, ${clampedAccS}%, 66%, 0.22)`
+            );
+
+            const [pR, pG, pB] = hslToRgb(accH, Math.min(80, clampedAccS + 8), 80);
+            particleRgb = `${pR}, ${pG}, ${pB}`;
+
+            if (metaThemeColor) {
+              const [mR, mG, mB] = hslToRgb(avgH, clampedGlassS, 10);
+              metaThemeColor.setAttribute("content", `rgb(${mR}, ${mG}, ${mB})`);
+            }
+          } catch (_) {
+            // Keep default warm earth theme if pixel extraction isn't permitted
+          }
+        }
+
+        async function fetchEarthPool(category) {
+          const cacheKey = `${PHOTO_CACHE_KEY}_${category}`;
+          try {
+            const cachedRaw = localStorage.getItem(cacheKey);
+            if (cachedRaw) {
+              const cached = JSON.parse(cachedRaw);
+              if (
+                cached &&
+                Array.isArray(cached.items) &&
+                cached.items.length > 0 &&
+                Date.now() - cached.ts < 12 * 60 * 60 * 1000
+              ) {
+                return cached.items;
+              }
+            }
+          } catch (_) {}
+
+          const width = window.innerWidth < 768 ? 1080 : 1600;
+          const params = new URLSearchParams({
+            action: "query",
+            generator: "categorymembers",
+            gcmtitle: category,
+            gcmtype: "file",
+            gcmlimit: "120",
+            prop: "imageinfo",
+            iiprop: "url|mime|size|extmetadata",
+            iiurlwidth: String(width),
+            format: "json",
+            origin: "*"
+          });
+
+          const res = await fetch(`https://commons.wikimedia.org/w/api.php?${params}`);
+          if (!res.ok) throw new Error("Failed to query Wikimedia Commons.");
+          const json = await res.json();
+          const pages = Object.values((json && json.query && json.query.pages) || {});
+
+          const items = pages
+            .map((p) => {
+              const info = p.imageinfo && p.imageinfo[0];
+              if (!info) return null;
+              const mime = info.mime || "";
+              if (!/^image\/(jpeg|png|webp)$/i.test(mime)) return null;
+              const src = info.thumburl || info.url;
+              if (!src) return null;
+              const rawArtist = info.extmetadata?.Artist?.value || "";
+              const artist = rawArtist.replace(/<[^>]+>/g, "").trim();
+              return {
+                title: (p.title || "").replace(/^File:/, "").replace(/\.[^.]+$/, ""),
+                src,
+                pageUrl: info.descriptionurl || "https://commons.wikimedia.org",
+                artist
+              };
+            })
+            .filter(Boolean);
+
+          try {
+            localStorage.setItem(
+              cacheKey,
+              JSON.stringify({ ts: Date.now(), items })
+            );
+          } catch (_) {}
+
+          return items;
+        }
+
+        async function loadRandomEarthPhoto() {
+          const category =
+            EARTH_CATEGORIES[secureRandomInt(EARTH_CATEGORIES.length)];
+          try {
+            const pool = await fetchEarthPool(category);
+            if (!pool || pool.length === 0) return;
+
+            let recent = [];
+            try {
+              recent = JSON.parse(localStorage.getItem(RECENT_PHOTOS_KEY) || "[]");
+            } catch (_) {}
+            const recentSet = new Set(recent);
+            const fresh = pool.filter((item) => !recentSet.has(item.src));
+            const candidates = fresh.length > 0 ? fresh : pool;
+            const chosen = candidates[secureRandomInt(candidates.length)];
+
+            try {
+              localStorage.setItem(
+                RECENT_PHOTOS_KEY,
+                JSON.stringify([...recent, chosen.src].slice(-25))
+              );
+            } catch (_) {}
+
+            earthPhoto.crossOrigin = "anonymous";
+            earthPhoto.addEventListener(
+              "load",
+              () => {
+                earthPhoto.classList.add("loaded");
+                applyDynamicThemeFromImage(earthPhoto);
+              },
+              { once: true }
+            );
+            earthPhoto.src = chosen.src;
+
+            if (photoAttrib) {
+              photoAttrib.href = chosen.pageUrl;
+              photoAttrib.textContent = chosen.artist
+                ? `Photo: ${chosen.artist} (Wikimedia)`
+                : "Photo via Wikimedia Commons";
+              photoAttrib.hidden = false;
+            }
+          } catch (_) {
+            // Silently retain gradient fallback if offline
+          }
+        }
+
+        // === Gentle 3D Parallax (desktop pointer) & Ambient Motes ===
+        const prefersReducedMotion = window.matchMedia(
+          "(prefers-reduced-motion: reduce)"
+        ).matches;
+        const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
+        if (!prefersReducedMotion && !isCoarsePointer) {
+          let targetX = 0;
+          let targetY = 0;
+          let currentX = 0;
+          let currentY = 0;
+
+          window.addEventListener(
+            "pointermove",
+            (e) => {
+              targetX = (e.clientX / window.innerWidth - 0.5) * 2;
+              targetY = (e.clientY / window.innerHeight - 0.5) * 2;
+            },
+            { passive: true }
+          );
+
+          function animateParallax() {
+            currentX += (targetX - currentX) * 0.06;
+            currentY += (targetY - currentY) * 0.06;
+
+            if (scene3d) {
+              scene3d.style.transform = `rotateY(${currentX * 3.2}deg) rotateX(${
+                -currentY * 2.2
+              }deg)`;
+            }
+            if (verseCard) {
+              verseCard.style.transform = `rotateY(${currentX * 2}deg) rotateX(${
+                -currentY * 1.6
+              }deg)`;
+            }
+            requestAnimationFrame(animateParallax);
+          }
+          requestAnimationFrame(animateParallax);
+        }
+
+        const canvas = document.getElementById("particleCanvas");
+        const ctx = canvas.getContext("2d");
+        let particles = [];
+
+        function resizeCanvas() {
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          canvas.width = window.innerWidth * dpr;
+          canvas.height = window.innerHeight * dpr;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        function initParticles() {
+          const count = window.innerWidth < 640 ? 22 : 42;
+          particles = Array.from({ length: count }, () => ({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: 1.1 + Math.random() * 2.2,
+            vx: (Math.random() - 0.5) * 0.24,
+            vy: -0.12 - Math.random() * 0.28,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.012 + Math.random() * 0.02
+          }));
+        }
+
+        function drawParticles() {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          for (const p of particles) {
+            p.x += p.vx + Math.sin(p.phase) * 0.12;
+            p.y += p.vy;
+            p.phase += p.speed;
+
+            if (p.y < -12) {
+              p.y = window.innerHeight + 12;
+              p.x = Math.random() * window.innerWidth;
+            }
+            if (p.x < -12) p.x = window.innerWidth + 12;
+            if (p.x > window.innerWidth + 12) p.x = -12;
+
+            const pulse = 0.25 + 0.48 * (0.5 + 0.5 * Math.sin(p.phase));
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(${particleRgb}, ${pulse})`;
+            ctx.fill();
+          }
+          if (!prefersReducedMotion) {
+            requestAnimationFrame(drawParticles);
+          }
+        }
+
+        resizeCanvas();
+        initParticles();
+        drawParticles();
+        window.addEventListener("resize", () => {
+          resizeCanvas();
+          initParticles();
+        });
+
+        // Boot: draw non-repeating encouraging verse + real Earth photo
+        currentRef = drawNextVerseRef();
+        fetchAndDisplayVerse(currentRef);
+        loadRandomEarthPhoto();
+      })();
+    </script>
+  </body>
+</html>
