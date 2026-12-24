@@ -6,7 +6,7 @@
       name="viewport"
       content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
     />
-    <title>Travel Atlas — USA & World Tracker</title>
+    <title>Map Attack — USA & World Tracker</title>
     <meta
       name="description"
       content="Interactive USA 50-state and World travel tracker with visited and layover tracking saved to your profile."
@@ -1369,61 +1369,60 @@
         background: var(--accent);
       }
 
-      /* Trophy Shelf Nestled at Top */
+      /* Trophy Shelf Nestled in Header Row (Icon-only overlapping stack) */
       .trophy-shelf {
         display: flex;
         align-items: center;
-        gap: 8px;
-        overflow-x: auto;
-        padding: 4px 2px 2px;
-        scrollbar-width: none;
+        padding: 2px 4px;
+        margin-left: 10px;
+        margin-right: auto;
+        cursor: pointer;
         pointer-events: auto;
-      }
-
-      .trophy-shelf::-webkit-scrollbar {
-        display: none;
+        max-width: 100%;
+        overflow: hidden;
       }
 
       .trophy-shelf[hidden] {
         display: none;
       }
 
-      .trophy-chip {
+      .trophy-medal {
         appearance: none;
         position: relative;
         flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 5px 10px 5px 6px;
-        border-radius: 999px;
-        background: rgba(12, 24, 42, 0.85);
-        border: 1px solid rgba(251, 191, 36, 0.42);
-        color: #fef3c7;
-        font-family: inherit;
-        font-size: 0.74rem;
-        font-weight: 700;
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at 35% 30%, #1c2f4d, #0a1525);
+        border: 1.5px solid rgba(251, 191, 36, 0.6);
+        box-shadow: 0 0 0 2px #091525, 0 4px 12px var(--trophy-glow, rgba(251, 191, 36, 0.3));
         cursor: pointer;
         overflow: hidden;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.32), 0 0 12px var(--trophy-glow, rgba(251, 191, 36, 0.2));
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        transition: transform 0.2s ease;
       }
 
-      .trophy-chip:hover {
-        transform: translateY(-2px) scale(1.04);
+      .trophy-medal + .trophy-medal {
+        margin-left: -10px;
       }
 
-      .trophy-chip::after {
+      .trophy-shelf:hover .trophy-medal + .trophy-medal {
+        margin-left: -4px;
+      }
+
+      .trophy-medal::after {
         content: "";
         position: absolute;
         top: -50%;
         left: -75%;
-        width: 50%;
+        width: 55%;
         height: 200%;
         background: linear-gradient(
           115deg,
           transparent 0%,
-          rgba(255, 255, 255, 0.32) 50%,
+          rgba(255, 255, 255, 0.38) 50%,
           transparent 100%
         );
         transform: rotate(22deg);
@@ -1431,14 +1430,112 @@
         pointer-events: none;
       }
 
-      .trophy-chip.just-unlocked {
+      .trophy-medal.just-unlocked {
         animation: trophyPopSettle 0.7s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .trophy-chip svg {
-        width: 22px;
-        height: 22px;
-        flex-shrink: 0;
+      .trophy-medal svg {
+        width: 20px;
+        height: 20px;
+      }
+
+      .sync-short {
+        display: none;
+      }
+
+      /* Trophy Case Modal */
+      .trophy-case-modal {
+        width: min(100%, 540px);
+        max-height: 82dvh;
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        background: rgba(10, 19, 34, 0.97);
+        border: 1px solid rgba(251, 191, 36, 0.42);
+        border-radius: 26px;
+        padding: 22px 20px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75), 0 0 40px rgba(251, 191, 36, 0.16);
+        backdrop-filter: blur(18px);
+      }
+
+      .trophy-case-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .trophy-case-head h2 {
+        margin: 0;
+        font-size: 1.25rem;
+        font-weight: 800;
+      }
+
+      .trophy-case-count {
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: #fde68a;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(251, 191, 36, 0.14);
+        border: 1px solid rgba(251, 191, 36, 0.35);
+      }
+
+      .trophy-case-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        overflow-y: auto;
+        padding-right: 2px;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+
+      .case-card {
+        appearance: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 7px;
+        padding: 14px 10px;
+        border-radius: 16px;
+        background: rgba(18, 33, 56, 0.9);
+        border: 1px solid rgba(251, 191, 36, 0.38);
+        color: var(--text);
+        font-family: inherit;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), 0 0 14px var(--trophy-glow, rgba(251, 191, 36, 0.15));
+        transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+
+      .case-card:hover {
+        transform: translateY(-2px);
+        border-color: rgba(253, 224, 71, 0.72);
+      }
+
+      .case-card.locked {
+        opacity: 0.45;
+        filter: grayscale(0.85);
+        border-color: var(--border);
+        box-shadow: none;
+        cursor: default;
+      }
+
+      .case-card.locked:hover {
+        transform: none;
+      }
+
+      .case-card-name {
+        font-size: 0.84rem;
+        font-weight: 800;
+        line-height: 1.25;
+      }
+
+      .case-card-cat {
+        font-size: 0.68rem;
+        font-weight: 600;
+        color: var(--text-soft);
       }
 
       /* Fullscreen Confetti & Glitter Canvas */
@@ -1451,7 +1548,7 @@
         pointer-events: none;
       }
 
-      /* Center Explode-In Trophy Celebration Banner */
+      /* Center Explode-In Trophy Celebration Banner (Opaque + Blurred BG for crisp legibility) */
       .trophy-unlock-burst {
         position: fixed;
         left: 50%;
@@ -1459,16 +1556,19 @@
         transform: translate(-50%, -50%) scale(0.3);
         z-index: 92;
         pointer-events: none;
+        width: min(88vw, 360px);
         display: flex;
         flex-direction: column;
         align-items: center;
         text-align: center;
         gap: 8px;
-        padding: 22px 28px;
+        padding: 24px 26px;
         border-radius: 26px;
-        background: radial-gradient(circle at 50% 30%, rgba(254, 240, 138, 0.22), rgba(10, 20, 35, 0.94));
-        border: 1.5px solid rgba(253, 224, 71, 0.7);
-        box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65), 0 0 60px rgba(251, 191, 36, 0.48);
+        background: radial-gradient(circle at 50% 25%, rgba(44, 34, 11, 0.96), rgba(8, 16, 30, 0.98));
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1.5px solid rgba(253, 224, 71, 0.78);
+        box-shadow: 0 24px 75px rgba(0, 0, 0, 0.82), 0 0 55px rgba(251, 191, 36, 0.45);
         opacity: 0;
       }
 
@@ -1481,7 +1581,7 @@
       }
 
       .burst-kicker {
-        font-size: 0.76rem;
+        font-size: 0.78rem;
         font-weight: 800;
         letter-spacing: 0.1em;
         text-transform: uppercase;
@@ -1489,24 +1589,28 @@
       }
 
       .burst-title {
-        font-size: 1.3rem;
+        font-size: 1.36rem;
         font-weight: 800;
-        color: #fff;
+        color: #ffffff;
+        text-shadow: 0 2px 10px rgba(0, 0, 0, 0.65);
       }
 
       .burst-sub {
-        font-size: 0.84rem;
-        color: #cbd5e1;
+        font-size: 0.88rem;
+        color: #e2e8f0;
+        line-height: 1.4;
       }
 
       /* 3D Interactive Spin & Share Trophy Modal */
       .trophy-viewer-modal {
         width: min(100%, 400px);
-        background: radial-gradient(circle at 50% 15%, rgba(251, 191, 36, 0.14), #0d1b2e 60%);
-        border: 1px solid rgba(251, 191, 36, 0.42);
+        background: radial-gradient(circle at 50% 15%, rgba(45, 35, 12, 0.96), rgba(10, 19, 34, 0.98) 65%);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid rgba(251, 191, 36, 0.5);
         border-radius: 26px;
         padding: 26px 22px 22px;
-        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.7), 0 0 44px rgba(251, 191, 36, 0.18);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.78), 0 0 44px rgba(251, 191, 36, 0.22);
         text-align: center;
       }
 
@@ -1570,16 +1674,10 @@
       }
 
       .trophy-viewer-modal p {
-        margin: 0 0 14px;
-        font-size: 0.88rem;
-        color: var(--text-soft);
+        margin: 0 0 18px;
+        font-size: 0.9rem;
+        color: #e2e8f0;
         line-height: 1.48;
-      }
-
-      .trophy-spin-hint {
-        font-size: 0.74rem;
-        color: var(--text-dim);
-        margin-bottom: 14px;
       }
 
       @keyframes trophyGlint {
@@ -1855,17 +1953,44 @@
           font-size: 0.78rem;
         }
 
-        /* Second Floating Row: User & Sync Pills */
+        /* Second Floating Row: Trophies (left) + Saved & User Pills (right) */
         .header-row {
-          justify-content: flex-end;
+          justify-content: space-between;
+          align-items: center;
+          flex-wrap: nowrap;
+          gap: 8px;
           pointer-events: none;
+        }
+
+        .sync-full {
+          display: none;
+        }
+
+        .sync-short {
+          display: inline;
+        }
+
+        .trophy-shelf {
+          min-width: 0;
+          flex: 1;
+          margin-left: 0;
+        }
+
+        .trophy-medal {
+          width: 30px;
+          height: 30px;
+        }
+
+        .trophy-medal svg {
+          width: 18px;
+          height: 18px;
         }
 
         .profile-controls {
           pointer-events: auto;
           gap: 6px;
           margin-left: auto;
-          max-width: 100%;
+          flex-shrink: 0;
         }
 
         .sync-pill {
@@ -2220,10 +2345,20 @@
               </svg>
             </div>
             <div>
-              <h1 class="brand-title">Travel Atlas</h1>
-              <p class="brand-sub">Tap any state or country to mark Visited or Layover</p>
+              <h1 class="brand-title">Map Attack</h1>
             </div>
           </div>
+
+          <!-- Compact Icon-Only Overlapping Trophy Stack -->
+          <div
+            class="trophy-shelf"
+            id="trophyShelf"
+            role="button"
+            tabindex="0"
+            aria-label="Open Trophy Case"
+            title="Open Trophy Case"
+            hidden
+          ></div>
 
           <div class="profile-controls">
             <span class="sync-pill" id="syncPill">Not signed in</span>
@@ -2267,9 +2402,6 @@
             </div>
           </div>
         </div>
-
-        <!-- Milestone Trophy Shelf Nestled at Top -->
-        <div class="trophy-shelf" id="trophyShelf" aria-label="Earned milestones" hidden></div>
 
         <div class="firebase-banner" id="firebaseBanner">
           <strong>Firebase Realtime Database permission needed:</strong> Cloud read/write returned
@@ -2579,18 +2711,29 @@
       </div>
     </div>
 
+    <!-- Trophy Case Modal (Expands all trophies cleanly; tap any earned trophy to enlarge & spin) -->
+    <div class="login-backdrop" id="trophyCaseBackdrop" hidden>
+      <div class="trophy-case-modal" role="dialog" aria-modal="true" aria-labelledby="tcTitle">
+        <div class="trophy-case-head">
+          <h2 id="tcTitle">🏆 Trophy Case</h2>
+          <span class="trophy-case-count" id="tcCount">0 / 17</span>
+        </div>
+        <div class="trophy-case-grid" id="trophyCaseGrid"></div>
+        <button type="button" class="btn-secondary-modal" id="tcCloseBtn">Close</button>
+      </div>
+    </div>
+
     <!-- 3D Interactive Trophy Viewer & Share Modal -->
     <div class="login-backdrop" id="trophyModalBackdrop" hidden>
       <div class="trophy-viewer-modal" role="dialog" aria-modal="true" aria-labelledby="tvTitle">
         <span class="trophy-badge-cat" id="tvCategory">Milestone</span>
-        <div class="trophy-stage-3d" id="trophySpinStage" title="Tap or drag to spin">
+        <div class="trophy-stage-3d" id="trophySpinStage">
           <div class="trophy-spinner" id="trophySpinner">
             <div class="trophy-face" id="trophyFaceFront"></div>
           </div>
         </div>
         <h2 id="tvTitle">Trophy</h2>
         <p id="tvDesc"></p>
-        <div class="trophy-spin-hint">Tap or drag the trophy to spin it around 360°</div>
         <div class="confirm-actions">
           <button type="button" class="btn-secondary-modal" id="tvCloseBtn">Close</button>
           <button type="button" class="login-submit" id="tvShareBtn">Share Trophy</button>
@@ -2826,6 +2969,10 @@
         const singleError = document.getElementById("singleError");
 
         const trophyShelf = document.getElementById("trophyShelf");
+        const trophyCaseBackdrop = document.getElementById("trophyCaseBackdrop");
+        const trophyCaseGrid = document.getElementById("trophyCaseGrid");
+        const tcCount = document.getElementById("tcCount");
+        const tcCloseBtn = document.getElementById("tcCloseBtn");
         const celebrationCanvas = document.getElementById("celebrationCanvas");
         const trophyUnlockBurst = document.getElementById("trophyUnlockBurst");
         const burstIcon = document.getElementById("burstIcon");
@@ -2895,8 +3042,19 @@
           } catch (_) {}
         }
 
-        function setSyncState(text, kind) {
-          syncPill.textContent = text;
+        function setSyncState(text, kind, shortText) {
+          const mobileLabel =
+            shortText ||
+            (text === "✓ Saved to cloud"
+              ? "✓ Saved"
+              : text === "⚠ Local only (rules locked)"
+              ? "⚠ Local"
+              : text === "⚠ Offline backup"
+              ? "⚠ Offline"
+              : text === "Loading profile…"
+              ? "Loading…"
+              : text);
+          syncPill.innerHTML = `<span class="sync-full">${text}</span><span class="sync-short">${mobileLabel}</span>`;
           syncPill.className = "sync-pill" + (kind ? ` ${kind}` : "");
         }
 
@@ -3786,13 +3944,42 @@
           trophyShelf.hidden = false;
           trophyShelf.innerHTML = earned
             .map((m) => {
-              const cls = newlyUnlockedIds.has(m.id) ? "trophy-chip just-unlocked" : "trophy-chip";
-              return `<button type="button" class="${cls}" data-trophy-id="${m.id}" style="--trophy-glow:${m.glow}">
-                ${getTrophySvg(m, 22)}
-                <span>${m.name}</span>
-              </button>`;
+              const cls = newlyUnlockedIds.has(m.id) ? "trophy-medal just-unlocked" : "trophy-medal";
+              return `<span class="${cls}" data-trophy-id="${m.id}" title="${m.name}" style="--trophy-glow:${m.glow}">
+                ${getTrophySvg(m, 20)}
+              </span>`;
             })
             .join("");
+        }
+
+        function openTrophyCase() {
+          const trophiesMap = profileData.trophies || {};
+          const earnedList = MILESTONES.filter((m) => Boolean(trophiesMap[m.id]));
+          const lockedList = MILESTONES.filter((m) => !trophiesMap[m.id]);
+          tcCount.textContent = `${earnedList.length} / ${MILESTONES.length} Unlocked`;
+
+          const earnedHtml = earnedList
+            .map(
+              (m) => `<button type="button" class="case-card" data-trophy-id="${m.id}" style="--trophy-glow:${m.glow}">
+                ${getTrophySvg(m, 48)}
+                <span class="case-card-name">${m.name}</span>
+                <span class="case-card-cat">${m.category}</span>
+              </button>`
+            )
+            .join("");
+
+          const lockedHtml = lockedList
+            .map(
+              (m) => `<div class="case-card locked">
+                ${getTrophySvg(m, 44)}
+                <span class="case-card-name">${m.name}</span>
+                <span class="case-card-cat">Locked</span>
+              </div>`
+            )
+            .join("");
+
+          trophyCaseGrid.innerHTML = earnedHtml + lockedHtml;
+          trophyCaseBackdrop.hidden = false;
         }
 
         function evaluateMilestones(allowCelebrate = false) {
@@ -3881,11 +4068,26 @@
           }, 920);
         }
 
-        trophyShelf.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-trophy-id]");
-          if (!btn) return;
-          const found = MILESTONES.find((m) => m.id === btn.dataset.trophyId);
+        trophyShelf.addEventListener("click", () => {
+          openTrophyCase();
+        });
+
+        trophyShelf.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openTrophyCase();
+          }
+        });
+
+        trophyCaseGrid.addEventListener("click", (e) => {
+          const card = e.target.closest("button.case-card[data-trophy-id]");
+          if (!card) return;
+          const found = MILESTONES.find((m) => m.id === card.dataset.trophyId);
           if (found) openTrophyModal(found);
+        });
+
+        tcCloseBtn.addEventListener("click", () => {
+          trophyCaseBackdrop.hidden = true;
         });
 
         trophySpinStage.addEventListener("pointerdown", (e) => {
@@ -3921,11 +4123,11 @@
         tvShareBtn.addEventListener("click", async () => {
           if (!currentModalTrophy) return;
           const who = currentUser ? currentUser.displayName : "I";
-          const shareText = `${who} unlocked the "${currentModalTrophy.name}" trophy on Travel Atlas! 🏆`;
+          const shareText = `${who} unlocked the "${currentModalTrophy.name}" trophy on Map Attack! 🏆`;
           if (navigator.share) {
             try {
               await navigator.share({
-                title: `${currentModalTrophy.name} — Travel Atlas`,
+                title: `${currentModalTrophy.name} — Map Attack`,
                 text: shareText,
                 url: "https://flynewwings.me/map"
               });
