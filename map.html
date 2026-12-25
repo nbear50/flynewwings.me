@@ -883,7 +883,288 @@
         overflow: hidden;
         touch-action: none;
         user-select: none;
-        transition: box-shadow 0.45s ease, border-color 0.45s ease;
+        transform-origin: center center;
+        transition: transform 0.55s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.45s ease, box-shadow 0.45s ease, border-color 0.45s ease;
+      }
+
+      .stage-frame {
+        position: relative;
+        width: 100%;
+      }
+
+      body.social-active .map-viewport {
+        transform: scale(0.18);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      body.social-active .list-section {
+        display: none;
+      }
+
+      /* Social Tab Beta Stage + Zoom-Out-to-Globe + Side Panels */
+      .social-stage {
+        position: absolute;
+        inset: 0;
+        z-index: 8;
+        border-radius: 18px;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.35s ease;
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+      }
+
+      .social-stage.visible {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .social-bg-globe-wrap {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .social-bg-globe {
+        width: clamp(230px, 38vw, 370px);
+        height: clamp(230px, 38vw, 370px);
+        opacity: 0;
+        transform: scale(0.22) rotate(-180deg);
+        filter: drop-shadow(0 0 36px rgba(56, 189, 248, 0.55)) drop-shadow(0 0 80px rgba(16, 185, 129, 0.32));
+        will-change: transform, opacity;
+      }
+
+      .social-stage.entering .social-bg-globe {
+        animation: socialGlobeEnter 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      .social-stage.settled .social-bg-globe {
+        opacity: 0.32;
+        transform: scale(1.22) rotate(360deg);
+        animation: socialGlobeAmbient 34s linear infinite;
+      }
+
+      .social-stage.leaving .social-bg-globe {
+        animation: socialGlobeExit 0.55s cubic-bezier(0.4, 0, 1, 1) forwards;
+      }
+
+      @keyframes socialGlobeEnter {
+        0% {
+          opacity: 0;
+          transform: scale(0.22) rotate(-180deg);
+        }
+        45% {
+          opacity: 0.95;
+          transform: scale(0.95) rotate(120deg);
+        }
+        100% {
+          opacity: 0.32;
+          transform: scale(1.22) rotate(360deg);
+        }
+      }
+
+      @keyframes socialGlobeAmbient {
+        from {
+          transform: scale(1.22) rotate(0deg);
+        }
+        to {
+          transform: scale(1.22) rotate(360deg);
+        }
+      }
+
+      @keyframes socialGlobeExit {
+        0% {
+          opacity: 0.45;
+          transform: scale(1.22) rotate(360deg);
+        }
+        100% {
+          opacity: 0;
+          transform: scale(0.18) rotate(0deg);
+        }
+      }
+
+      .social-columns {
+        position: relative;
+        z-index: 2;
+        width: 100%;
+        height: 100%;
+        padding: 16px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .social-card {
+        background: rgba(8, 18, 34, 0.84);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border-strong);
+        border-radius: 20px;
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 11px;
+        min-height: 0;
+        overflow: hidden;
+        box-shadow: 0 20px 44px rgba(0, 0, 0, 0.45);
+        opacity: 0;
+        will-change: transform, opacity;
+        transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      }
+
+      .social-panel-left {
+        transform: translate3d(-72px, 0, 0);
+      }
+
+      .social-panel-right {
+        transform: translate3d(72px, 0, 0);
+      }
+
+      .social-stage.ui-in .social-panel-left,
+      .social-stage.ui-in .social-panel-right {
+        transform: translate3d(0, 0, 0);
+        opacity: 1;
+      }
+
+      .social-stage.leaving .social-panel-left {
+        transform: translate3d(-72px, 0, 0);
+        opacity: 0;
+        transition: transform 0.3s ease-in, opacity 0.26s ease-in;
+      }
+
+      .social-stage.leaving .social-panel-right {
+        transform: translate3d(72px, 0, 0);
+        opacity: 0;
+        transition: transform 0.3s ease-in, opacity 0.26s ease-in;
+      }
+
+      .social-card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .social-card-head h2 {
+        margin: 0;
+        font-size: 1.02rem;
+        font-weight: 800;
+      }
+
+      .social-beta-pill {
+        padding: 3px 9px;
+        border-radius: 999px;
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #7dd3fc;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.42);
+      }
+
+      .social-list-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 3px;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+
+      .social-explorer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 9px 11px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid var(--border);
+      }
+
+      .social-exp-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .social-exp-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1.5px solid var(--border-strong);
+        display: grid;
+        place-items: center;
+        color: #bae6fd;
+        flex-shrink: 0;
+      }
+
+      .social-exp-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .social-exp-meta {
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .social-exp-name {
+        font-size: 0.86rem;
+        font-weight: 800;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .social-exp-stats {
+        font-size: 0.72rem;
+        color: var(--text-soft);
+      }
+
+      .auto-merge-banner {
+        padding: 10px 12px;
+        border-radius: 13px;
+        background: rgba(16, 185, 129, 0.12);
+        border: 1px solid rgba(16, 185, 129, 0.42);
+        color: #a7f3d0;
+        font-size: 0.78rem;
+        font-weight: 600;
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .auto-merge-banner[hidden] {
+        display: none;
+      }
+
+      .auto-merge-opt {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 0.72rem;
+        color: var(--text-soft);
+        cursor: pointer;
       }
 
       /* Noel VIP Map Glow & Kokomo Heart */
@@ -3082,11 +3363,11 @@
         .toolbar {
           position: relative;
           width: 100%;
-          padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+          padding: 8px max(10px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left));
           z-index: 20;
           pointer-events: none;
           display: grid;
-          grid-template-columns: 1fr auto 1fr;
+          grid-template-columns: auto 1fr auto;
           align-items: center;
           gap: 6px;
         }
@@ -3095,13 +3376,13 @@
           justify-self: start;
         }
 
-        /* Upper-center Mobile Avatar between USA/World slider and condensed Lock+Theme */
+        /* Upper-center Mobile Avatar between USA/World/Social slider and condensed Lock+Theme */
         .mobile-avatar-btn {
           pointer-events: auto;
           justify-self: center;
           appearance: none;
-          width: 36px;
-          height: 36px;
+          width: 34px;
+          height: 34px;
           border-radius: 50%;
           padding: 0;
           overflow: hidden;
@@ -3112,7 +3393,7 @@
           justify-content: center;
           color: #e0f2fe;
           font-family: inherit;
-          font-size: 0.85rem;
+          font-size: 0.82rem;
           font-weight: 800;
           box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
           cursor: pointer;
@@ -3121,7 +3402,7 @@
         .toolbar-right {
           justify-self: end;
           pointer-events: auto;
-          gap: 6px;
+          gap: 5px;
         }
 
         .tab-full {
@@ -3143,9 +3424,42 @@
         }
 
         .seg-btn {
-          padding: 7px 10px;
-          font-size: 0.8rem;
+          padding: 6px 8px;
+          font-size: 0.74rem;
           border-radius: 999px;
+        }
+
+        .social-stage {
+          position: fixed;
+          inset: 0;
+          z-index: 10;
+          border-radius: 0;
+          padding-top: calc(max(12px, env(safe-area-inset-top)) + 156px);
+          padding-bottom: max(28px, env(safe-area-inset-bottom));
+        }
+
+        .social-columns {
+          grid-template-columns: 1fr;
+          overflow-y: auto;
+          gap: 12px;
+          padding: 10px 12px 24px;
+          overscroll-behavior: contain;
+          touch-action: pan-y;
+        }
+
+        .social-card {
+          min-height: 220px;
+          overflow: visible;
+        }
+
+        body.social-active .mobile-bottom-center,
+        body.social-active .zoom-controls,
+        body.social-active .hometown-corner-btn,
+        body.social-active .mobile-bucket-corner,
+        body.social-active .noel-heart-corner-btn,
+        body.social-active #usaProgressCard,
+        body.social-active #worldProgressCard {
+          display: none !important;
         }
 
         .lock-btn {
@@ -3497,7 +3811,7 @@
               title="Profile & Photo"
               aria-label="Profile & Photo"
             >
-              <img id="desktopAvatarImg" alt="Profile photo" hidden />
+              <img id="desktopAvatarImg" alt="" referrerpolicy="no-referrer" hidden />
               <span class="avatar-fallback" id="desktopAvatarFallback">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" />
@@ -3614,6 +3928,17 @@
               <span class="tab-full">🌍 World Map</span>
               <span class="tab-short">🌍 World</span>
             </button>
+            <button
+              type="button"
+              class="seg-btn"
+              id="tabSocial"
+              data-map="social"
+              role="tab"
+              aria-selected="false"
+            >
+              <span class="tab-full">👥 Social</span>
+              <span class="tab-short">👥 Social</span>
+            </button>
           </div>
 
           <!-- Mobile Upper-Center Profile Photo -->
@@ -3624,7 +3949,7 @@
             title="Profile & Photo"
             aria-label="Profile & Photo"
           >
-            <img id="mobileAvatarImg" alt="Profile photo" hidden />
+            <img id="mobileAvatarImg" alt="" referrerpolicy="no-referrer" hidden />
             <span class="avatar-fallback" id="mobileAvatarFallback">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="2" />
@@ -3703,7 +4028,8 @@
           </div>
         </div>
 
-        <div class="map-viewport" id="mapViewport">
+        <div class="stage-frame">
+          <div class="map-viewport" id="mapViewport">
           <div class="map-loading" id="mapLoading">Loading interactive map…</div>
           <svg id="mapSvg" aria-label="Interactive travel map"></svg>
           <div class="zoom-controls">
@@ -3799,6 +4125,56 @@
             </svg>
           </button>
           <div class="noel-kml-toast" id="noelKmlToast" hidden></div>
+          </div>
+
+          <!-- Social Tab Beta Overlay (Globe spins to background + side panels ease out) -->
+          <div class="social-stage" id="socialStage" hidden>
+            <div class="social-bg-globe-wrap" aria-hidden="true">
+              <svg class="social-bg-globe" id="socialBgGlobe" viewBox="0 0 120 120" fill="none">
+                <defs>
+                  <radialGradient id="socGlobeGrad" cx="35%" cy="30%" r="72%">
+                    <stop offset="0%" stop-color="#7dd3fc" />
+                    <stop offset="48%" stop-color="#0ea5e9" />
+                    <stop offset="100%" stop-color="#064e3b" />
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="52" fill="url(#socGlobeGrad)" stroke="#bae6fd" stroke-width="2.5" />
+                <ellipse cx="60" cy="60" rx="22" ry="52" stroke="#e0f2fe" stroke-width="1.6" opacity="0.7" />
+                <ellipse cx="60" cy="60" rx="40" ry="52" stroke="#bae6fd" stroke-width="1.2" opacity="0.45" />
+                <path d="M8 60h104M15 38h90M15 82h90" stroke="#bae6fd" stroke-width="1.5" opacity="0.65" />
+                <path d="M35 32c8 4 14 11 9 21-4 8-12 9-10 17 2 7 11 10 9 18" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" opacity="0.82" />
+                <path d="M74 28c7 7 12 16 5 28-5 7 4 14 8 22" stroke="#6ee7b7" stroke-width="3.2" stroke-linecap="round" opacity="0.82" />
+              </svg>
+            </div>
+            <div class="social-columns">
+              <div class="social-card social-panel-left">
+                <div class="social-card-head">
+                  <h2>Find Explorers</h2>
+                  <span class="social-beta-pill">Beta</span>
+                </div>
+                <input
+                  type="search"
+                  id="socialSearchInput"
+                  class="search-input"
+                  placeholder="Search friends by name or @handle…"
+                  style="width:100%;padding:9px 12px;font-size:0.86rem;"
+                />
+                <div class="social-list-scroll" id="socialDirectoryList">
+                  <div style="font-size:0.8rem;color:var(--text-soft);">Loading explorers…</div>
+                </div>
+              </div>
+
+              <div class="social-card social-panel-right">
+                <div class="social-card-head">
+                  <h2>Top Travelers</h2>
+                  <button type="button" class="mini-pill-btn" id="socialShareSelfBtn">↗ Share My Link</button>
+                </div>
+                <div class="social-list-scroll" id="socialLeaderboardList">
+                  <div style="font-size:0.8rem;color:var(--text-soft);">Loading leaderboard…</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
 
         <!-- Searchable List (Bottom Sheet on Mobile, Inline on Desktop) -->
@@ -4056,7 +4432,7 @@
 
           <div class="profile-photo-setup">
             <div class="setup-avatar-preview" id="setupAvatarPreview">
-              <img id="setupAvatarImg" alt="" hidden />
+              <img id="setupAvatarImg" alt="" referrerpolicy="no-referrer" hidden />
               <span id="setupAvatarInit">
                 <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                   <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" />
@@ -4065,10 +4441,13 @@
               </span>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;">
-              <label class="mini-pill-btn" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;cursor:pointer;">
-                <span>Upload Profile Pic</span>
-                <input type="file" id="profilePhotoInput" accept="image/*" hidden />
-              </label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <label class="mini-pill-btn" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;cursor:pointer;flex:1;">
+                  <span>Upload Profile Pic</span>
+                  <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+                </label>
+                <button type="button" class="mini-pill-btn danger" id="removePhotoBtn" hidden>Remove</button>
+              </div>
               <span style="font-size:0.72rem;color:var(--text-soft);">Shows top-left on desktop &amp; upper-center on mobile.</span>
             </div>
           </div>
@@ -4077,25 +4456,18 @@
             type="text"
             id="setupNameInput"
             class="login-input"
-            placeholder="Your real name (e.g. Mitch Daniel)"
+            placeholder="Your Name (e.g. Noel or Mitch Daniel)"
             maxlength="48"
           />
 
           <div class="url-preview-pill" id="setupUrlPreview">flynewwings.me/map?u=...</div>
 
-          <div class="merge-box" id="mergeLegacyBox">
-            <div style="font-size:0.78rem;font-weight:800;color:#fde68a;">Have an old Map Attack account? Merge it here</div>
-            <div style="display:flex;gap:6px;">
-              <input
-                type="text"
-                id="mergeOldInput"
-                class="search-input"
-                placeholder="Old profile name (e.g. Noel)"
-                style="flex:1;min-width:0;padding:8px 10px;font-size:0.86rem;"
-              />
-              <button type="button" class="mini-pill-btn" id="mergeCheckBtn" style="padding:0 12px;">Check</button>
-            </div>
-            <div class="merge-status" id="mergeStatusText">Preserves all your old states, countries, trophies &amp; pins.</div>
+          <div class="auto-merge-banner" id="autoMergeBanner" hidden>
+            <span id="autoMergeText">Found an existing map for this name — we'll link &amp; keep all its progress!</span>
+            <label class="auto-merge-opt">
+              <input type="checkbox" id="autoMergeSkipCheck" />
+              <span>Start a brand new empty map instead</span>
+            </label>
           </div>
 
           <div class="login-error" id="setupError"></div>
@@ -4484,15 +4856,22 @@
         const setupAvatarImg = document.getElementById("setupAvatarImg");
         const setupAvatarInit = document.getElementById("setupAvatarInit");
         const profilePhotoInput = document.getElementById("profilePhotoInput");
+        const removePhotoBtn = document.getElementById("removePhotoBtn");
         const setupNameInput = document.getElementById("setupNameInput");
         const setupUrlPreview = document.getElementById("setupUrlPreview");
-        const mergeOldInput = document.getElementById("mergeOldInput");
-        const mergeCheckBtn = document.getElementById("mergeCheckBtn");
-        const mergeStatusText = document.getElementById("mergeStatusText");
+        const autoMergeBanner = document.getElementById("autoMergeBanner");
+        const autoMergeText = document.getElementById("autoMergeText");
+        const autoMergeSkipCheck = document.getElementById("autoMergeSkipCheck");
         const setupError = document.getElementById("setupError");
         const setupLinkGoogleBtn = document.getElementById("setupLinkGoogleBtn");
         const setupSignOutBtn = document.getElementById("setupSignOutBtn");
         const setupSaveBtn = document.getElementById("setupSaveBtn");
+
+        const socialStage = document.getElementById("socialStage");
+        const socialSearchInput = document.getElementById("socialSearchInput");
+        const socialDirectoryList = document.getElementById("socialDirectoryList");
+        const socialLeaderboardList = document.getElementById("socialLeaderboardList");
+        const socialShareSelfBtn = document.getElementById("socialShareSelfBtn");
 
         const loginStepLinkGoogle = document.getElementById("loginStepLinkGoogle");
         const linkGoogleTitle = document.getElementById("linkGoogleTitle");
@@ -5191,7 +5570,8 @@
 
         // === Firebase Realtime Database REST Integration ===
         async function loadProfileRawByKey(profileKey) {
-          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(profileKey)}.json`;
+          const authSuffix = await getAuthQuerySuffix();
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(profileKey)}.json${authSuffix}`;
           const res = await fetch(url);
           if (!res.ok) return null;
           const data = await res.json();
@@ -5201,14 +5581,56 @@
         async function resolveHandleKey(rawHandleOrName) {
           const key = normalizeUserKey(rawHandleOrName);
           if (!key) return null;
-          try {
-            const hRes = await fetch(`${FIREBASE_BASE}/profile_handles/${encodeURIComponent(key)}.json`);
-            if (hRes.ok) {
-              const hData = await hRes.json();
-              if (hData && hData.profileKey) return hData.profileKey;
-            }
-          } catch (_) {}
+          const authSuffix = await getAuthQuerySuffix();
+          for (const path of [
+            `traveler_profiles/__handle_${encodeURIComponent(key)}.json${authSuffix}`,
+            `profile_handles/${encodeURIComponent(key)}.json${authSuffix}`
+          ]) {
+            try {
+              const hRes = await fetch(`${FIREBASE_BASE}/${path}`);
+              if (hRes.ok) {
+                const hData = await hRes.json();
+                if (hData && hData.profileKey) return hData.profileKey;
+              }
+            } catch (_) {}
+          }
           return key;
+        }
+
+        async function resolveUidToProfileKey(uid, fallbackDisplayName = "") {
+          if (!uid) return null;
+          const authSuffix = await getAuthQuerySuffix();
+          // 1) Inside traveler_profiles/__uid_{uid} (always works with $user RTDB rules)
+          for (const path of [
+            `traveler_profiles/__uid_${encodeURIComponent(uid)}.json${authSuffix}`,
+            `uid_links/${encodeURIComponent(uid)}.json${authSuffix}`
+          ]) {
+            try {
+              const res = await fetch(`${FIREBASE_BASE}/${path}`);
+              if (res.ok) {
+                const data = await res.json();
+                if (data && data.profileKey) return data.profileKey;
+              }
+            } catch (_) {}
+          }
+          // 2) Check local backups for matching uid
+          const backups = getLocalBackups();
+          for (const [k, val] of Object.entries(backups)) {
+            if (val && val.uid === uid && !k.startsWith("__")) {
+              return k;
+            }
+          }
+          // 3) Check profile matching Google displayName if its uid already matches
+          if (fallbackDisplayName) {
+            const guessKey = normalizeUserKey(fallbackDisplayName);
+            if (guessKey) {
+              try {
+                const guessData = await loadProfileRawByKey(guessKey);
+                if (guessData && guessData.uid === uid) return guessKey;
+              } catch (_) {}
+            }
+          }
+          return null;
         }
 
         async function openViewOnlyProfile(rawHandleOrName) {
@@ -5269,8 +5691,8 @@
               profileData = {
                 displayName: existing.displayName || cleanName,
                 handle: existing.handle || buildHandleFromName(existing.displayName || cleanName),
-                photoUrl: opts.photoUrl || existing.photoUrl || "",
-                uid: opts.uid || existing.uid || "",
+                photoUrl: existing.photoUrl || opts.photoUrl || "",
+                uid: existing.uid || opts.uid || "",
                 vipNoel: Boolean(existing.vipNoel || userKey === "noel"),
                 states: existing.states || {},
                 countries: existing.countries || {},
@@ -5315,8 +5737,8 @@
               profileData = {
                 displayName: backups[userKey].displayName || cleanName,
                 handle: backups[userKey].handle || buildHandleFromName(backups[userKey].displayName || cleanName),
-                photoUrl: opts.photoUrl || backups[userKey].photoUrl || "",
-                uid: opts.uid || backups[userKey].uid || "",
+                photoUrl: backups[userKey].photoUrl || opts.photoUrl || "",
+                uid: backups[userKey].uid || opts.uid || "",
                 vipNoel: Boolean(backups[userKey].vipNoel || userKey === "noel"),
                 states: backups[userKey].states || {},
                 countries: backups[userKey].countries || {},
@@ -5368,14 +5790,14 @@
           updateAllUI();
         }
 
-        function scheduleCloudSave() {
-          if (viewingProfile) return;
-          if (!currentUser) {
-            saveGuestDraft();
-            return;
-          }
-          const handleKey = normalizeUserKey(profileData.handle || currentUser.handle || currentUser.displayName);
-          const payload = {
+        function buildCloudPayload() {
+          const usaCount = Object.values(profileData.states || {}).filter(
+            (v) => v === "visited" || v === "layover"
+          ).length;
+          const worldCount = Object.values(profileData.countries || {}).filter(
+            (v) => v === "visited" || v === "layover"
+          ).length;
+          return {
             displayName: currentUser.displayName,
             handle: profileData.handle || currentUser.handle || buildHandleFromName(currentUser.displayName),
             photoUrl: profileData.photoUrl || "",
@@ -5388,31 +5810,47 @@
             locked: Boolean(profileData.locked),
             trophies: profileData.trophies || {},
             hometown: profileData.hometown || null,
-            pins: Array.isArray(profileData.pins) ? profileData.pins : []
+            pins: Array.isArray(profileData.pins) ? profileData.pins : [],
+            _summaryStats: {
+              usaCount,
+              worldCount,
+              trophyCount: Object.keys(profileData.trophies || {}).length
+            }
           };
-          saveLocalBackup(currentUser.key, payload);
-          setSyncState("Saving…", "");
+        }
 
+        async function flushCloudSaveNow() {
+          if (viewingProfile || !currentUser) return false;
           clearTimeout(saveTimer);
-          saveTimer = setTimeout(async () => {
-            const authSuffix = await getAuthQuerySuffix();
-            const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(
-              currentUser.key
-            )}.json${authSuffix}`;
-            try {
-              const res = await fetch(url, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(payload)
-              });
-              if (res.status === 401 || res.status === 403) {
-                firebaseBanner.classList.add("show");
-                setSyncState("⚠ Local only (rules locked)", "warn");
-                return;
-              }
-              if (!res.ok) throw new Error(`HTTP ${res.status}`);
-              if (handleKey) {
-                fetch(`${FIREBASE_BASE}/profile_handles/${encodeURIComponent(handleKey)}.json${authSuffix}`, {
+          saveTimer = null;
+          const payload = buildCloudPayload();
+          saveLocalBackup(currentUser.key, payload);
+          try {
+            localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+          } catch (_) {}
+
+          const authSuffix = await getAuthQuerySuffix();
+          const handleKey = normalizeUserKey(payload.handle || currentUser.displayName);
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(
+            currentUser.key
+          )}.json${authSuffix}`;
+          try {
+            const res = await fetch(url, {
+              method: "PATCH",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            if (res.status === 401 || res.status === 403) {
+              firebaseBanner.classList.add("show");
+              setSyncState("⚠ Local only (rules locked)", "warn");
+              return false;
+            }
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+            const auxWrites = [];
+            if (handleKey) {
+              auxWrites.push(
+                fetch(`${FIREBASE_BASE}/traveler_profiles/__handle_${encodeURIComponent(handleKey)}.json${authSuffix}`, {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
@@ -5421,22 +5859,71 @@
                     handle: payload.handle,
                     uid: payload.uid || ""
                   })
-                }).catch(() => {});
-              }
-              if (payload.uid) {
-                fetch(`${FIREBASE_BASE}/uid_links/${encodeURIComponent(payload.uid)}.json${authSuffix}`, {
+                }).catch(() => {})
+              );
+            }
+            if (payload.uid) {
+              auxWrites.push(
+                fetch(`${FIREBASE_BASE}/traveler_profiles/__uid_${encodeURIComponent(payload.uid)}.json${authSuffix}`, {
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ profileKey: currentUser.key })
-                }).catch(() => {});
-              }
-              firebaseBanner.classList.remove("show");
-              setSyncState("✓ Saved to cloud", "saved");
-            } catch (_) {
-              setSyncState("⚠ Saved locally", "warn");
+                  body: JSON.stringify({
+                    profileKey: currentUser.key,
+                    displayName: payload.displayName,
+                    handle: payload.handle,
+                    updatedAt: Date.now()
+                  })
+                }).catch(() => {})
+              );
             }
+            auxWrites.push(
+              fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(currentUser.key)}.json${authSuffix}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  key: currentUser.key,
+                  displayName: payload.displayName,
+                  handle: payload.handle,
+                  photoUrl: payload.photoUrl || "",
+                  vipNoel: payload.vipNoel,
+                  usaCount: payload._summaryStats.usaCount,
+                  worldCount: payload._summaryStats.worldCount,
+                  trophyCount: payload._summaryStats.trophyCount,
+                  updatedAt: Date.now()
+                })
+              }).catch(() => {})
+            );
+            await Promise.all(auxWrites);
+            firebaseBanner.classList.remove("show");
+            setSyncState("✓ Saved to cloud", "saved");
+            return true;
+          } catch (_) {
+            setSyncState("⚠ Saved locally", "warn");
+            return false;
+          }
+        }
+
+        function scheduleCloudSave() {
+          if (viewingProfile) return;
+          if (!currentUser) {
+            saveGuestDraft();
+            return;
+          }
+          const payload = buildCloudPayload();
+          saveLocalBackup(currentUser.key, payload);
+          setSyncState("Saving…", "");
+
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            flushCloudSaveNow();
           }, 320);
         }
+
+        window.addEventListener("pagehide", () => {
+          if (saveTimer && currentUser && !viewingProfile) {
+            flushCloudSaveNow();
+          }
+        });
 
         // === Status & Progress Computation ===
         function getStatus(scope, id) {
@@ -6669,6 +7156,182 @@
 
         let globeWipeTimer = null;
         let globeSwapTimer = null;
+        let socialAnimTimers = [];
+        let socialExplorersCache = [];
+
+        function clearSocialTimers() {
+          for (const t of socialAnimTimers) clearTimeout(t);
+          socialAnimTimers = [];
+        }
+
+        function renderSocialLists() {
+          const q = (socialSearchInput.value || "").trim().toLowerCase();
+          const list = [...socialExplorersCache];
+          // Ensure current signed-in user is always represented cleanly with live stats
+          if (currentUser && !viewingProfile) {
+            const idx = list.findIndex((e) => e.key === currentUser.key);
+            const selfEntry = {
+              key: currentUser.key,
+              displayName: currentUser.displayName,
+              handle: profileData.handle || currentUser.handle || buildHandleFromName(currentUser.displayName),
+              photoUrl: profileData.photoUrl || "",
+              vipNoel: isNoelVip(),
+              usaCount: Object.values(profileData.states || {}).filter((v) => v === "visited" || v === "layover").length,
+              worldCount: Object.values(profileData.countries || {}).filter((v) => v === "visited" || v === "layover").length,
+              trophyCount: Object.keys(profileData.trophies || {}).length
+            };
+            if (idx >= 0) list[idx] = selfEntry;
+            else list.unshift(selfEntry);
+          }
+
+          const filtered = list.filter((item) => {
+            if (!q) return true;
+            return (
+              (item.displayName || "").toLowerCase().includes(q) ||
+              (item.handle || "").toLowerCase().includes(q)
+            );
+          });
+
+          const buildCardHtml = (item, rankBadge = "") => {
+            const safeName = String(item.displayName || item.key).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+            const safeHandle = String(item.handle || item.key).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+            const avatarInner = item.photoUrl
+              ? `<img src="${item.photoUrl}" alt="" referrerpolicy="no-referrer" />`
+              : SILHOUETTE_SVG;
+            return `<div class="social-explorer-row">
+              <div class="social-exp-left">
+                <div class="social-exp-avatar">${avatarInner}</div>
+                <div class="social-exp-meta">
+                  <span class="social-exp-name">${rankBadge ? `${rankBadge} ` : ""}${safeName}</span>
+                  <span class="social-exp-stats">@${safeHandle} • ${item.usaCount || 0}/50 US • ${item.worldCount || 0} 🌍 • ${item.trophyCount || 0} 🏆</span>
+                </div>
+              </div>
+              <button type="button" class="mini-pill-btn" data-visit-explorer="${String(item.handle || item.key).replace(/"/g, "&quot;")}">Visit</button>
+            </div>`;
+          };
+
+          socialDirectoryList.innerHTML =
+            filtered.length > 0
+              ? filtered.map((it) => buildCardHtml(it)).join("")
+              : `<div style="font-size:0.8rem;color:var(--text-soft);">No matching explorers yet—share your link to invite friends!</div>`;
+
+          const topRanked = [...list]
+            .sort((a, b) => (b.usaCount || 0) + (b.worldCount || 0) * 0.5 + (b.trophyCount || 0) * 2 - ((a.usaCount || 0) + (a.worldCount || 0) * 0.5 + (a.trophyCount || 0) * 2))
+            .slice(0, 12);
+          socialLeaderboardList.innerHTML =
+            topRanked.length > 0
+              ? topRanked.map((it, idx) => buildCardHtml(it, `#${idx + 1}`)).join("")
+              : `<div style="font-size:0.8rem;color:var(--text-soft);">Leaderboard updates as explorers save maps!</div>`;
+        }
+
+        async function loadSocialDirectory() {
+          const authSuffix = await getAuthQuerySuffix();
+          const mapByKey = new Map();
+          // Seed from local backups
+          for (const [k, v] of Object.entries(getLocalBackups())) {
+            if (!v || typeof v !== "object" || k.startsWith("__")) continue;
+            mapByKey.set(k, {
+              key: k,
+              displayName: v.displayName || k,
+              handle: v.handle || buildHandleFromName(v.displayName || k),
+              photoUrl: v.photoUrl || "",
+              vipNoel: Boolean(v.vipNoel || k === "noel"),
+              usaCount: Object.keys(v.states || {}).length,
+              worldCount: Object.keys(v.countries || {}).length,
+              trophyCount: Object.keys(v.trophies || {}).length
+            });
+          }
+          // Try __dir_index (accessible with $user RTDB rules)
+          try {
+            const res = await fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index.json${authSuffix}`);
+            if (res.ok) {
+              const dir = await res.json();
+              if (dir && typeof dir === "object") {
+                for (const [k, entry] of Object.entries(dir)) {
+                  if (entry && typeof entry === "object") mapByKey.set(k, { key: k, ...entry });
+                }
+              }
+            }
+          } catch (_) {}
+          socialExplorersCache = Array.from(mapByKey.values());
+          renderSocialLists();
+        }
+
+        socialSearchInput.addEventListener("input", renderSocialLists);
+        socialShareSelfBtn.addEventListener("click", () => openShareModal());
+
+        async function visitExplorerFromSocial(handleOrKey) {
+          await exitSocialTab("usa", true);
+          const loaded = await openViewOnlyProfile(handleOrKey);
+          if (!loaded) {
+            setSyncState("Could not open map", "warn");
+          }
+        }
+
+        socialDirectoryList.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-visit-explorer]");
+          if (btn) visitExplorerFromSocial(btn.dataset.visitExplorer);
+        });
+        socialLeaderboardList.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-visit-explorer]");
+          if (btn) visitExplorerFromSocial(btn.dataset.visitExplorer);
+        });
+
+        function enterSocialTab() {
+          clearSocialTimers();
+          closeMobileSheets();
+          socialStage.hidden = false;
+          socialStage.classList.remove("leaving", "settled", "ui-in");
+          document.body.classList.add("social-active");
+          void socialStage.offsetWidth;
+          socialStage.classList.add("visible", "entering");
+          loadSocialDirectory();
+
+          socialAnimTimers.push(
+            setTimeout(() => {
+              socialStage.classList.add("ui-in");
+            }, 380)
+          );
+          socialAnimTimers.push(
+            setTimeout(() => {
+              socialStage.classList.remove("entering");
+              socialStage.classList.add("settled");
+            }, 1050)
+          );
+        }
+
+        function exitSocialTab(targetMap = "usa", skipMapRedraw = false) {
+          return new Promise((resolve) => {
+            clearSocialTimers();
+            socialStage.classList.remove("ui-in", "entering", "settled");
+            socialStage.classList.add("leaving");
+
+            socialAnimTimers.push(
+              setTimeout(() => {
+                activeMap = targetMap;
+                document.body.setAttribute("data-active-map", activeMap);
+                document.body.classList.remove("social-active");
+                document.querySelectorAll("[data-map]").forEach((b) => {
+                  const isAct = b.dataset.map === targetMap;
+                  b.classList.toggle("active", isAct);
+                  b.setAttribute("aria-selected", String(isAct));
+                });
+                if (!skipMapRedraw) {
+                  renderActiveMap();
+                  renderChips();
+                }
+              }, 240)
+            );
+            socialAnimTimers.push(
+              setTimeout(() => {
+                socialStage.classList.remove("visible", "leaving");
+                socialStage.hidden = true;
+                resolve();
+              }, 560)
+            );
+          });
+        }
+
         function playGlobeSpinWipe(directionClass, onMidpoint) {
           if (!globeWipeOverlay) {
             onMidpoint?.();
@@ -6690,6 +7353,26 @@
         document.querySelectorAll("[data-map]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const nextMap = btn.dataset.map;
+            const currentlySocial = document.body.classList.contains("social-active");
+            if (nextMap === "social") {
+              if (currentlySocial) return;
+              document.querySelectorAll("[data-map]").forEach((b) => {
+                const isAct = b === btn;
+                b.classList.toggle("active", isAct);
+                b.setAttribute("aria-selected", String(isAct));
+              });
+              enterSocialTab();
+              return;
+            }
+
+            if (currentlySocial) {
+              regionSearch.value = "";
+              regionSearch.placeholder =
+                nextMap === "usa" ? "Search all 50 US states…" : "Search countries…";
+              exitSocialTab(nextMap, false);
+              return;
+            }
+
             if (nextMap === activeMap) return;
             const prevMap = activeMap;
             activeMap = nextMap;
@@ -6826,7 +7509,45 @@
         }
 
         function updateSetupAvatarPreview() {
-          setAvatarSlot(setupAvatarImg, setupAvatarInit, pendingSetupPhotoUrl, setupNameInput.value || "?");
+          setAvatarSlot(setupAvatarImg, setupAvatarInit, pendingSetupPhotoUrl);
+          removePhotoBtn.hidden = !pendingSetupPhotoUrl;
+        }
+
+        let autoMergeDebounce = null;
+        async function refreshAutoMergeDetection(rawName) {
+          pendingMergeSource = null;
+          autoMergeBanner.hidden = true;
+          autoMergeSkipCheck.checked = false;
+
+          // If editing an already-linked profile (and same key), don't prompt to merge again
+          const clean = String(rawName || "").trim();
+          const candidateKey = normalizeUserKey(clean);
+          if (!candidateKey) return;
+          if (!pendingGoogleUser && currentUser && currentUser.uid && candidateKey === currentUser.key) {
+            return;
+          }
+
+          try {
+            const existing = await loadProfileRawByKey(candidateKey);
+            if (!existing) return;
+            // Don't offer to auto-merge a map already owned by a *different* Google user
+            const activeUid =
+              (pendingGoogleUser && pendingGoogleUser.uid) ||
+              (currentUser && currentUser.uid) ||
+              "";
+            if (existing.uid && activeUid && existing.uid !== activeUid) {
+              return;
+            }
+            if (existing.uid && activeUid && existing.uid === activeUid && !pendingGoogleUser) {
+              return;
+            }
+            pendingMergeSource = { key: candidateKey, data: existing };
+            const usCnt = Object.keys(existing.states || {}).length;
+            const wCnt = Object.keys(existing.countries || {}).length;
+            const tCnt = Object.keys(existing.trophies || {}).length;
+            autoMergeText.textContent = `✨ Existing "${existing.displayName || clean}" map found (${usCnt} US states, ${wCnt} countries, ${tCnt} trophies) — will link & merge automatically!`;
+            autoMergeBanner.hidden = false;
+          } catch (_) {}
         }
 
         function openSetupOrProfileModal() {
@@ -6834,9 +7555,9 @@
           confirmError.textContent = "";
           singleError.textContent = "";
           setupError.textContent = "";
-          mergeStatusText.textContent = "Preserves all your old states, countries, trophies & pins.";
-          mergeOldInput.value = "";
           pendingMergeSource = null;
+          autoMergeBanner.hidden = true;
+          autoMergeSkipCheck.checked = false;
 
           loginStepEntry.hidden = true;
           loginStepConfirm.hidden = true;
@@ -6863,6 +7584,7 @@
           }
           updateSetupAvatarPreview();
           updateSetupUrlPreview();
+          refreshAutoMergeDetection(setupNameInput.value);
           loginBackdrop.hidden = false;
         }
 
@@ -7117,31 +7839,27 @@
               if (!profileData.photoUrl && gUser.photoURL) profileData.photoUrl = gUser.photoURL;
               currentUser.uid = gUser.uid;
               currentUser.photoUrl = profileData.photoUrl;
-              scheduleCloudSave();
+              await flushCloudSaveNow();
               updateHeaderIdentityUI();
               return;
             }
           }
 
-          // 1) Check if uid is already linked to a profile key
+          // 1) Check if Google uid is already linked to a profile key (in traveler_profiles/__uid_ or /uid_links or local backup)
           try {
-            const linkRes = await fetch(
-              `${FIREBASE_BASE}/uid_links/${encodeURIComponent(gUser.uid)}.json`
-            );
-            if (linkRes.ok) {
-              const linkObj = await linkRes.json();
-              if (linkObj && linkObj.profileKey) {
-                await completeLogin(gUser.displayName || linkObj.profileKey, false, {
-                  forceKey: linkObj.profileKey,
-                  uid: gUser.uid,
-                  photoUrl: gUser.photoURL || ""
-                });
-                return;
-              }
+            const linkedProfileKey = await resolveUidToProfileKey(gUser.uid, gUser.displayName);
+            if (linkedProfileKey) {
+              await completeLogin(gUser.displayName || linkedProfileKey, false, {
+                forceKey: linkedProfileKey,
+                uid: gUser.uid,
+                photoUrl: gUser.photoURL || ""
+              });
+              await flushCloudSaveNow();
+              return;
             }
           } catch (_) {}
 
-          // 2) New Google sign-in: pre-fill typed name if provided & open setup/merge
+          // 2) Brand-new Google user: pre-fill typed name (or Google displayName) & open streamlined single-box Claim Setup
           pendingGoogleUser = {
             ...gUser,
             displayName: (linkTarget && linkTarget.name) || gUser.displayName || ""
@@ -7240,7 +7958,13 @@
           }
         });
 
-        setupNameInput.addEventListener("input", updateSetupUrlPreview);
+        setupNameInput.addEventListener("input", () => {
+          updateSetupUrlPreview();
+          clearTimeout(autoMergeDebounce);
+          autoMergeDebounce = setTimeout(() => {
+            refreshAutoMergeDetection(setupNameInput.value);
+          }, 240);
+        });
 
         profilePhotoInput.addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
@@ -7257,40 +7981,16 @@
             const dh = bmp.height * scale;
             ctx.drawImage(bmp, (160 - dw) / 2, (160 - dh) / 2, dw, dh);
             if (bmp.close) bmp.close();
-            pendingSetupPhotoUrl = canvas.toDataURL("image/jpeg", 0.85);
+            pendingSetupPhotoUrl = canvas.toDataURL("image/jpeg", 0.84);
             updateSetupAvatarPreview();
           } catch (_) {
             setupError.textContent = "Could not load that image.";
           }
         });
 
-        mergeCheckBtn.addEventListener("click", async () => {
-          setupError.textContent = "";
-          const raw = mergeOldInput.value.trim();
-          const oldKey = normalizeUserKey(raw);
-          if (!oldKey) {
-            mergeStatusText.textContent = "Type the old account's name first (e.g. Noel).";
-            return;
-          }
-          mergeCheckBtn.disabled = true;
-          mergeStatusText.textContent = "Checking old profile…";
-          try {
-            const oldData = await loadProfileRawByKey(oldKey);
-            if (!oldData) {
-              pendingMergeSource = null;
-              mergeStatusText.textContent = `No existing account found for "${raw}".`;
-              return;
-            }
-            pendingMergeSource = { key: oldKey, data: oldData };
-            const usCnt = Object.keys(oldData.states || {}).length;
-            const wCnt = Object.keys(oldData.countries || {}).length;
-            const tCnt = Object.keys(oldData.trophies || {}).length;
-            mergeStatusText.textContent = `Ready to merge "${oldData.displayName || raw}": ${usCnt} US states, ${wCnt} countries, ${tCnt} trophies.`;
-          } catch (_) {
-            mergeStatusText.textContent = "Could not check account right now.";
-          } finally {
-            mergeCheckBtn.disabled = false;
-          }
+        removePhotoBtn.addEventListener("click", () => {
+          pendingSetupPhotoUrl = "";
+          updateSetupAvatarPreview();
         });
 
         setupSignOutBtn.addEventListener("click", async () => {
@@ -7313,30 +8013,39 @@
             return;
           }
           setupSaveBtn.disabled = true;
+          const prevLabel = setupSaveBtn.textContent;
+          setupSaveBtn.textContent = "Saving…";
           try {
-            const mergeKey = pendingMergeSource ? pendingMergeSource.key : null;
-            const isLegacyNoel = mergeKey === "noel" || normalizeUserKey(cleanName) === "noel";
+            const typedKey = normalizeUserKey(cleanName);
+            const shouldMerge =
+              Boolean(pendingMergeSource) && !autoMergeSkipCheck.checked;
+            const mergeKey = shouldMerge ? pendingMergeSource.key : null;
+            const isLegacyNoel =
+              mergeKey === "noel" ||
+              typedKey === "noel" ||
+              (currentUser && currentUser.key === "noel");
+
             if (pendingGoogleUser) {
               const g = pendingGoogleUser;
               pendingGoogleUser = null;
               const guestSnap = !currentUser ? { ...profileData } : null;
-              const targetKey = mergeKey || normalizeUserKey(cleanName);
+              const targetKey = mergeKey || typedKey;
               await loadOrCreateProfile(cleanName, {
                 forceKey: targetKey,
                 uid: g.uid,
                 photoUrl: pendingSetupPhotoUrl || g.photoURL || ""
               });
-              if (pendingMergeSource) {
+              if (shouldMerge && pendingMergeSource) {
                 const combined = mergeProfileSnapshots(profileData, pendingMergeSource.data);
                 Object.assign(profileData, combined);
               }
-              if (guestSnap) {
+              if (guestSnap && (Object.keys(guestSnap.states || {}).length > 0 || Object.keys(guestSnap.countries || {}).length > 0)) {
                 const combined2 = mergeProfileSnapshots(profileData, guestSnap);
                 Object.assign(profileData, combined2);
               }
               profileData.displayName = cleanName;
               profileData.handle = buildHandleFromName(cleanName);
-              profileData.photoUrl = pendingSetupPhotoUrl || profileData.photoUrl;
+              profileData.photoUrl = pendingSetupPhotoUrl || profileData.photoUrl || "";
               profileData.uid = g.uid;
               if (isLegacyNoel) profileData.vipNoel = true;
               currentUser.displayName = cleanName;
@@ -7344,7 +8053,7 @@
               currentUser.photoUrl = profileData.photoUrl;
               currentUser.uid = g.uid;
             } else if (currentUser) {
-              if (pendingMergeSource) {
+              if (shouldMerge && pendingMergeSource) {
                 const combined = mergeProfileSnapshots(profileData, pendingMergeSource.data);
                 Object.assign(profileData, combined);
                 if (isLegacyNoel) profileData.vipNoel = true;
@@ -7355,11 +8064,9 @@
               currentUser.displayName = cleanName;
               currentUser.handle = profileData.handle;
               currentUser.photoUrl = profileData.photoUrl;
-              try {
-                localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
-              } catch (_) {}
             }
-            scheduleCloudSave();
+            pendingMergeSource = null;
+            await flushCloudSaveNow();
             applyVipExperience();
             updateAllUI();
             loginBackdrop.hidden = true;
@@ -7367,6 +8074,7 @@
             setupError.textContent = (err && err.message) || "Could not save profile.";
           } finally {
             setupSaveBtn.disabled = false;
+            setupSaveBtn.textContent = prevLabel;
           }
         });
 
@@ -7956,8 +8664,12 @@
           try {
             const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
             if (saved && saved.displayName) {
-              await loadOrCreateProfile(saved.displayName, { forceKey: saved.key });
-              if (!profileData.uid) {
+              await loadOrCreateProfile(saved.displayName, {
+                forceKey: saved.key,
+                uid: saved.uid || "",
+                photoUrl: saved.photoUrl || ""
+              });
+              if (!profileData.uid && !(window.MapAttackAuth && (await window.MapAttackAuth.getCurrentUser()))) {
                 openLinkGooglePrompt({
                   name: profileData.displayName || saved.displayName,
                   key: currentUser.key,
@@ -7969,6 +8681,17 @@
               return;
             }
           } catch (_) {}
+
+          // Also restore active Firebase Google Auth user if localStorage was cleared
+          if (window.MapAttackAuth && typeof window.MapAttackAuth.getCurrentUser === "function") {
+            try {
+              const authUser = await window.MapAttackAuth.getCurrentUser();
+              if (authUser) {
+                await handleGoogleAuthenticatedUser(authUser, null);
+                return;
+              }
+            } catch (_) {}
+          }
 
           // Launch directly into Guest Mode without blocking on a login screen
           loadGuestDraftIntoState();
@@ -7995,6 +8718,7 @@
         authInstance._signInWithPopup = authMod.signInWithPopup;
         authInstance._signInWithRedirect = authMod.signInWithRedirect;
         authInstance._getRedirectResult = authMod.getRedirectResult;
+        authInstance._onAuthStateChanged = authMod.onAuthStateChanged;
         authInstance._signOut = authMod.signOut;
         return authInstance;
       }
@@ -8008,6 +8732,17 @@
       window.MapAttackAuth = {
         isConfigured() {
           return Boolean(cfg.apiKey);
+        },
+        async getCurrentUser() {
+          const auth = await ensureFirebaseAuth();
+          if (!auth) return null;
+          if (auth.currentUser) return mapAuthUser(auth.currentUser);
+          return new Promise((resolve) => {
+            const unsub = auth._onAuthStateChanged(auth, (u) => {
+              unsub();
+              resolve(mapAuthUser(u));
+            });
+          });
         },
         async checkRedirectUser() {
           const auth = await ensureFirebaseAuth();
