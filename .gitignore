@@ -19,3 +19,4 @@ Desktop.ini # Windows desktop icon settings
 
 # Others
 *.log   # Log files
+git/    # Ignore nested repo scratch directory so Pages never sees a submodule gitlink

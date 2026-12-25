@@ -302,7 +302,7 @@
         box-shadow: 0 6px 22px rgba(251, 191, 36, 0.28);
       }
 
-      /* Globe Spin Screen-Wipe Transition (US -> World) */
+      /* Globe Spin Screen-Wipe Transition (Bidirectional USA <-> World, Ease-In-Out) */
       .globe-wipe-overlay {
         position: fixed;
         inset: 0;
@@ -312,78 +312,125 @@
         opacity: 0;
       }
 
-      .globe-wipe-overlay.active {
+      .globe-wipe-overlay.to-world,
+      .globe-wipe-overlay.to-usa {
         opacity: 1;
       }
 
       .globe-wipe-curtain {
         position: absolute;
-        inset: 0;
+        inset: -20px;
         background: linear-gradient(
           90deg,
           transparent 0%,
-          rgba(14, 165, 233, 0.28) 28%,
-          rgba(6, 18, 34, 0.92) 50%,
-          rgba(16, 185, 129, 0.24) 72%,
+          rgba(14, 165, 233, 0.22) 22%,
+          rgba(6, 18, 34, 0.88) 50%,
+          rgba(16, 185, 129, 0.22) 78%,
           transparent 100%
         );
-        transform: translateX(-110%);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        will-change: transform, opacity;
+        transform: translate3d(-110%, 0, 0);
       }
 
-      .globe-wipe-overlay.active .globe-wipe-curtain {
-        animation: globeCurtainWipe 0.85s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+      .globe-wipe-overlay.to-world .globe-wipe-curtain {
+        animation: globeCurtainRight 0.82s ease-in-out forwards;
+      }
+
+      .globe-wipe-overlay.to-usa .globe-wipe-curtain {
+        animation: globeCurtainLeft 0.82s ease-in-out forwards;
       }
 
       .globe-wipe-spinner {
         position: absolute;
         top: 50%;
         left: 0;
-        width: 148px;
-        height: 148px;
-        margin-top: -74px;
-        margin-left: -74px;
-        filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.55));
-        transform: translateX(-20vw) scale(0.75) rotate(0deg);
+        width: 144px;
+        height: 144px;
+        margin-left: -72px;
+        filter: drop-shadow(0 0 26px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 56px rgba(16, 185, 129, 0.5));
+        will-change: transform, opacity;
+        transform: translate3d(-20vw, -50%, 0);
       }
 
-      .globe-wipe-overlay.active .globe-wipe-spinner {
-        animation: globeSpinSweep 0.85s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+      .globe-wipe-spinner svg,
+      svg.globe-wipe-spinner {
+        transform-origin: center center;
       }
 
-      @keyframes globeCurtainWipe {
+      .globe-wipe-overlay.to-world .globe-wipe-spinner {
+        animation: globeSweepRight 0.82s ease-in-out forwards;
+      }
+
+      .globe-wipe-overlay.to-usa .globe-wipe-spinner {
+        animation: globeSweepLeft 0.82s ease-in-out forwards;
+      }
+
+      @keyframes globeCurtainRight {
         0% {
-          transform: translateX(-110%);
+          transform: translate3d(-105%, 0, 0);
           opacity: 0;
         }
-        20% {
+        15% {
           opacity: 1;
         }
-        80% {
+        85% {
           opacity: 1;
         }
         100% {
-          transform: translateX(110%);
+          transform: translate3d(105%, 0, 0);
           opacity: 0;
         }
       }
 
-      @keyframes globeSpinSweep {
+      @keyframes globeCurtainLeft {
         0% {
-          transform: translateX(-15vw) scale(0.65) rotate(-180deg);
+          transform: translate3d(105%, 0, 0);
           opacity: 0;
         }
-        25% {
+        15% {
           opacity: 1;
         }
-        50% {
-          transform: translateX(50vw) scale(1.18) rotate(25deg);
-          opacity: 1;
-        }
-        75% {
+        85% {
           opacity: 1;
         }
         100% {
-          transform: translateX(115vw) scale(0.65) rotate(240deg);
+          transform: translate3d(-105%, 0, 0);
+          opacity: 0;
+        }
+      }
+
+      @keyframes globeSweepRight {
+        0% {
+          transform: translate3d(-18vw, -50%, 0) scale(0.78) rotate(0deg);
+          opacity: 0;
+        }
+        16% {
+          opacity: 1;
+        }
+        84% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate3d(118vw, -50%, 0) scale(0.78) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes globeSweepLeft {
+        0% {
+          transform: translate3d(118vw, -50%, 0) scale(0.78) rotate(360deg);
+          opacity: 0;
+        }
+        16% {
+          opacity: 1;
+        }
+        84% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate3d(-18vw, -50%, 0) scale(0.78) rotate(0deg);
           opacity: 0;
         }
       }
@@ -6621,21 +6668,30 @@
         });
 
         let globeWipeTimer = null;
-        function playGlobeSpinWipe() {
-          if (!globeWipeOverlay) return;
+        let globeSwapTimer = null;
+        function playGlobeSpinWipe(directionClass, onMidpoint) {
+          if (!globeWipeOverlay) {
+            onMidpoint?.();
+            return;
+          }
           clearTimeout(globeWipeTimer);
-          globeWipeOverlay.classList.remove("active");
+          clearTimeout(globeSwapTimer);
+          globeWipeOverlay.classList.remove("to-world", "to-usa");
           void globeWipeOverlay.offsetWidth;
-          globeWipeOverlay.classList.add("active");
+          globeWipeOverlay.classList.add(directionClass);
+          globeSwapTimer = setTimeout(() => {
+            onMidpoint?.();
+          }, 340);
           globeWipeTimer = setTimeout(() => {
-            globeWipeOverlay.classList.remove("active");
-          }, 880);
+            globeWipeOverlay.classList.remove("to-world", "to-usa");
+          }, 840);
         }
 
         document.querySelectorAll("[data-map]").forEach((btn) => {
           btn.addEventListener("click", () => {
             const nextMap = btn.dataset.map;
-            const switchingUsaToWorld = activeMap === "usa" && nextMap === "world";
+            if (nextMap === activeMap) return;
+            const prevMap = activeMap;
             activeMap = nextMap;
             document.body.setAttribute("data-active-map", activeMap);
             document.querySelectorAll("[data-map]").forEach((b) => {
@@ -6646,11 +6702,16 @@
             regionSearch.value = "";
             regionSearch.placeholder =
               activeMap === "usa" ? "Search all 50 US states…" : "Search countries…";
-            if (switchingUsaToWorld) {
-              playGlobeSpinWipe();
+            const dirClass = nextMap === "world" ? "to-world" : "to-usa";
+            if (prevMap !== nextMap) {
+              playGlobeSpinWipe(dirClass, () => {
+                renderActiveMap();
+                renderChips();
+              });
+            } else {
+              renderActiveMap();
+              renderChips();
             }
-            renderActiveMap();
-            renderChips();
           });
         });
 
