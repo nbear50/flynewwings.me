@@ -275,28 +275,117 @@
         appearance: none;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 7px 14px;
+        gap: 8px;
+        padding: 9px 19px;
         border-radius: 999px;
-        background: rgba(56, 189, 248, 0.16);
-        border: 1px solid rgba(56, 189, 248, 0.45);
-        color: #e0f2fe;
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.28), rgba(16, 185, 129, 0.26));
+        border: 1.5px solid rgba(56, 189, 248, 0.65);
+        color: #f0f9ff;
         font-family: inherit;
-        font-size: 0.8rem;
-        font-weight: 700;
+        font-size: 0.92rem;
+        font-weight: 800;
+        letter-spacing: 0.01em;
+        box-shadow: 0 6px 20px rgba(14, 165, 233, 0.28);
         cursor: pointer;
         transition: all 0.18s ease;
       }
 
       .desktop-share-btn:hover {
-        background: rgba(56, 189, 248, 0.28);
-        transform: translateY(-1px);
+        background: linear-gradient(135deg, rgba(56, 189, 248, 0.42), rgba(16, 185, 129, 0.38));
+        transform: translateY(-1px) scale(1.03);
       }
 
       body.vip-noel .desktop-share-btn {
-        background: rgba(251, 191, 36, 0.2);
-        border-color: rgba(253, 224, 71, 0.55);
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.34), rgba(217, 119, 6, 0.32));
+        border-color: rgba(253, 224, 71, 0.72);
         color: #fef3c7;
+        box-shadow: 0 6px 22px rgba(251, 191, 36, 0.28);
+      }
+
+      /* Globe Spin Screen-Wipe Transition (US -> World) */
+      .globe-wipe-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      .globe-wipe-overlay.active {
+        opacity: 1;
+      }
+
+      .globe-wipe-curtain {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          90deg,
+          transparent 0%,
+          rgba(14, 165, 233, 0.28) 28%,
+          rgba(6, 18, 34, 0.92) 50%,
+          rgba(16, 185, 129, 0.24) 72%,
+          transparent 100%
+        );
+        transform: translateX(-110%);
+      }
+
+      .globe-wipe-overlay.active .globe-wipe-curtain {
+        animation: globeCurtainWipe 0.85s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+      }
+
+      .globe-wipe-spinner {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 148px;
+        height: 148px;
+        margin-top: -74px;
+        margin-left: -74px;
+        filter: drop-shadow(0 0 28px rgba(56, 189, 248, 0.85)) drop-shadow(0 0 60px rgba(16, 185, 129, 0.55));
+        transform: translateX(-20vw) scale(0.75) rotate(0deg);
+      }
+
+      .globe-wipe-overlay.active .globe-wipe-spinner {
+        animation: globeSpinSweep 0.85s cubic-bezier(0.37, 0, 0.63, 1) forwards;
+      }
+
+      @keyframes globeCurtainWipe {
+        0% {
+          transform: translateX(-110%);
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        80% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(110%);
+          opacity: 0;
+        }
+      }
+
+      @keyframes globeSpinSweep {
+        0% {
+          transform: translateX(-15vw) scale(0.65) rotate(-180deg);
+          opacity: 0;
+        }
+        25% {
+          opacity: 1;
+        }
+        50% {
+          transform: translateX(50vw) scale(1.18) rotate(25deg);
+          opacity: 1;
+        }
+        75% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateX(115vw) scale(0.65) rotate(240deg);
+          opacity: 0;
+        }
       }
 
       /* View-Only Visiting Friend Banner */
@@ -1960,6 +2049,11 @@
         display: block;
       }
 
+      .setup-avatar-preview img[hidden],
+      #setupAvatarInit[hidden] {
+        display: none !important;
+      }
+
       .url-preview-pill {
         font-size: 0.74rem;
         color: #6ee7b7;
@@ -2226,17 +2320,16 @@
         background: var(--accent);
       }
 
-      /* Trophy Shelf Nestled in Header Row (Icon-only overlapping stack) */
+      /* Trophy Shelf Nestled in Header Row (Icon-only overlapping stack, generous glow room) */
       .trophy-shelf {
         display: flex;
         align-items: center;
-        padding: 2px 4px;
-        margin-left: 10px;
-        margin-right: auto;
+        padding: 14px 16px;
+        margin: -12px auto -12px -4px;
         cursor: pointer;
         pointer-events: auto;
         max-width: 100%;
-        overflow: hidden;
+        overflow: visible;
       }
 
       .trophy-shelf[hidden] {
@@ -2899,7 +2992,9 @@
         .trophy-shelf {
           min-width: 0;
           flex: 1;
-          margin-left: 0;
+          padding: 12px 12px;
+          margin: -10px 0 -10px -8px;
+          overflow: visible;
         }
 
         .trophy-medal {
@@ -3112,16 +3207,17 @@
           display: inline-flex;
           align-items: center;
           justify-content: center;
-          gap: 6px;
-          padding: 11px 18px;
+          gap: 7px;
+          padding: 13px 23px;
           border-radius: 999px;
-          background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(14, 165, 233, 0.92));
-          border: 1px solid rgba(255, 255, 255, 0.3);
+          background: linear-gradient(135deg, rgba(16, 185, 129, 0.96), rgba(14, 165, 233, 0.96));
+          border: 1.5px solid rgba(255, 255, 255, 0.42);
           color: #031510;
           font-family: inherit;
-          font-size: 0.94rem;
-          font-weight: 800;
-          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+          font-size: 1.02rem;
+          font-weight: 900;
+          letter-spacing: 0.01em;
+          box-shadow: 0 12px 30px rgba(14, 165, 233, 0.35), 0 8px 22px rgba(0, 0, 0, 0.45);
           cursor: pointer;
         }
 
@@ -3381,11 +3477,9 @@
           <div class="profile-controls">
             <span class="sync-pill" id="syncPill">Guest mode</span>
             <button type="button" class="desktop-share-btn" id="desktopShareBtn" title="Share your map & custom URL">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-                <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2" />
-                <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" />
-                <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2" />
-                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2" />
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
               </svg>
               <span>Share</span>
             </button>
@@ -3747,11 +3841,9 @@
         <span>List</span>
       </button>
       <button type="button" class="mobile-share-btn" id="mobileShareBtn" title="Share your map">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-          <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2.2" />
-          <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2.2" />
-          <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2.2" />
-          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2.2" />
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 3v12M7.5 7.5L12 3l4.5 4.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
         </svg>
         <span>Share</span>
       </button>
@@ -3791,6 +3883,26 @@
     </button>
 
     <div class="map-tooltip" id="mapTooltip"></div>
+
+    <!-- Spinning Globe Wipe Overlay (US -> World Map Switch) -->
+    <div class="globe-wipe-overlay" id="globeWipeOverlay" aria-hidden="true">
+      <div class="globe-wipe-curtain"></div>
+      <svg class="globe-wipe-spinner" viewBox="0 0 64 64" fill="none">
+        <defs>
+          <radialGradient id="wipeGlobeGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#7dd3fc" />
+            <stop offset="52%" stop-color="#0ea5e9" />
+            <stop offset="100%" stop-color="#065f46" />
+          </radialGradient>
+        </defs>
+        <circle cx="32" cy="32" r="27" fill="url(#wipeGlobeGrad)" stroke="#e0f2fe" stroke-width="2.6" />
+        <ellipse cx="32" cy="32" rx="12" ry="27" stroke="#bae6fd" stroke-width="2" />
+        <ellipse cx="32" cy="32" rx="22" ry="27" stroke="rgba(186,230,253,0.45)" stroke-width="1.5" />
+        <path d="M5 32h54M9 20h46M9 44h46" stroke="#bae6fd" stroke-width="2" />
+        <path d="M20 18c5 2 8 6 5 11-2 4-7 5-6 9 1 4 6 6 5 10" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+        <path d="M40 16c4 4 7 9 3 15-3 4 2 8 5 12" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
+      </svg>
+    </div>
 
     <!-- Guest Progress Sign-Up Nudge Toast -->
     <button type="button" class="guest-nudge-toast" id="guestNudgeToast">
@@ -3897,8 +4009,13 @@
 
           <div class="profile-photo-setup">
             <div class="setup-avatar-preview" id="setupAvatarPreview">
-              <img id="setupAvatarImg" alt="Avatar preview" hidden />
-              <span id="setupAvatarInit">?</span>
+              <img id="setupAvatarImg" alt="" hidden />
+              <span id="setupAvatarInit">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" />
+                  <path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                </svg>
+              </span>
             </div>
             <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;">
               <label class="mini-pill-btn" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;cursor:pointer;">
@@ -4296,6 +4413,7 @@
         const mobileAvatarFallback = document.getElementById("mobileAvatarFallback");
         const desktopShareBtn = document.getElementById("desktopShareBtn");
         const mobileShareBtn = document.getElementById("mobileShareBtn");
+        const globeWipeOverlay = document.getElementById("globeWipeOverlay");
         const viewModeBanner = document.getElementById("viewModeBanner");
         const viewModeText = document.getElementById("viewModeText");
         const viewBackMineBtn = document.getElementById("viewBackMineBtn");
@@ -4577,20 +4695,30 @@
           return handle ? `${base}?u=${encodeURIComponent(handle)}` : base;
         }
 
-        function setAvatarSlot(imgEl, fallbackEl, photoUrl, displayName) {
+        const SILHOUETTE_SVG = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" /><path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>`;
+
+        function setAvatarSlot(imgEl, fallbackEl, photoUrl) {
+          imgEl.onerror = () => {
+            imgEl.hidden = true;
+            imgEl.setAttribute("hidden", "");
+            imgEl.removeAttribute("src");
+            fallbackEl.hidden = false;
+            fallbackEl.removeAttribute("hidden");
+            fallbackEl.innerHTML = SILHOUETTE_SVG;
+          };
           if (photoUrl) {
             imgEl.src = photoUrl;
             imgEl.hidden = false;
+            imgEl.removeAttribute("hidden");
             fallbackEl.hidden = true;
+            fallbackEl.setAttribute("hidden", "");
           } else {
             imgEl.hidden = true;
+            imgEl.setAttribute("hidden", "");
             imgEl.removeAttribute("src");
             fallbackEl.hidden = false;
-            if (displayName) {
-              fallbackEl.textContent = displayName.trim().charAt(0).toUpperCase() || "?";
-            } else {
-              fallbackEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" /><path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>`;
-            }
+            fallbackEl.removeAttribute("hidden");
+            fallbackEl.innerHTML = SILHOUETTE_SVG;
           }
         }
 
@@ -6492,9 +6620,23 @@
           toggleRegion(activeMap, chip.dataset.id);
         });
 
+        let globeWipeTimer = null;
+        function playGlobeSpinWipe() {
+          if (!globeWipeOverlay) return;
+          clearTimeout(globeWipeTimer);
+          globeWipeOverlay.classList.remove("active");
+          void globeWipeOverlay.offsetWidth;
+          globeWipeOverlay.classList.add("active");
+          globeWipeTimer = setTimeout(() => {
+            globeWipeOverlay.classList.remove("active");
+          }, 880);
+        }
+
         document.querySelectorAll("[data-map]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            activeMap = btn.dataset.map;
+            const nextMap = btn.dataset.map;
+            const switchingUsaToWorld = activeMap === "usa" && nextMap === "world";
+            activeMap = nextMap;
             document.body.setAttribute("data-active-map", activeMap);
             document.querySelectorAll("[data-map]").forEach((b) => {
               const isAct = b === btn;
@@ -6504,6 +6646,9 @@
             regionSearch.value = "";
             regionSearch.placeholder =
               activeMap === "usa" ? "Search all 50 US states…" : "Search countries…";
+            if (switchingUsaToWorld) {
+              playGlobeSpinWipe();
+            }
             renderActiveMap();
             renderChips();
           });
