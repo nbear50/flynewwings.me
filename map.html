@@ -663,29 +663,28 @@
         transform-origin: center;
       }
 
-      /* Peeking Hometown Corner Button inside map-viewport (same style as bucket!) */
+      /* Upright Peeking Hometown / Pins Corner Button inside map-viewport */
       .hometown-corner-btn {
         position: absolute;
-        left: -2px;
-        bottom: -2px;
+        left: 8px;
+        bottom: 8px;
         z-index: 6;
         appearance: none;
         background: transparent;
         border: none;
-        padding: 8px 10px 4px 6px;
+        padding: 4px;
         line-height: 0;
         cursor: pointer;
-        transform: rotate(12deg);
         filter: drop-shadow(0 4px 12px rgba(56, 189, 248, 0.55));
         transition: transform 0.2s ease;
       }
 
       .hometown-corner-btn:hover {
-        transform: rotate(4deg) scale(1.08);
+        transform: scale(1.08);
       }
 
       .hometown-corner-btn:active {
-        transform: rotate(2deg) scale(1.12);
+        transform: scale(0.95);
       }
 
       .hometown-corner-btn[hidden] {
@@ -697,9 +696,9 @@
         filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
       }
 
-      /* Hometown Setup Modal */
+      /* Hometown & Custom Pins Modal */
       .hometown-modal {
-        width: min(100%, 440px);
+        width: min(100%, 450px);
         max-height: 88dvh;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -712,13 +711,101 @@
         box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
         display: flex;
         flex-direction: column;
-        gap: 14px;
+        gap: 13px;
       }
 
       .hometown-modal h2 {
         margin: 0;
-        font-size: 1.26rem;
+        font-size: 1.24rem;
         font-weight: 800;
+      }
+
+      .saved-pins-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 148px;
+        overflow-y: auto;
+        padding-right: 2px;
+      }
+
+      .saved-pins-list[hidden] {
+        display: none;
+      }
+
+      .saved-pin-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        font-size: 0.82rem;
+        font-weight: 600;
+      }
+
+      .saved-pin-info {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+      }
+
+      .saved-pin-info span {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .saved-pin-actions {
+        display: flex;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .mini-pill-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.07);
+        color: var(--text-soft);
+        font-family: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 4px 8px;
+        border-radius: 8px;
+        cursor: pointer;
+      }
+
+      .mini-pill-btn:hover {
+        color: var(--text);
+        border-color: var(--border-strong);
+      }
+
+      .mini-pill-btn.danger:hover {
+        color: #fecaca;
+        border-color: rgba(248, 113, 113, 0.5);
+      }
+
+      .ht-section-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 2px 0;
+      }
+
+      .pin-limit-note {
+        font-size: 0.76rem;
+        font-weight: 700;
+        color: #fde68a;
+        background: rgba(245, 158, 11, 0.14);
+        border: 1px solid rgba(245, 158, 11, 0.35);
+        border-radius: 10px;
+        padding: 7px 10px;
+      }
+
+      .pin-limit-note[hidden] {
+        display: none;
       }
 
       .ht-search-row {
@@ -785,8 +872,8 @@
 
       .ht-icon-grid {
         display: grid;
-        grid-template-columns: repeat(5, 1fr);
-        gap: 8px;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 7px;
       }
 
       .ht-icon-opt {
@@ -795,16 +882,85 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 4px;
-        padding: 10px 4px;
-        border-radius: 13px;
+        gap: 3px;
+        padding: 8px 4px;
+        border-radius: 12px;
         border: 1px solid var(--border);
         background: rgba(255, 255, 255, 0.04);
         color: var(--text-soft);
         font-family: inherit;
-        font-size: 0.72rem;
+        font-size: 0.7rem;
         font-weight: 700;
         cursor: pointer;
+      }
+
+      /* Quick Photo Crop & Confirm Modal */
+      .crop-modal {
+        width: min(100%, 380px);
+        background: rgba(11, 22, 38, 0.98);
+        border: 1px solid var(--border-strong);
+        border-radius: 26px;
+        padding: 22px 20px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.82);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        text-align: center;
+      }
+
+      .crop-modal h2 {
+        margin: 0;
+        font-size: 1.18rem;
+        font-weight: 800;
+      }
+
+      .crop-modal p {
+        margin: 0;
+        font-size: 0.8rem;
+        color: var(--text-soft);
+      }
+
+      .crop-frame {
+        position: relative;
+        width: 240px;
+        height: 240px;
+        border-radius: 22px;
+        overflow: hidden;
+        border: 2px solid var(--accent);
+        background: #060e19;
+        cursor: grab;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      .crop-frame:active {
+        cursor: grabbing;
+      }
+
+      .crop-frame::after {
+        content: "";
+        position: absolute;
+        inset: 10px;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(255, 255, 255, 0.38);
+        pointer-events: none;
+      }
+
+      .crop-zoom-row {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-soft);
+      }
+
+      .crop-zoom-row input {
+        flex: 1;
+        accent-color: var(--accent);
       }
 
       .ht-icon-opt.active {
@@ -2101,8 +2257,8 @@
         }
 
         .hometown-corner-btn {
-          left: -3px;
-          bottom: max(-3px, calc(env(safe-area-inset-bottom) - 3px));
+          left: 8px;
+          bottom: max(12px, env(safe-area-inset-bottom));
           z-index: 18;
         }
 
@@ -2775,16 +2931,16 @@
             </button>
           </div>
 
-          <!-- Peeking Hometown Corner Button (same style as bucket!) -->
+          <!-- Upright Home / Pin Corner Button -->
           <button
             type="button"
             class="hometown-corner-btn"
             id="hometownCornerBtn"
-            title="Set Hometown Pin"
-            aria-label="Set Hometown Pin"
+            title="Hometown & Custom Pins"
+            aria-label="Hometown & Custom Pins"
             hidden
           >
-            <svg width="42" height="42" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <svg id="cornerHomeSvg" width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true">
               <path
                 d="M10 31L32 12l22 19v21a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V31Z"
                 fill="url(#homeBtnGrad)"
@@ -2809,6 +2965,21 @@
                 <linearGradient id="homeBtnGrad" x1="10" y1="12" x2="54" y2="56" gradientUnits="userSpaceOnUse">
                   <stop offset="0%" stop-color="#38bdf8" />
                   <stop offset="100%" stop-color="#0284c7" />
+                </linearGradient>
+              </defs>
+            </svg>
+            <svg id="cornerPinSvg" width="38" height="38" viewBox="0 0 64 64" fill="none" aria-hidden="true" hidden>
+              <path
+                d="M32 6C20.4 6 11 15.2 11 26.6c0 14.8 18.2 29.7 19.6 30.8a2.2 2.2 0 0 0 2.8 0C34.8 56.3 53 41.4 53 26.6 53 15.2 43.6 6 32 6Z"
+                fill="url(#pinBtnGrad)"
+                stroke="#ffe4e6"
+                stroke-width="2.6"
+              />
+              <circle cx="32" cy="26" r="8.5" fill="#fff1f2" />
+              <defs>
+                <linearGradient id="pinBtnGrad" x1="14" y1="6" x2="50" y2="58" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#fb7185" />
+                  <stop offset="100%" stop-color="#e11d48" />
                 </linearGradient>
               </defs>
             </svg>
@@ -3017,13 +3188,16 @@
       </div>
     </div>
 
-    <!-- Hometown Pin Modal + Background Removal Photo Upload -->
+    <!-- Hometown & Custom Pins Modal + Background Removal Photo Upload -->
     <div class="login-backdrop" id="hometownBackdrop" hidden>
       <div class="hometown-modal" role="dialog" aria-modal="true" aria-labelledby="htTitle">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
           <h2 id="htTitle">🏠 Set Your Hometown</h2>
           <button type="button" class="sheet-close-btn" id="htCloseX" style="background:rgba(255,255,255,0.08);border:none;color:var(--text);padding:6px 12px;border-radius:999px;font-weight:700;cursor:pointer;">✕</button>
         </div>
+
+        <div class="saved-pins-list" id="savedPinsList" hidden></div>
+        <div class="pin-limit-note" id="pinLimitNote" hidden></div>
 
         <form class="ht-search-row" id="htSearchForm">
           <input
@@ -3045,26 +3219,44 @@
           </div>
           <div class="ht-icon-grid" id="htIconGrid">
             <button type="button" class="ht-icon-opt active" data-ht-icon="house">
-              <span style="font-size:1.15rem;">🏠</span><span>House</span>
+              <span style="font-size:1.1rem;">🏠</span><span>House</span>
             </button>
             <button type="button" class="ht-icon-opt" data-ht-icon="heart">
-              <span style="font-size:1.15rem;">❤️</span><span>Heart</span>
+              <span style="font-size:1.1rem;">❤️</span><span>Heart</span>
             </button>
             <button type="button" class="ht-icon-opt" data-ht-icon="star">
-              <span style="font-size:1.15rem;">⭐</span><span>Star</span>
+              <span style="font-size:1.1rem;">⭐</span><span>Star</span>
             </button>
             <button type="button" class="ht-icon-opt" data-ht-icon="pin">
-              <span style="font-size:1.15rem;">📍</span><span>Pin</span>
+              <span style="font-size:1.1rem;">📍</span><span>Pin</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="cheese">
+              <span style="font-size:1.1rem;">🧀</span><span>Cheese</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="music">
+              <span style="font-size:1.1rem;">🎵</span><span>Music</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="book">
+              <span style="font-size:1.1rem;">📖</span><span>Book</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="glasses">
+              <span style="font-size:1.1rem;">🕶️</span><span>Glasses</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="map">
+              <span style="font-size:1.1rem;">🗺️</span><span>Map</span>
+            </button>
+            <button type="button" class="ht-icon-opt" data-ht-icon="rocket">
+              <span style="font-size:1.1rem;">🚀</span><span>Rocket</span>
             </button>
             <button type="button" class="ht-icon-opt" data-ht-icon="photo">
-              <span style="font-size:1.15rem;">📸</span><span>Photo</span>
+              <span style="font-size:1.1rem;">📸</span><span>Photo</span>
             </button>
           </div>
         </div>
 
         <div class="ht-photo-box" id="htPhotoBox" hidden>
           <label class="ht-upload-label" for="htPhotoInput">
-            <span>Upload Photo (Auto Cutout)</span>
+            <span>Upload Photo (Crop & Auto Cutout)</span>
             <input id="htPhotoInput" type="file" accept="image/*" hidden />
           </label>
 
@@ -3073,22 +3265,36 @@
             <button type="button" class="ht-mode-btn" data-cutout="subject">Whole Subject</button>
           </div>
 
-          <label style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--text-soft);cursor:pointer;" id="htKeepBodyRow">
-            <input type="checkbox" id="htKeepBody" style="accent-color:var(--accent);" />
-            <span>Keep neck / ears (body-skin)</span>
-          </label>
-
           <div class="ht-preview-row">
             <img id="htStickerPreview" class="ht-sticker-preview" alt="Cutout sticker preview" hidden />
-            <p class="ht-photo-status" id="htPhotoStatus">Pick a photo to remove the background.</p>
+            <p class="ht-photo-status" id="htPhotoStatus">Pick a photo to crop and remove the background.</p>
           </div>
         </div>
 
         <div class="login-error" id="htError"></div>
 
         <div class="confirm-actions">
-          <button type="button" class="btn-secondary-modal" id="htClearBtn">Remove Pin</button>
+          <button type="button" class="btn-secondary-modal" id="htClearBtn">Cancel Edit</button>
           <button type="button" class="login-submit" id="htSaveBtn">Save Hometown</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Photo Crop & Confirm Modal (for group photos) -->
+    <div class="login-backdrop" id="cropModalBackdrop" style="z-index: 75;" hidden>
+      <div class="crop-modal" role="dialog" aria-modal="true" aria-labelledby="cropTitle">
+        <h2 id="cropTitle">Crop Photo</h2>
+        <p>Drag & zoom to frame just your face or subject.</p>
+        <div class="crop-frame" id="cropFrame">
+          <canvas id="cropCanvas" width="240" height="240"></canvas>
+        </div>
+        <div class="crop-zoom-row">
+          <span>Zoom</span>
+          <input type="range" id="cropZoomRange" min="1" max="4" step="0.05" value="1" />
+        </div>
+        <div class="confirm-actions" style="width:100%;">
+          <button type="button" class="btn-secondary-modal" id="cropCancelBtn">Back</button>
+          <button type="button" class="login-submit" id="cropConfirmBtn">Use Crop</button>
         </div>
       </div>
     </div>
@@ -3350,8 +3556,13 @@
         const tutNextBtn = document.getElementById("tutNextBtn");
 
         const hometownCornerBtn = document.getElementById("hometownCornerBtn");
+        const cornerHomeSvg = document.getElementById("cornerHomeSvg");
+        const cornerPinSvg = document.getElementById("cornerPinSvg");
         const hometownBackdrop = document.getElementById("hometownBackdrop");
+        const htTitle = document.getElementById("htTitle");
         const htCloseX = document.getElementById("htCloseX");
+        const savedPinsList = document.getElementById("savedPinsList");
+        const pinLimitNote = document.getElementById("pinLimitNote");
         const htSearchForm = document.getElementById("htSearchForm");
         const htCityInput = document.getElementById("htCityInput");
         const htFindBtn = document.getElementById("htFindBtn");
@@ -3361,18 +3572,24 @@
         const htPhotoBox = document.getElementById("htPhotoBox");
         const htPhotoInput = document.getElementById("htPhotoInput");
         const htCutoutModes = document.getElementById("htCutoutModes");
-        const htKeepBodyRow = document.getElementById("htKeepBodyRow");
-        const htKeepBody = document.getElementById("htKeepBody");
         const htStickerPreview = document.getElementById("htStickerPreview");
         const htPhotoStatus = document.getElementById("htPhotoStatus");
         const htError = document.getElementById("htError");
         const htClearBtn = document.getElementById("htClearBtn");
         const htSaveBtn = document.getElementById("htSaveBtn");
 
+        const cropModalBackdrop = document.getElementById("cropModalBackdrop");
+        const cropFrame = document.getElementById("cropFrame");
+        const cropCanvas = document.getElementById("cropCanvas");
+        const cropZoomRange = document.getElementById("cropZoomRange");
+        const cropCancelBtn = document.getElementById("cropCancelBtn");
+        const cropConfirmBtn = document.getElementById("cropConfirmBtn");
+
         let pendingNewName = "";
         let tutStep = 0;
         let tutWelcomeName = "";
 
+        let htMode = "hometown"; // 'hometown' | 'add_pin'
         let htDraft = {
           cityLabel: "",
           lat: null,
@@ -3381,7 +3598,15 @@
           stickerDataUrl: ""
         };
         let htCutoutMode = "face"; // 'face' | 'subject'
-        let htSelectedFile = null;
+        let htCroppedCanvas = null;
+
+        let cropBitmap = null;
+        let cropZoom = 1;
+        let cropOffsetX = 0;
+        let cropOffsetY = 0;
+        let isDraggingCrop = false;
+        let cropDragX = 0;
+        let cropDragY = 0;
 
         const usaScoreLabel = document.getElementById("usaScoreLabel");
         const usaVisitedBar = document.getElementById("usaVisitedBar");
@@ -3511,12 +3736,22 @@
           lockLabelText.textContent = isLocked ? "Locked" : "Unlocked";
         }
 
+        function updateCornerButtons() {
+          const vip = isNoelVip();
+          const isMobile = window.innerWidth <= 768;
+          mobileBucketBtn.hidden = !vip;
+          // On desktop, everyone (including Noel) sees the bottom-left Home/Pin button; on mobile, Noel keeps his bucket
+          hometownCornerBtn.hidden = !currentUser || (isMobile && vip);
+          const hasHome = Boolean(profileData.hometown);
+          cornerHomeSvg.hidden = hasHome;
+          cornerPinSvg.hidden = !hasHome;
+          hometownCornerBtn.title = hasHome ? "Manage Map Pins" : "Set Hometown Pin";
+        }
+
         function applyVipExperience() {
           const vip = isNoelVip();
           document.body.classList.toggle("vip-noel", vip);
           bucketListSection.hidden = !vip;
-          mobileBucketBtn.hidden = !vip;
-          hometownCornerBtn.hidden = !currentUser || vip;
           if (!vip) {
             closeMobileSheets();
             bucketEmbedWrap.hidden = true;
@@ -3526,9 +3761,12 @@
           if (currentUser) {
             userLabel.textContent = vip ? "★ VIP Noel" : currentUser.displayName;
           }
+          updateCornerButtons();
           applyTheme(profileData.theme);
           applyLockState();
         }
+
+        window.addEventListener("resize", updateCornerButtons);
 
         async function checkProfileExists(rawName) {
           const userKey = normalizeUserKey(rawName);
@@ -3576,7 +3814,8 @@
                 theme: { ...DEFAULT_THEME, ...(existing.theme || {}) },
                 locked: Boolean(existing.locked),
                 trophies: existing.trophies || {},
-                hometown: existing.hometown || null
+                hometown: existing.hometown || null,
+                pins: Array.isArray(existing.pins) ? existing.pins : []
               };
             } else {
               profileData = {
@@ -3588,7 +3827,8 @@
                 theme: { ...DEFAULT_THEME },
                 locked: false,
                 trophies: {},
-                hometown: null
+                hometown: null,
+                pins: []
               };
               const createRes = await fetch(url, {
                 method: "PUT",
@@ -3612,7 +3852,8 @@
                 theme: { ...DEFAULT_THEME, ...(backups[userKey].theme || {}) },
                 locked: Boolean(backups[userKey].locked),
                 trophies: backups[userKey].trophies || {},
-                hometown: backups[userKey].hometown || null
+                hometown: backups[userKey].hometown || null,
+                pins: Array.isArray(backups[userKey].pins) ? backups[userKey].pins : []
               };
             } else {
               profileData = {
@@ -3622,7 +3863,8 @@
                 theme: { ...DEFAULT_THEME },
                 locked: false,
                 trophies: {},
-                hometown: null
+                hometown: null,
+                pins: []
               };
             }
             if (err && err.code === "PERMISSION") {
@@ -3653,7 +3895,8 @@
             theme: profileData.theme || { ...DEFAULT_THEME },
             locked: Boolean(profileData.locked),
             trophies: profileData.trophies || {},
-            hometown: profileData.hometown || null
+            hometown: profileData.hometown || null,
+            pins: Array.isArray(profileData.pins) ? profileData.pins : []
           };
           saveLocalBackup(currentUser.key, payload);
           setSyncState("Saving…", "");
@@ -3895,6 +4138,127 @@
               .text((d) => d._abbr);
           }
 
+          function drawPinSymbol(group, icon, stickerDataUrl) {
+            if (icon === "photo" && stickerDataUrl) {
+              group
+                .append("image")
+                .attr("href", stickerDataUrl)
+                .attr("x", -17)
+                .attr("y", -17)
+                .attr("width", 34)
+                .attr("height", 34)
+                .attr("preserveAspectRatio", "xMidYMid meet");
+            } else if (icon === "heart") {
+              group
+                .append("path")
+                .attr(
+                  "d",
+                  "M0,6.5 C0,6.5 -10,-1.4 -10,-7.2 C-10,-11 -6.9,-13.5 -3.4,-13.5 C-1.3,-13.5 0,-12 0,-10.7 C0,-12 1.3,-13.5 3.4,-13.5 C6.9,-13.5 10,-11 10,-7.2 C10,-1.4 0,6.5 0,6.5 Z"
+                )
+                .attr("fill", "#fb7185")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.6");
+            } else if (icon === "star") {
+              group
+                .append("polygon")
+                .attr("points", "0,-12 3.2,-4 11.5,-3.6 5.2,1.8 7.2,10 0,5.4 -7.2,10 -5.2,1.8 -11.5,-3.6 -3.2,-4")
+                .attr("fill", "#fbbf24")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.4")
+                .attr("stroke-linejoin", "round");
+            } else if (icon === "pin") {
+              group
+                .append("path")
+                .attr("d", "M0,2 C0,2 -8,-6.5 -8,-12.5 A8,8 0 1,1 8,-12.5 C8,-6.5 0,2 0,2 Z")
+                .attr("fill", "#f43f5e")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.5");
+              group.append("circle").attr("cx", 0).attr("cy", -12.5).attr("r", 3).attr("fill", "#ffffff");
+            } else if (icon === "cheese") {
+              group
+                .append("path")
+                .attr("d", "M-11,4 L-11,-3 L3,-10 L11,-2 L11,7 L-11,7 Z")
+                .attr("fill", "#facc15")
+                .attr("stroke", "#fef9c3")
+                .attr("stroke-width", "1.4")
+                .attr("stroke-linejoin", "round");
+              group.append("circle").attr("cx", -4).attr("cy", 2).attr("r", 2.1).attr("fill", "#ca8a04");
+              group.append("circle").attr("cx", 4).attr("cy", 0).attr("r", 1.8).attr("fill", "#ca8a04");
+              group.append("circle").attr("cx", 2).attr("cy", 4.5).attr("r", 1.4).attr("fill", "#ca8a04");
+            } else if (icon === "music") {
+              group
+                .append("path")
+                .attr("d", "M-3,6 V-9 L9,-11 V3")
+                .attr("stroke", "#c084fc")
+                .attr("stroke-width", "2.6")
+                .attr("fill", "none")
+                .attr("stroke-linecap", "round")
+                .attr("stroke-linejoin", "round");
+              group.append("circle").attr("cx", -5.5).attr("cy", 6.5).attr("r", 3.4).attr("fill", "#e879f9").attr("stroke", "#fff").attr("stroke-width", "1.2");
+              group.append("circle").attr("cx", 6.5).attr("cy", 3.5).attr("r", 3.4).attr("fill", "#e879f9").attr("stroke", "#fff").attr("stroke-width", "1.2");
+            } else if (icon === "book") {
+              group
+                .append("path")
+                .attr("d", "M0,-7 C-4,-9 -8,-9 -11,-7 V7 C-8,5 -4,5 0,7 C4,5 8,5 11,7 V-7 C8,-9 4,-9 0,-7 Z")
+                .attr("fill", "#34d399")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.4")
+                .attr("stroke-linejoin", "round");
+              group.append("line").attr("x1", 0).attr("y1", -7).attr("x2", 0).attr("y2", 7).attr("stroke", "#064e3b").attr("stroke-width", "1.5");
+            } else if (icon === "glasses") {
+              group
+                .append("rect")
+                .attr("x", -11)
+                .attr("y", -4)
+                .attr("width", 9)
+                .attr("height", 6.5)
+                .attr("rx", 2.2)
+                .attr("fill", "#1e293b")
+                .attr("stroke", "#f8fafc")
+                .attr("stroke-width", "1.5");
+              group
+                .append("rect")
+                .attr("x", 2)
+                .attr("y", -4)
+                .attr("width", 9)
+                .attr("height", 6.5)
+                .attr("rx", 2.2)
+                .attr("fill", "#1e293b")
+                .attr("stroke", "#f8fafc")
+                .attr("stroke-width", "1.5");
+              group.append("line").attr("x1", -2).attr("y1", -1.5).attr("x2", 2).attr("y2", -1.5).attr("stroke", "#f8fafc").attr("stroke-width", "1.6");
+            } else if (icon === "map") {
+              group
+                .append("polygon")
+                .attr("points", "-11,-6 -4,-9 4,-6 11,-9 11,6 4,9 -4,6 -11,9")
+                .attr("fill", "#fde68a")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.4")
+                .attr("stroke-linejoin", "round");
+              group.append("line").attr("x1", -4).attr("y1", -9).attr("x2", -4).attr("y2", 6).attr("stroke", "#b45309").attr("stroke-width", "1.2");
+              group.append("line").attr("x1", 4).attr("y1", -6).attr("x2", 4).attr("y2", 9).attr("stroke", "#b45309").attr("stroke-width", "1.2");
+            } else if (icon === "rocket") {
+              group
+                .append("path")
+                .attr("d", "M0,-13 C5,-7 6,1 4,6 L-4,6 C-6,1 -5,-7 0,-13 Z")
+                .attr("fill", "#f87171")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.4");
+              group.append("path").attr("d", "M-4,2 L-9,7 L-4,6 Z M4,2 L9,7 L4,6 Z").attr("fill", "#fbbf24");
+              group.append("circle").attr("cx", 0).attr("cy", -3).attr("r", 2.3).attr("fill", "#bae6fd");
+            } else {
+              // house
+              group
+                .append("path")
+                .attr("d", "M-9,0 L0,-9 L9,0 L9,9 L-9,9 Z")
+                .attr("fill", "#38bdf8")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.5")
+                .attr("stroke-linejoin", "round");
+              group.append("rect").attr("x", -2.5).attr("y", 2).attr("width", 5).attr("height", 7).attr("fill", "#0c4a6e");
+            }
+          }
+
           // Noel VIP Exclusive: Little Heart in Kokomo, Indiana
           if (isNoelVip() && activeProjection) {
             const pt = activeProjection(KOKOMO_COORDS);
@@ -3902,7 +4266,10 @@
               const heartScale = activeMap === "usa" ? 0.68 : 0.48;
               const heartGroup = g
                 .append("g")
-                .attr("class", "kokomo-heart")
+                .attr("class", "kokomo-heart map-pin-node")
+                .attr("data-x", pt[0])
+                .attr("data-y", pt[1])
+                .attr("data-base-scale", heartScale)
                 .attr("transform", `translate(${pt[0]}, ${pt[1]}) scale(${heartScale})`)
                 .on("pointermove", (evt) => {
                   if (evt.pointerType === "touch") return;
@@ -3933,88 +4300,48 @@
             }
           }
 
-          // Friend / User Hometown Custom Pin
-          const ht = profileData.hometown;
-          if (ht && Number.isFinite(ht.lat) && Number.isFinite(ht.lng) && activeProjection) {
-            const htPt = activeProjection([ht.lng, ht.lat]);
-            if (htPt && Number.isFinite(htPt[0]) && Number.isFinite(htPt[1])) {
-              const htScale = activeMap === "usa" ? 0.92 : 0.7;
-              const htGroup = g
-                .append("g")
-                .attr("class", "hometown-pin")
-                .attr("transform", `translate(${htPt[0]}, ${htPt[1]}) scale(${htScale})`)
-                .on("pointermove", (evt) => {
-                  if (evt.pointerType === "touch") return;
-                  mapTooltip.textContent = `🏠 ${ht.cityLabel}`;
-                  mapTooltip.style.left = `${evt.clientX}px`;
-                  mapTooltip.style.top = `${evt.clientY}px`;
-                  mapTooltip.classList.add("visible");
-                })
-                .on("pointerleave", hideTooltip)
-                .on("click", (evt) => {
-                  evt.stopPropagation();
-                  mapTooltip.textContent = `🏠 ${ht.cityLabel}`;
-                  mapTooltip.style.left = `${evt.clientX}px`;
-                  mapTooltip.style.top = `${evt.clientY}px`;
-                  mapTooltip.classList.add("visible");
-                });
+          // Render Hometown + All Custom Pins
+          const pinsToRender = [];
+          if (profileData.hometown) {
+            pinsToRender.push({ ...profileData.hometown, isHome: true });
+          }
+          for (const p of profileData.pins || []) {
+            pinsToRender.push({ ...p, isHome: false });
+          }
 
-              if (ht.icon === "photo" && ht.stickerDataUrl) {
-                htGroup
-                  .append("image")
-                  .attr("href", ht.stickerDataUrl)
-                  .attr("x", -17)
-                  .attr("y", -17)
-                  .attr("width", 34)
-                  .attr("height", 34)
-                  .attr("preserveAspectRatio", "xMidYMid meet");
-              } else if (ht.icon === "heart") {
-                htGroup
-                  .append("path")
-                  .attr(
-                    "d",
-                    "M0,6.5 C0,6.5 -10,-1.4 -10,-7.2 C-10,-11 -6.9,-13.5 -3.4,-13.5 C-1.3,-13.5 0,-12 0,-10.7 C0,-12 1.3,-13.5 3.4,-13.5 C6.9,-13.5 10,-11 10,-7.2 C10,-1.4 0,6.5 0,6.5 Z"
-                  )
-                  .attr("fill", "#fb7185")
-                  .attr("stroke", "#ffffff")
-                  .attr("stroke-width", "1.6");
-              } else if (ht.icon === "star") {
-                htGroup
-                  .append("polygon")
-                  .attr("points", "0,-12 3.2,-4 11.5,-3.6 5.2,1.8 7.2,10 0,5.4 -7.2,10 -5.2,1.8 -11.5,-3.6 -3.2,-4")
-                  .attr("fill", "#fbbf24")
-                  .attr("stroke", "#ffffff")
-                  .attr("stroke-width", "1.4")
-                  .attr("stroke-linejoin", "round");
-              } else if (ht.icon === "pin") {
-                htGroup
-                  .append("path")
-                  .attr(
-                    "d",
-                    "M0,2 C0,2 -8,-6.5 -8,-12.5 A8,8 0 1,1 8,-12.5 C8,-6.5 0,2 0,2 Z"
-                  )
-                  .attr("fill", "#f43f5e")
-                  .attr("stroke", "#ffffff")
-                  .attr("stroke-width", "1.5");
-                htGroup.append("circle").attr("cx", 0).attr("cy", -12.5).attr("r", 3).attr("fill", "#ffffff");
-              } else {
-                // Default: house
-                htGroup
-                  .append("path")
-                  .attr("d", "M-9,0 L0,-9 L9,0 L9,9 L-9,9 Z")
-                  .attr("fill", "#38bdf8")
-                  .attr("stroke", "#ffffff")
-                  .attr("stroke-width", "1.5")
-                  .attr("stroke-linejoin", "round");
-                htGroup
-                  .append("rect")
-                  .attr("x", -2.5)
-                  .attr("y", 2)
-                  .attr("width", 5)
-                  .attr("height", 7)
-                  .attr("fill", "#0c4a6e");
-              }
+          const basePinScale = activeMap === "usa" ? 0.92 : 0.62;
+          for (const pinItem of pinsToRender) {
+            if (!Number.isFinite(pinItem.lat) || !Number.isFinite(pinItem.lng) || !activeProjection) {
+              continue;
             }
+            const pt = activeProjection([pinItem.lng, pinItem.lat]);
+            if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue;
+
+            const labelTxt = `${pinItem.isHome ? "🏠 " : "📍 "}${pinItem.cityLabel}`;
+            const pinGroup = g
+              .append("g")
+              .attr("class", "hometown-pin map-pin-node")
+              .attr("data-x", pt[0])
+              .attr("data-y", pt[1])
+              .attr("data-base-scale", basePinScale)
+              .attr("transform", `translate(${pt[0]}, ${pt[1]}) scale(${basePinScale})`)
+              .on("pointermove", (evt) => {
+                if (evt.pointerType === "touch") return;
+                mapTooltip.textContent = labelTxt;
+                mapTooltip.style.left = `${evt.clientX}px`;
+                mapTooltip.style.top = `${evt.clientY}px`;
+                mapTooltip.classList.add("visible");
+              })
+              .on("pointerleave", hideTooltip)
+              .on("click", (evt) => {
+                evt.stopPropagation();
+                mapTooltip.textContent = labelTxt;
+                mapTooltip.style.left = `${evt.clientX}px`;
+                mapTooltip.style.top = `${evt.clientY}px`;
+                mapTooltip.classList.add("visible");
+              });
+
+            drawPinSymbol(pinGroup, pinItem.icon, pinItem.stickerDataUrl);
           }
 
           const zoom = d3
@@ -4026,6 +4353,16 @@
             ])
             .on("zoom", (event) => {
               g.attr("transform", event.transform);
+              const k = event.transform.k || 1;
+              // Shrink stickers & pins more noticeably on the World map when zooming in
+              const shrinkFactor =
+                activeMap === "world" ? 1 / Math.pow(k, 0.85) : 1 / Math.pow(k, 0.52);
+              g.selectAll(".map-pin-node").attr("transform", function () {
+                const x = this.dataset.x;
+                const y = this.dataset.y;
+                const base = parseFloat(this.dataset.baseScale || "1");
+                return `translate(${x}, ${y}) scale(${base * shrinkFactor})`;
+              });
             });
 
           svg.call(zoom);
@@ -4994,9 +5331,90 @@
           }
         });
 
-        // === Hometown Pin Setup + Geocoding + Background Removal ===
+        // === Hometown & Custom Pins + City Search + Photo Crop & Cutout ===
+        const MAX_PINS = 100;
+        const ICON_EMOJI = {
+          house: "🏠",
+          heart: "❤️",
+          star: "⭐",
+          pin: "📍",
+          cheese: "🧀",
+          music: "🎵",
+          book: "📖",
+          glasses: "🕶️",
+          map: "🗺️",
+          rocket: "🚀",
+          photo: "📸"
+        };
+
+        function getTotalPinCount() {
+          return (profileData.hometown ? 1 : 0) + (profileData.pins || []).length;
+        }
+
+        function renderSavedPinsList() {
+          const pins = profileData.pins || [];
+          const total = getTotalPinCount();
+
+          if (!profileData.hometown && pins.length === 0) {
+            savedPinsList.hidden = true;
+            savedPinsList.innerHTML = "";
+          } else {
+            savedPinsList.hidden = false;
+            const rows = [];
+            if (profileData.hometown) {
+              const h = profileData.hometown;
+              const safeCity = h.cityLabel.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+              rows.push(`<div class="saved-pin-row">
+                <div class="saved-pin-info">
+                  <span>${ICON_EMOJI[h.icon] || "🏠"}</span>
+                  <span><strong>Hometown:</strong> ${safeCity}</span>
+                </div>
+                <div class="saved-pin-actions">
+                  <button type="button" class="mini-pill-btn" data-edit-home="1">Edit</button>
+                  <button type="button" class="mini-pill-btn danger" data-del-home="1">Remove</button>
+                </div>
+              </div>`);
+            }
+            for (const p of pins) {
+              const safeCity = p.cityLabel.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+              rows.push(`<div class="saved-pin-row">
+                <div class="saved-pin-info">
+                  <span>${ICON_EMOJI[p.icon] || "📍"}</span>
+                  <span>${safeCity}</span>
+                </div>
+                <div class="saved-pin-actions">
+                  <button type="button" class="mini-pill-btn danger" data-del-pin="${p.id}">Remove</button>
+                </div>
+              </div>`);
+            }
+            savedPinsList.innerHTML = rows.join("");
+          }
+
+          // Only show the 100-pin limit once a user reaches 80+ pins
+          if (total >= 80) {
+            pinLimitNote.hidden = false;
+            pinLimitNote.textContent =
+              total >= MAX_PINS
+                ? `${total} / ${MAX_PINS} pins reached — remove a pin to add another.`
+                : `${total} / ${MAX_PINS} pins used`;
+          } else {
+            pinLimitNote.hidden = true;
+          }
+        }
+
         function syncHometownModalUI() {
           htError.textContent = "";
+          const total = getTotalPinCount();
+          const atLimit = htMode === "add_pin" && total >= MAX_PINS;
+
+          htTitle.textContent =
+            htMode === "hometown" ? "🏠 Set Your Hometown" : "📍 Add Map Pin";
+          htSaveBtn.textContent =
+            htMode === "hometown" ? "Save Hometown" : "Add Pin";
+          htSaveBtn.disabled = atLimit;
+          htClearBtn.textContent =
+            htMode === "hometown" && profileData.hometown ? "Back to Pins" : "Close";
+
           htSelectedCity.textContent = htDraft.cityLabel
             ? `Selected: ${htDraft.cityLabel}`
             : "No city chosen yet.";
@@ -5011,7 +5429,31 @@
             htStickerPreview.hidden = true;
             htStickerPreview.removeAttribute("src");
           }
-          htKeepBodyRow.style.display = htCutoutMode === "face" ? "flex" : "none";
+          renderSavedPinsList();
+        }
+
+        function resetDraft(mode) {
+          htMode = mode;
+          htCroppedCanvas = null;
+          if (mode === "hometown" && profileData.hometown) {
+            htDraft = { ...profileData.hometown };
+            htCityInput.value = htDraft.cityLabel || "";
+          } else {
+            htDraft = {
+              cityLabel: "",
+              lat: null,
+              lng: null,
+              icon: mode === "hometown" ? "house" : "pin",
+              stickerDataUrl: ""
+            };
+            htCityInput.value = "";
+          }
+          htResults.innerHTML = "";
+          htResults.hidden = true;
+          htPhotoStatus.textContent = htDraft.stickerDataUrl
+            ? "Sticker ready (upload a new photo to replace)."
+            : "Pick a photo to crop and remove the background.";
+          syncHometownModalUI();
         }
 
         hometownCornerBtn.addEventListener("click", () => {
@@ -5019,23 +5461,35 @@
             openLoginModal();
             return;
           }
-          const existing = profileData.hometown;
-          htDraft = existing
-            ? { ...existing }
-            : { cityLabel: "", lat: null, lng: null, icon: "house", stickerDataUrl: "" };
-          htCityInput.value = htDraft.cityLabel || "";
-          htResults.innerHTML = "";
-          htResults.hidden = true;
-          htSelectedFile = null;
-          htPhotoStatus.textContent = htDraft.stickerDataUrl
-            ? "Saved cutout sticker ready (upload a new photo to replace)."
-            : "Pick a photo to remove the background.";
-          syncHometownModalUI();
+          resetDraft(profileData.hometown ? "add_pin" : "hometown");
           hometownBackdrop.hidden = false;
         });
 
         htCloseX.addEventListener("click", () => {
           hometownBackdrop.hidden = true;
+        });
+
+        savedPinsList.addEventListener("click", (e) => {
+          if (e.target.closest("[data-edit-home]")) {
+            resetDraft("hometown");
+            return;
+          }
+          if (e.target.closest("[data-del-home]")) {
+            profileData.hometown = null;
+            updateCornerButtons();
+            renderActiveMap();
+            scheduleCloudSave();
+            resetDraft("hometown");
+            return;
+          }
+          const delPinBtn = e.target.closest("[data-del-pin]");
+          if (delPinBtn) {
+            const pid = delPinBtn.dataset.delPin;
+            profileData.pins = (profileData.pins || []).filter((p) => p.id !== pid);
+            renderActiveMap();
+            scheduleCloudSave();
+            syncHometownModalUI();
+          }
         });
 
         async function searchCity(rawQuery) {
@@ -5049,7 +5503,6 @@
           const json = await res.json();
           if (json.results && json.results.length > 0) return json.results;
 
-          // Handle "City, State" or "City, Country" format cleanly
           const parts = clean.split(",").map((s) => s.trim()).filter(Boolean);
           if (parts.length > 1) {
             const cityOnly = parts[0];
@@ -5096,7 +5549,6 @@
               .join("");
             htResults.hidden = false;
 
-            // Auto-select top match so user can save right away if it's right
             const top = results[0];
             htDraft.cityLabel = [top.name, top.admin1, top.country].filter(Boolean).join(", ");
             htDraft.lat = top.latitude;
@@ -5130,18 +5582,54 @@
           syncHometownModalUI();
         });
 
-        async function runCutoutOnSelectedFile() {
-          if (!htSelectedFile) return;
+        // === Quick Photo Cropping Step (for Group Photos) ===
+        function drawCropPreview() {
+          if (!cropBitmap) return;
+          const ctx = cropCanvas.getContext("2d");
+          const size = cropCanvas.width;
+          ctx.clearRect(0, 0, size, size);
+          const baseScale = Math.max(size / cropBitmap.width, size / cropBitmap.height);
+          const drawW = cropBitmap.width * baseScale * cropZoom;
+          const drawH = cropBitmap.height * baseScale * cropZoom;
+
+          const maxOffX = Math.max(0, (drawW - size) / 2);
+          const maxOffY = Math.max(0, (drawH - size) / 2);
+          cropOffsetX = Math.max(-maxOffX, Math.min(maxOffX, cropOffsetX));
+          cropOffsetY = Math.max(-maxOffY, Math.min(maxOffY, cropOffsetY));
+
+          const dx = (size - drawW) / 2 + cropOffsetX;
+          const dy = (size - drawH) / 2 + cropOffsetY;
+          ctx.drawImage(cropBitmap, dx, dy, drawW, drawH);
+        }
+
+        function exportCroppedWorkCanvas() {
+          const outSize = 540;
+          const out = document.createElement("canvas");
+          out.width = outSize;
+          out.height = outSize;
+          const ctx = out.getContext("2d");
+          const previewSize = cropCanvas.width;
+          const baseScale = Math.max(previewSize / cropBitmap.width, previewSize / cropBitmap.height);
+          const ratio = outSize / previewSize;
+          const drawW = cropBitmap.width * baseScale * cropZoom * ratio;
+          const drawH = cropBitmap.height * baseScale * cropZoom * ratio;
+          const dx = (outSize - drawW) / 2 + cropOffsetX * ratio;
+          const dy = (outSize - drawH) / 2 + cropOffsetY * ratio;
+          ctx.drawImage(cropBitmap, dx, dy, drawW, drawH);
+          return out;
+        }
+
+        async function runCutoutOnCroppedCanvas() {
+          if (!htCroppedCanvas) return;
           if (!window.MapAttackBgRemoval) {
             htPhotoStatus.textContent = "Background removal module is still loading—try again in a moment.";
             return;
           }
           htSaveBtn.disabled = true;
           try {
-            const dataUrl = await window.MapAttackBgRemoval.processFile(
-              htSelectedFile,
+            const dataUrl = await window.MapAttackBgRemoval.processCanvas(
+              htCroppedCanvas,
               htCutoutMode,
-              htKeepBody.checked,
               (msg) => {
                 htPhotoStatus.textContent = msg;
               }
@@ -5149,8 +5637,8 @@
             if (!dataUrl) {
               htPhotoStatus.textContent =
                 htCutoutMode === "face"
-                  ? "No face detected—try switching to Whole Subject or a clearer selfie."
-                  : "No subject detected. Try a clearer photo.";
+                  ? "No face detected in crop—try Whole Subject or adjust the crop."
+                  : "No subject detected in crop—try adjusting the crop.";
               return;
             }
             htDraft.stickerDataUrl = dataUrl;
@@ -5160,15 +5648,61 @@
             htPhotoStatus.textContent =
               (err && err.message) || "Could not process photo. Please try another image.";
           } finally {
-            htSaveBtn.disabled = false;
+            htSaveBtn.disabled = getTotalPinCount() >= MAX_PINS && htMode === "add_pin";
           }
         }
 
-        htPhotoInput.addEventListener("change", (e) => {
+        htPhotoInput.addEventListener("change", async (e) => {
           const file = e.target.files && e.target.files[0];
+          htPhotoInput.value = "";
           if (!file) return;
-          htSelectedFile = file;
-          runCutoutOnSelectedFile();
+          try {
+            if (cropBitmap && cropBitmap.close) cropBitmap.close();
+            cropBitmap = await createImageBitmap(file);
+            cropZoom = 1;
+            cropOffsetX = 0;
+            cropOffsetY = 0;
+            cropZoomRange.value = "1";
+            drawCropPreview();
+            cropModalBackdrop.hidden = false;
+          } catch (_) {
+            htPhotoStatus.textContent = "Could not open image file.";
+          }
+        });
+
+        cropFrame.addEventListener("pointerdown", (e) => {
+          isDraggingCrop = true;
+          cropDragX = e.clientX;
+          cropDragY = e.clientY;
+        });
+
+        window.addEventListener("pointermove", (e) => {
+          if (!isDraggingCrop) return;
+          cropOffsetX += e.clientX - cropDragX;
+          cropOffsetY += e.clientY - cropDragY;
+          cropDragX = e.clientX;
+          cropDragY = e.clientY;
+          drawCropPreview();
+        });
+
+        window.addEventListener("pointerup", () => {
+          isDraggingCrop = false;
+        });
+
+        cropZoomRange.addEventListener("input", (e) => {
+          cropZoom = parseFloat(e.target.value) || 1;
+          drawCropPreview();
+        });
+
+        cropCancelBtn.addEventListener("click", () => {
+          cropModalBackdrop.hidden = true;
+        });
+
+        cropConfirmBtn.addEventListener("click", () => {
+          if (!cropBitmap) return;
+          htCroppedCanvas = exportCroppedWorkCanvas();
+          cropModalBackdrop.hidden = true;
+          runCutoutOnCroppedCanvas();
         });
 
         htCutoutModes.addEventListener("click", (e) => {
@@ -5178,20 +5712,15 @@
           htCutoutModes
             .querySelectorAll("[data-cutout]")
             .forEach((b) => b.classList.toggle("active", b === btn));
-          syncHometownModalUI();
-          if (htSelectedFile) runCutoutOnSelectedFile();
-        });
-
-        htKeepBody.addEventListener("change", () => {
-          if (htSelectedFile && htCutoutMode === "face") runCutoutOnSelectedFile();
+          if (htCroppedCanvas) runCutoutOnCroppedCanvas();
         });
 
         htClearBtn.addEventListener("click", () => {
-          profileData.hometown = null;
-          htDraft = { cityLabel: "", lat: null, lng: null, icon: "house", stickerDataUrl: "" };
-          renderActiveMap();
-          scheduleCloudSave();
-          hometownBackdrop.hidden = true;
+          if (htMode === "hometown" && profileData.hometown) {
+            resetDraft("add_pin");
+          } else {
+            hometownBackdrop.hidden = true;
+          }
         });
 
         htSaveBtn.addEventListener("click", () => {
@@ -5201,19 +5730,42 @@
             return;
           }
           if (htDraft.icon === "photo" && !htDraft.stickerDataUrl) {
-            htError.textContent = "Upload a photo (or choose another pin icon).";
+            htError.textContent = "Upload & crop a photo (or choose another pin icon).";
             return;
           }
-          profileData.hometown = {
-            cityLabel: htDraft.cityLabel,
-            lat: htDraft.lat,
-            lng: htDraft.lng,
-            icon: htDraft.icon,
-            stickerDataUrl: htDraft.icon === "photo" ? htDraft.stickerDataUrl : ""
-          };
-          renderActiveMap();
-          scheduleCloudSave();
-          hometownBackdrop.hidden = true;
+
+          if (htMode === "hometown") {
+            profileData.hometown = {
+              cityLabel: htDraft.cityLabel,
+              lat: htDraft.lat,
+              lng: htDraft.lng,
+              icon: htDraft.icon,
+              stickerDataUrl: htDraft.icon === "photo" ? htDraft.stickerDataUrl : ""
+            };
+            updateCornerButtons();
+            renderActiveMap();
+            scheduleCloudSave();
+            resetDraft("add_pin");
+            hometownBackdrop.hidden = true;
+          } else {
+            if (getTotalPinCount() >= MAX_PINS) {
+              htError.textContent = `Maximum of ${MAX_PINS} pins reached.`;
+              return;
+            }
+            if (!Array.isArray(profileData.pins)) profileData.pins = [];
+            profileData.pins.push({
+              id: `pin_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+              cityLabel: htDraft.cityLabel,
+              lat: htDraft.lat,
+              lng: htDraft.lng,
+              icon: htDraft.icon,
+              stickerDataUrl: htDraft.icon === "photo" ? htDraft.stickerDataUrl : "",
+              createdAt: Date.now()
+            });
+            renderActiveMap();
+            scheduleCloudSave();
+            resetDraft("add_pin");
+          }
         });
 
         // Boot: restore saved user if present, otherwise prompt name login
@@ -5336,24 +5888,19 @@
       }
 
       window.MapAttackBgRemoval = {
-        async processFile(file, mode, keepBody, onStatus) {
+        async processCanvas(sourceCanvas, mode, onStatus) {
           const seg = await getSegmenter(onStatus);
           onStatus?.(mode === "subject" ? "Cutting out subject..." : "Cutting out face...");
 
-          const bmp = await createImageBitmap(file);
-          const maxDim = 600;
-          const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+          // Work on a fresh copy so re-running Face vs Whole Subject never mutates source pixels
           const work = document.createElement("canvas");
-          work.width = Math.round(bmp.width * scale);
-          work.height = Math.round(bmp.height * scale);
-          work.getContext("2d").drawImage(bmp, 0, 0, work.width, work.height);
-          bmp.close?.();
+          work.width = sourceCanvas.width;
+          work.height = sourceCanvas.height;
+          work.getContext("2d").drawImage(sourceCanvas, 0, 0);
 
-          // Classes: 1=hair, 2=body-skin, 3=face-skin, 4=clothes, 5=accessories
+          // Classes: 1=hair, 2=body-skin, 3=face-skin, 4=clothes, 5=accessories (NO neck/body-skin on Face Cutout)
           const keep =
-            mode === "subject"
-              ? new Set([1, 2, 3, 4, 5])
-              : new Set(keepBody ? [1, 2, 3, 5] : [1, 3, 5]);
+            mode === "subject" ? new Set([1, 2, 3, 4, 5]) : new Set([1, 3, 5]);
 
           const result = seg.segment(work);
           const dataUrl = makeStickerDataUrl(work, result.categoryMask, keep);
