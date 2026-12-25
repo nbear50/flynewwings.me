@@ -449,6 +449,13 @@
         color: #e0f2fe;
         font-size: 0.84rem;
         font-weight: 700;
+        pointer-events: auto;
+      }
+
+      .view-mode-banner.admin-editing {
+        background: rgba(245, 158, 11, 0.2);
+        border-color: rgba(253, 224, 71, 0.65);
+        color: #fef3c7;
       }
 
       .view-mode-banner[hidden] {
@@ -458,6 +465,156 @@
       .view-mode-actions {
         display: flex;
         gap: 8px;
+      }
+
+      /* Floating Little Map Comments Pill & Card */
+      .map-comments-btn {
+        position: absolute;
+        right: 12px;
+        top: 12px;
+        z-index: 8;
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 13px;
+        border-radius: 999px;
+        background: rgba(10, 21, 37, 0.84);
+        border: 1px solid var(--border-strong);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        backdrop-filter: blur(12px);
+        box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+        cursor: pointer;
+        transition: transform 0.15s ease, border-color 0.15s ease;
+      }
+
+      .map-comments-btn:hover {
+        transform: translateY(-1px);
+        border-color: var(--accent);
+      }
+
+      .map-comments-btn[hidden] {
+        display: none !important;
+      }
+
+      .map-comments-card {
+        position: absolute;
+        right: 12px;
+        top: 52px;
+        z-index: 25;
+        width: min(90vw, 326px);
+        max-height: 340px;
+        background: rgba(9, 19, 34, 0.96);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        border: 1px solid var(--border-strong);
+        border-radius: 20px;
+        padding: 14px;
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.65);
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .map-comments-card[hidden] {
+        display: none !important;
+      }
+
+      .comments-list-scroll {
+        flex: 1;
+        min-height: 48px;
+        max-height: 190px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+      }
+
+      .comment-item {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        border: 1px solid var(--border);
+        font-size: 0.78rem;
+      }
+
+      .comment-item-main {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+      }
+
+      .comment-avatar {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: rgba(56, 189, 248, 0.16);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      .comment-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .comment-author {
+        font-weight: 800;
+        color: #bae6fd;
+        margin-right: 5px;
+      }
+
+      .comment-time {
+        font-size: 0.68rem;
+        color: var(--text-dim);
+      }
+
+      .comment-text {
+        margin: 2px 0 0;
+        color: var(--text);
+        line-height: 1.35;
+        word-break: break-word;
+      }
+
+      .comment-form {
+        display: flex;
+        gap: 6px;
+      }
+
+      .comment-form input {
+        flex: 1;
+        min-width: 0;
+        padding: 8px 10px;
+        border-radius: 11px;
+        border: 1px solid var(--border-strong);
+        background: rgba(7, 17, 29, 0.85);
+        color: var(--text);
+        font-family: inherit;
+        font-size: 0.82rem;
+        outline: none;
+      }
+
+      .social-exp-actions {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
       }
 
       /* Site Credit Footer */
@@ -3457,9 +3614,28 @@
         body.social-active .hometown-corner-btn,
         body.social-active .mobile-bucket-corner,
         body.social-active .noel-heart-corner-btn,
+        body.social-active .map-comments-btn,
+        body.social-active .map-comments-card,
         body.social-active #usaProgressCard,
         body.social-active #worldProgressCard {
           display: none !important;
+        }
+
+        .map-comments-btn {
+          top: auto;
+          right: 12px;
+          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 236px);
+          z-index: 18;
+          padding: 8px 11px;
+        }
+
+        .map-comments-card {
+          top: auto;
+          right: 10px;
+          left: 10px;
+          width: auto;
+          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 90px);
+          z-index: 36;
         }
 
         .lock-btn {
@@ -3888,6 +4064,7 @@
         <div class="view-mode-banner" id="viewModeBanner" hidden>
           <span id="viewModeText">Viewing explorer map</span>
           <div class="view-mode-actions">
+            <button type="button" class="mini-pill-btn" id="adminToggleEditBtn" hidden>👑 Admin Edit</button>
             <button type="button" class="mini-pill-btn" id="viewBackMineBtn">Back to My Map</button>
           </div>
         </div>
@@ -4125,6 +4302,38 @@
             </svg>
           </button>
           <div class="noel-kml-toast" id="noelKmlToast" hidden></div>
+
+          <!-- Map Comments Toggle Button & Card -->
+          <button
+            type="button"
+            class="map-comments-btn"
+            id="mapCommentsBtn"
+            title="View or leave map comments"
+            hidden
+          >
+            <span>💬</span>
+            <span id="mapCommentsCount">Notes</span>
+          </button>
+          <div class="map-comments-card" id="mapCommentsCard" hidden>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <strong style="font-size:0.86rem;">💬 Map Notes</strong>
+              <button type="button" class="mini-pill-btn" id="mapCommentsCloseBtn">✕</button>
+            </div>
+            <div class="comments-list-scroll" id="mapCommentsList">
+              <div style="font-size:0.76rem;color:var(--text-soft);">No notes yet—say hi!</div>
+            </div>
+            <form class="comment-form" id="mapCommentForm">
+              <input
+                type="text"
+                id="mapCommentInput"
+                placeholder="Leave a little comment…"
+                maxlength="160"
+                autocomplete="off"
+              />
+              <button type="submit" class="ht-find-btn" id="mapCommentSubmitBtn" style="padding:0 12px;font-size:0.78rem;">Post</button>
+            </form>
+            <button type="button" class="mini-pill-btn" id="commentLoginPromptBtn" hidden>Log in / Sign Up to comment</button>
+          </div>
           </div>
 
           <!-- Social Tab Beta Overlay (Globe spins to background + side panels ease out) -->
@@ -4490,6 +4699,18 @@
       </div>
     </div>
 
+    <!-- Admin Delete Account Confirm Modal (Noel Admin only) -->
+    <div class="login-backdrop" id="adminDeleteBackdrop" style="z-index: 80;" hidden>
+      <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="adminDelTitle">
+        <h2 id="adminDelTitle">Delete Account?</h2>
+        <p id="adminDelText">Are you sure you want to delete this account?</p>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary-modal" id="adminDelCancelBtn">Cancel</button>
+          <button type="button" class="login-submit" id="adminDelConfirmBtn" style="background:linear-gradient(135deg,#ef4444,#b91c1c);color:#fff;">Delete Account</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Custom Share Profile Modal -->
     <div class="login-backdrop" id="shareBackdrop" hidden>
       <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
@@ -4835,7 +5056,26 @@
         const globeWipeOverlay = document.getElementById("globeWipeOverlay");
         const viewModeBanner = document.getElementById("viewModeBanner");
         const viewModeText = document.getElementById("viewModeText");
+        const adminToggleEditBtn = document.getElementById("adminToggleEditBtn");
         const viewBackMineBtn = document.getElementById("viewBackMineBtn");
+
+        const mapCommentsBtn = document.getElementById("mapCommentsBtn");
+        const mapCommentsCount = document.getElementById("mapCommentsCount");
+        const mapCommentsCard = document.getElementById("mapCommentsCard");
+        const mapCommentsCloseBtn = document.getElementById("mapCommentsCloseBtn");
+        const mapCommentsList = document.getElementById("mapCommentsList");
+        const mapCommentForm = document.getElementById("mapCommentForm");
+        const mapCommentInput = document.getElementById("mapCommentInput");
+        const mapCommentSubmitBtn = document.getElementById("mapCommentSubmitBtn");
+        const commentLoginPromptBtn = document.getElementById("commentLoginPromptBtn");
+
+        const adminDeleteBackdrop = document.getElementById("adminDeleteBackdrop");
+        const adminDelText = document.getElementById("adminDelText");
+        const adminDelCancelBtn = document.getElementById("adminDelCancelBtn");
+        const adminDelConfirmBtn = document.getElementById("adminDelConfirmBtn");
+        let pendingAdminDeleteTarget = null;
+        let activeCommentsKey = null;
+        let currentMapComments = [];
         const guestNudgeToast = document.getElementById("guestNudgeToast");
         const firebaseBanner = document.getElementById("firebaseBanner");
         const mapSvg = document.getElementById("mapSvg");
@@ -5100,6 +5340,40 @@
           );
         }
 
+        function isNoelAdmin() {
+          return Boolean(
+            currentUser &&
+              (currentUser.key === "noel" || Boolean(currentUser.isAdmin))
+          );
+        }
+
+        function isEditingAllowed() {
+          if (!viewingProfile) return true;
+          return Boolean(viewingProfile.adminEdit && isNoelAdmin());
+        }
+
+        function getActiveSaveTarget() {
+          if (viewingProfile) {
+            return viewingProfile.adminEdit && isNoelAdmin()
+              ? {
+                  key: viewingProfile.key,
+                  displayName: profileData.displayName || viewingProfile.displayName,
+                  handle: profileData.handle || viewingProfile.handle,
+                  isAdminRemoteEdit: true
+                }
+              : null;
+          }
+          if (currentUser) {
+            return {
+              key: currentUser.key,
+              displayName: currentUser.displayName,
+              handle: profileData.handle || currentUser.handle,
+              isAdminRemoteEdit: false
+            };
+          }
+          return null;
+        }
+
         function buildHandleFromName(rawName) {
           const clean = String(rawName || "")
             .trim()
@@ -5158,20 +5432,33 @@
 
           if (viewingProfile) {
             viewModeBanner.hidden = false;
-            viewModeText.textContent = `Viewing ${viewingProfile.displayName}'s Map`;
-            userLabel.textContent = currentUser ? currentUser.displayName : "Log in / Sign Up";
+            const isAdminEditing = Boolean(viewingProfile.adminEdit && isNoelAdmin());
+            viewModeBanner.classList.toggle("admin-editing", isAdminEditing);
+            viewModeText.textContent = isAdminEditing
+              ? `👑 Admin Editing ${viewingProfile.displayName}'s Map`
+              : `Viewing ${viewingProfile.displayName}'s Map`;
+            adminToggleEditBtn.hidden = !isNoelAdmin();
+            adminToggleEditBtn.textContent = isAdminEditing ? "Stop Editing" : "👑 Admin Edit";
+            viewBackMineBtn.textContent = currentUser ? `Back to ${currentUser.displayName}` : "Back to My Map";
+            userLabel.textContent = currentUser ? (isNoelAdmin() ? "★ VIP Noel (Admin)" : currentUser.displayName) : "Log in / Sign Up";
             switchUserBtn.classList.toggle("cta-signup", !currentUser);
-            setSyncState("Read-only view", "");
+            if (!isAdminEditing) setSyncState("Read-only view", "");
           } else if (currentUser) {
             viewModeBanner.hidden = true;
+            viewModeBanner.classList.remove("admin-editing");
+            adminToggleEditBtn.hidden = true;
             userLabel.textContent = isNoelVip() ? "★ VIP Noel" : currentUser.displayName;
             switchUserBtn.classList.remove("cta-signup");
           } else {
             viewModeBanner.hidden = true;
+            viewModeBanner.classList.remove("admin-editing");
+            adminToggleEditBtn.hidden = true;
             userLabel.textContent = "Log in / Sign Up";
             switchUserBtn.classList.add("cta-signup");
             setSyncState("Guest (unsaved)", "", "Unsaved");
           }
+
+          syncCommentsForActiveTarget();
         }
 
         function saveGuestDraft() {
@@ -5303,8 +5590,9 @@
           const vip = isNoelVip();
           const isMobile = window.innerWidth <= 768;
           mobileBucketBtn.hidden = !vip;
-          // Logged-out visitors and read-only viewers cannot place pins/hometown
-          hometownCornerBtn.hidden = !currentUser || Boolean(viewingProfile) || (isMobile && vip);
+          // Logged-out visitors and read-only viewers cannot place pins/hometown (Admin Noel can when editing!)
+          const canPin = Boolean(getActiveSaveTarget());
+          hometownCornerBtn.hidden = !canPin || (isMobile && vip);
           noelBucketHeartBtn.hidden = !vip;
           const hasHome = Boolean(
             profileData.hometown &&
@@ -5633,18 +5921,20 @@
           return null;
         }
 
-        async function openViewOnlyProfile(rawHandleOrName) {
+        async function openViewOnlyProfile(rawHandleOrName, opts = {}) {
           setSyncState("Loading map…", "");
           const profileKey = await resolveHandleKey(rawHandleOrName);
           if (!profileKey) return false;
           const data = await loadProfileRawByKey(profileKey);
           if (!data) return false;
 
+          const allowAdminEdit = Boolean(opts.adminEdit && isNoelAdmin());
           viewingProfile = {
             key: profileKey,
             displayName: data.displayName || rawHandleOrName,
             handle: data.handle || buildHandleFromName(data.displayName || rawHandleOrName),
-            photoUrl: data.photoUrl || ""
+            photoUrl: data.photoUrl || "",
+            adminEdit: allowAdminEdit
           };
           profileData = {
             displayName: viewingProfile.displayName,
@@ -5663,6 +5953,9 @@
           applyTheme(profileData.theme);
           applyVipExperience();
           updateAllUI();
+          if (allowAdminEdit) {
+            setSyncState(`Admin editing ${viewingProfile.displayName}`, "saved");
+          }
           return true;
         }
 
@@ -5777,7 +6070,8 @@
             displayName: profileData.displayName || cleanName,
             handle: profileData.handle || buildHandleFromName(profileData.displayName || cleanName),
             uid: profileData.uid || "",
-            photoUrl: profileData.photoUrl || ""
+            photoUrl: profileData.photoUrl || "",
+            isAdmin: userKey === "noel" || Boolean(profileData.vipNoel)
           };
           try {
             localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
@@ -5790,7 +6084,10 @@
           updateAllUI();
         }
 
-        function buildCloudPayload() {
+        function buildCloudPayload(targetOverride = null) {
+          const tName = targetOverride ? targetOverride.displayName : currentUser.displayName;
+          const tHandle = targetOverride ? targetOverride.handle : (profileData.handle || currentUser.handle || buildHandleFromName(currentUser.displayName));
+          const tKey = targetOverride ? targetOverride.key : currentUser.key;
           const usaCount = Object.values(profileData.states || {}).filter(
             (v) => v === "visited" || v === "layover"
           ).length;
@@ -5798,11 +6095,11 @@
             (v) => v === "visited" || v === "layover"
           ).length;
           return {
-            displayName: currentUser.displayName,
-            handle: profileData.handle || currentUser.handle || buildHandleFromName(currentUser.displayName),
+            displayName: tName,
+            handle: tHandle || buildHandleFromName(tName),
             photoUrl: profileData.photoUrl || "",
-            uid: profileData.uid || currentUser.uid || "",
-            vipNoel: Boolean(profileData.vipNoel || currentUser.key === "noel"),
+            uid: profileData.uid || (!targetOverride || !targetOverride.isAdminRemoteEdit ? (currentUser && currentUser.uid) || "" : ""),
+            vipNoel: Boolean(profileData.vipNoel || tKey === "noel"),
             updatedAt: Date.now(),
             states: profileData.states,
             countries: profileData.countries,
@@ -5820,19 +6117,22 @@
         }
 
         async function flushCloudSaveNow() {
-          if (viewingProfile || !currentUser) return false;
+          const target = getActiveSaveTarget();
+          if (!target) return false;
           clearTimeout(saveTimer);
           saveTimer = null;
-          const payload = buildCloudPayload();
-          saveLocalBackup(currentUser.key, payload);
-          try {
-            localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
-          } catch (_) {}
+          const payload = buildCloudPayload(target);
+          saveLocalBackup(target.key, payload);
+          if (!target.isAdminRemoteEdit && currentUser) {
+            try {
+              localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+            } catch (_) {}
+          }
 
           const authSuffix = await getAuthQuerySuffix();
-          const handleKey = normalizeUserKey(payload.handle || currentUser.displayName);
+          const handleKey = normalizeUserKey(payload.handle || target.displayName);
           const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(
-            currentUser.key
+            target.key
           )}.json${authSuffix}`;
           try {
             const res = await fetch(url, {
@@ -5854,7 +6154,7 @@
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    profileKey: currentUser.key,
+                    profileKey: target.key,
                     displayName: payload.displayName,
                     handle: payload.handle,
                     uid: payload.uid || ""
@@ -5868,7 +6168,7 @@
                   method: "PUT",
                   headers: { "Content-Type": "application/json" },
                   body: JSON.stringify({
-                    profileKey: currentUser.key,
+                    profileKey: target.key,
                     displayName: payload.displayName,
                     handle: payload.handle,
                     updatedAt: Date.now()
@@ -5877,11 +6177,11 @@
               );
             }
             auxWrites.push(
-              fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(currentUser.key)}.json${authSuffix}`, {
+              fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(target.key)}.json${authSuffix}`, {
                 method: "PUT",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
-                  key: currentUser.key,
+                  key: target.key,
                   displayName: payload.displayName,
                   handle: payload.handle,
                   photoUrl: payload.photoUrl || "",
@@ -5895,7 +6195,10 @@
             );
             await Promise.all(auxWrites);
             firebaseBanner.classList.remove("show");
-            setSyncState("✓ Saved to cloud", "saved");
+            setSyncState(
+              target.isAdminRemoteEdit ? `👑 Saved ${target.displayName}` : "✓ Saved to cloud",
+              "saved"
+            );
             return true;
           } catch (_) {
             setSyncState("⚠ Saved locally", "warn");
@@ -5904,13 +6207,13 @@
         }
 
         function scheduleCloudSave() {
-          if (viewingProfile) return;
-          if (!currentUser) {
-            saveGuestDraft();
+          const target = getActiveSaveTarget();
+          if (!target) {
+            if (!viewingProfile && !currentUser) saveGuestDraft();
             return;
           }
-          const payload = buildCloudPayload();
-          saveLocalBackup(currentUser.key, payload);
+          const payload = buildCloudPayload(target);
+          saveLocalBackup(target.key, payload);
           setSyncState("Saving…", "");
 
           clearTimeout(saveTimer);
@@ -5920,7 +6223,7 @@
         }
 
         window.addEventListener("pagehide", () => {
-          if (saveTimer && currentUser && !viewingProfile) {
+          if (saveTimer && getActiveSaveTarget()) {
             flushCloudSaveNow();
           }
         });
@@ -5939,7 +6242,7 @@
         }
 
         function toggleRegion(scope, id) {
-          if (viewingProfile) {
+          if (viewingProfile && !isEditingAllowed()) {
             setSyncState("View-only map", "warn");
             return;
           }
@@ -7122,6 +7425,163 @@
           } catch (_) {}
         });
 
+        function renderCommentsListUI() {
+          const targetKey = activeCommentsKey;
+          const cnt = currentMapComments.length;
+          mapCommentsCount.textContent = cnt > 0 ? `${cnt} Note${cnt === 1 ? "" : "s"}` : "Notes";
+
+          const canComment = Boolean(currentUser);
+          mapCommentForm.hidden = !canComment;
+          commentLoginPromptBtn.hidden = canComment;
+
+          if (cnt === 0) {
+            mapCommentsList.innerHTML = `<div style="font-size:0.76rem;color:var(--text-soft);">No notes yet—leave the first little comment!</div>`;
+            return;
+          }
+
+          mapCommentsList.innerHTML = currentMapComments
+            .map((c) => {
+              const safeAuthor = String(c.authorName || "Explorer").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+              const safeText = String(c.text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;");
+              const dateStr = c.createdAt ? new Date(c.createdAt).toLocaleDateString() : "";
+              const avatarHtml = c.authorPhoto
+                ? `<img src="${c.authorPhoto}" alt="" referrerpolicy="no-referrer" />`
+                : `<svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="2"/><path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+              const canDel =
+                isNoelAdmin() ||
+                (currentUser && (currentUser.key === targetKey || currentUser.key === c.authorKey));
+              return `<div class="comment-item">
+                <div class="comment-item-main">
+                  <div class="comment-avatar">${avatarHtml}</div>
+                  <div style="min-width:0;flex:1;">
+                    <div><span class="comment-author">${safeAuthor}</span><span class="comment-time">${dateStr}</span></div>
+                    <p class="comment-text">${safeText}</p>
+                  </div>
+                </div>
+                ${canDel ? `<button type="button" class="mini-pill-btn danger" data-del-comment="${c.id}" title="Delete comment">✕</button>` : ""}
+              </div>`;
+            })
+            .join("");
+        }
+
+        async function loadMapComments(targetKey) {
+          if (!targetKey || targetKey !== activeCommentsKey) return;
+          const authSuffix = await getAuthQuerySuffix();
+          try {
+            const res = await fetch(
+              `${FIREBASE_BASE}/traveler_profiles/__comments_${encodeURIComponent(targetKey)}.json${authSuffix}`
+            );
+            if (!res.ok) {
+              currentMapComments = [];
+              renderCommentsListUI();
+              return;
+            }
+            const obj = await res.json();
+            if (targetKey !== activeCommentsKey) return;
+            const list = obj && typeof obj === "object" ? Object.values(obj).filter(Boolean) : [];
+            list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            currentMapComments = list;
+          } catch (_) {
+            currentMapComments = [];
+          }
+          renderCommentsListUI();
+        }
+
+        function syncCommentsForActiveTarget() {
+          const active = viewingProfile || currentUser;
+          if (!active || !active.key) {
+            activeCommentsKey = null;
+            currentMapComments = [];
+            mapCommentsBtn.hidden = true;
+            mapCommentsCard.hidden = true;
+            return;
+          }
+          mapCommentsBtn.hidden = false;
+          if (activeCommentsKey !== active.key) {
+            activeCommentsKey = active.key;
+            currentMapComments = [];
+            renderCommentsListUI();
+            loadMapComments(active.key);
+          } else {
+            renderCommentsListUI();
+          }
+        }
+
+        mapCommentsBtn.addEventListener("click", () => {
+          mapCommentsCard.hidden = !mapCommentsCard.hidden;
+          if (!mapCommentsCard.hidden && activeCommentsKey) {
+            loadMapComments(activeCommentsKey);
+          }
+        });
+        mapCommentsCloseBtn.addEventListener("click", () => {
+          mapCommentsCard.hidden = true;
+        });
+        commentLoginPromptBtn.addEventListener("click", () => {
+          mapCommentsCard.hidden = true;
+          openLoginModal();
+        });
+
+        mapCommentForm.addEventListener("submit", async (e) => {
+          e.preventDefault();
+          if (!currentUser || !activeCommentsKey) return;
+          const txt = mapCommentInput.value.trim();
+          if (!txt) return;
+          mapCommentSubmitBtn.disabled = true;
+          const cid = `c_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+          const entry = {
+            id: cid,
+            authorKey: currentUser.key,
+            authorName: currentUser.displayName,
+            authorHandle: currentUser.handle || buildHandleFromName(currentUser.displayName),
+            authorPhoto: currentUser.photoUrl || "",
+            text: txt,
+            createdAt: Date.now()
+          };
+          try {
+            const authSuffix = await getAuthQuerySuffix();
+            const res = await fetch(
+              `${FIREBASE_BASE}/traveler_profiles/__comments_${encodeURIComponent(activeCommentsKey)}/${cid}.json${authSuffix}`,
+              {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(entry)
+              }
+            );
+            if (res.ok) {
+              mapCommentInput.value = "";
+              currentMapComments.unshift(entry);
+              renderCommentsListUI();
+            }
+          } catch (_) {} finally {
+            mapCommentSubmitBtn.disabled = false;
+          }
+        });
+
+        mapCommentsList.addEventListener("click", async (e) => {
+          const btn = e.target.closest("[data-del-comment]");
+          if (!btn || !activeCommentsKey) return;
+          const cid = btn.dataset.delComment;
+          try {
+            const authSuffix = await getAuthQuerySuffix();
+            await fetch(
+              `${FIREBASE_BASE}/traveler_profiles/__comments_${encodeURIComponent(activeCommentsKey)}/${encodeURIComponent(cid)}.json${authSuffix}`,
+              { method: "DELETE" }
+            );
+            currentMapComments = currentMapComments.filter((c) => c.id !== cid);
+            renderCommentsListUI();
+          } catch (_) {}
+        });
+
+        adminToggleEditBtn.addEventListener("click", () => {
+          if (!viewingProfile || !isNoelAdmin()) return;
+          viewingProfile.adminEdit = !viewingProfile.adminEdit;
+          updateHeaderIdentityUI();
+          updateCornerButtons();
+          if (viewingProfile.adminEdit) {
+            setSyncState(`Admin editing ${viewingProfile.displayName}`, "saved");
+          }
+        });
+
         viewBackMineBtn.addEventListener("click", async () => {
           try {
             const url = new URL(window.location.href);
@@ -7192,12 +7652,16 @@
             );
           });
 
+          const adminMode = isNoelAdmin();
           const buildCardHtml = (item, rankBadge = "") => {
             const safeName = String(item.displayName || item.key).replace(/&/g, "&amp;").replace(/</g, "&lt;");
             const safeHandle = String(item.handle || item.key).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+            const keyAttr = String(item.key || "").replace(/"/g, "&quot;");
+            const handleAttr = String(item.handle || item.key).replace(/"/g, "&quot;");
             const avatarInner = item.photoUrl
               ? `<img src="${item.photoUrl}" alt="" referrerpolicy="no-referrer" />`
               : SILHOUETTE_SVG;
+            const canDelete = adminMode && item.key && item.key !== "noel";
             return `<div class="social-explorer-row">
               <div class="social-exp-left">
                 <div class="social-exp-avatar">${avatarInner}</div>
@@ -7206,7 +7670,11 @@
                   <span class="social-exp-stats">@${safeHandle} • ${item.usaCount || 0}/50 US • ${item.worldCount || 0} 🌍 • ${item.trophyCount || 0} 🏆</span>
                 </div>
               </div>
-              <button type="button" class="mini-pill-btn" data-visit-explorer="${String(item.handle || item.key).replace(/"/g, "&quot;")}">Visit</button>
+              <div class="social-exp-actions">
+                <button type="button" class="mini-pill-btn" data-visit-explorer="${handleAttr}">Visit</button>
+                ${adminMode ? `<button type="button" class="mini-pill-btn" style="border-color:rgba(253,224,71,0.55);color:#fde68a;" data-admin-edit="${keyAttr}">Edit</button>` : ""}
+                ${canDelete ? `<button type="button" class="mini-pill-btn danger" data-admin-delete="${keyAttr}" data-admin-name="${safeName.replace(/"/g, "&quot;")}">Del</button>` : ""}
+              </div>
             </div>`;
           };
 
@@ -7253,6 +7721,28 @@
               }
             }
           } catch (_) {}
+          // Also scan root traveler_profiles if DB rules allow listing so legacy accounts appear in Social/Admin
+          try {
+            const resAll = await fetch(`${FIREBASE_BASE}/traveler_profiles.json${authSuffix}`);
+            if (resAll.ok) {
+              const allObj = await resAll.json();
+              if (allObj && typeof allObj === "object") {
+                for (const [k, v] of Object.entries(allObj)) {
+                  if (!v || typeof v !== "object" || k.startsWith("__") || mapByKey.has(k)) continue;
+                  mapByKey.set(k, {
+                    key: k,
+                    displayName: v.displayName || k,
+                    handle: v.handle || buildHandleFromName(v.displayName || k),
+                    photoUrl: v.photoUrl || "",
+                    vipNoel: Boolean(v.vipNoel || k === "noel"),
+                    usaCount: Object.keys(v.states || {}).length,
+                    worldCount: Object.keys(v.countries || {}).length,
+                    trophyCount: Object.keys(v.trophies || {}).length
+                  });
+                }
+              }
+            }
+          } catch (_) {}
           socialExplorersCache = Array.from(mapByKey.values());
           renderSocialLists();
         }
@@ -7260,21 +7750,86 @@
         socialSearchInput.addEventListener("input", renderSocialLists);
         socialShareSelfBtn.addEventListener("click", () => openShareModal());
 
-        async function visitExplorerFromSocial(handleOrKey) {
+        async function visitExplorerFromSocial(handleOrKey, adminEdit = false) {
           await exitSocialTab("usa", true);
-          const loaded = await openViewOnlyProfile(handleOrKey);
+          const loaded = await openViewOnlyProfile(handleOrKey, { adminEdit });
           if (!loaded) {
             setSyncState("Could not open map", "warn");
           }
         }
 
-        socialDirectoryList.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-visit-explorer]");
-          if (btn) visitExplorerFromSocial(btn.dataset.visitExplorer);
+        async function deleteExplorerAccountAsAdmin(targetKey) {
+          if (!isNoelAdmin() || !targetKey || targetKey === "noel") return;
+          const authSuffix = await getAuthQuerySuffix();
+          const existing = await loadProfileRawByKey(targetKey);
+          const dels = [
+            fetch(`${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(targetKey)}.json${authSuffix}`, { method: "DELETE" }),
+            fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(targetKey)}.json${authSuffix}`, { method: "DELETE" }),
+            fetch(`${FIREBASE_BASE}/traveler_profiles/__comments_${encodeURIComponent(targetKey)}.json${authSuffix}`, { method: "DELETE" })
+          ];
+          if (existing) {
+            const handleKey = normalizeUserKey(existing.handle || existing.displayName || targetKey);
+            if (handleKey) {
+              dels.push(
+                fetch(`${FIREBASE_BASE}/traveler_profiles/__handle_${encodeURIComponent(handleKey)}.json${authSuffix}`, { method: "DELETE" })
+              );
+            }
+            if (existing.uid) {
+              dels.push(
+                fetch(`${FIREBASE_BASE}/traveler_profiles/__uid_${encodeURIComponent(existing.uid)}.json${authSuffix}`, { method: "DELETE" })
+              );
+            }
+          }
+          await Promise.allSettled(dels);
+          try {
+            const backups = getLocalBackups();
+            delete backups[targetKey];
+            localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(backups));
+          } catch (_) {}
+          socialExplorersCache = socialExplorersCache.filter((e) => e.key !== targetKey);
+          renderSocialLists();
+        }
+
+        function handleSocialListClick(e) {
+          const visitBtn = e.target.closest("[data-visit-explorer]");
+          if (visitBtn) {
+            visitExplorerFromSocial(visitBtn.dataset.visitExplorer, false);
+            return;
+          }
+          const editBtn = e.target.closest("[data-admin-edit]");
+          if (editBtn && isNoelAdmin()) {
+            visitExplorerFromSocial(editBtn.dataset.adminEdit, true);
+            return;
+          }
+          const delBtn = e.target.closest("[data-admin-delete]");
+          if (delBtn && isNoelAdmin()) {
+            pendingAdminDeleteTarget = {
+              key: delBtn.dataset.adminDelete,
+              name: delBtn.dataset.adminName || delBtn.dataset.adminDelete
+            };
+            adminDelText.textContent = `Delete "${pendingAdminDeleteTarget.name}"'s account, map progress, pins, and notes?`;
+            adminDeleteBackdrop.hidden = false;
+          }
+        }
+
+        socialDirectoryList.addEventListener("click", handleSocialListClick);
+        socialLeaderboardList.addEventListener("click", handleSocialListClick);
+
+        adminDelCancelBtn.addEventListener("click", () => {
+          pendingAdminDeleteTarget = null;
+          adminDeleteBackdrop.hidden = true;
         });
-        socialLeaderboardList.addEventListener("click", (e) => {
-          const btn = e.target.closest("[data-visit-explorer]");
-          if (btn) visitExplorerFromSocial(btn.dataset.visitExplorer);
+        adminDelConfirmBtn.addEventListener("click", async () => {
+          if (!pendingAdminDeleteTarget) return;
+          const tKey = pendingAdminDeleteTarget.key;
+          adminDelConfirmBtn.disabled = true;
+          try {
+            await deleteExplorerAccountAsAdmin(tKey);
+            adminDeleteBackdrop.hidden = true;
+            pendingAdminDeleteTarget = null;
+          } finally {
+            adminDelConfirmBtn.disabled = false;
+          }
         });
 
         function enterSocialTab() {
@@ -8273,7 +8828,7 @@
         }
 
         hometownCornerBtn.addEventListener("click", () => {
-          if (!currentUser) {
+          if (!getActiveSaveTarget()) {
             openLoginModal();
             return;
           }
@@ -8555,7 +9110,7 @@
         });
 
         htSaveBtn.addEventListener("click", () => {
-          if (!currentUser || viewingProfile) {
+          if (!getActiveSaveTarget()) {
             htError.textContent = "Log in or Sign Up first to place pins on your map.";
             return;
           }
