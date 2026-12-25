@@ -435,6 +435,177 @@
         }
       }
 
+      /* Airplane Flying Across + Parting Clouds Transition (Visiting Other Territory) */
+      .plane-arrival-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 66;
+        pointer-events: none;
+        overflow: hidden;
+        opacity: 0;
+      }
+
+      .plane-arrival-overlay.active {
+        opacity: 1;
+      }
+
+      .cloud-mist {
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(circle at 50% 50%, rgba(186, 230, 253, 0.28), rgba(7, 17, 29, 0.55));
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        opacity: 0;
+      }
+
+      .plane-arrival-overlay.active .cloud-mist {
+        animation: cloudMistFade 1.25s ease-in-out forwards;
+      }
+
+      .cloud-bank-left,
+      .cloud-bank-right {
+        position: absolute;
+        top: -10%;
+        width: 72vw;
+        height: 120%;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 12px 35px rgba(15, 23, 42, 0.45));
+      }
+
+      .cloud-bank-left {
+        left: -12vw;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .cloud-bank-right {
+        right: -12vw;
+        transform: translate3d(0, 0, 0);
+      }
+
+      .plane-arrival-overlay.active .cloud-bank-left {
+        animation: cloudsPartLeft 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+      }
+
+      .plane-arrival-overlay.active .cloud-bank-right {
+        animation: cloudsPartRight 1.25s cubic-bezier(0.45, 0.05, 0.55, 0.95) forwards;
+      }
+
+      .plane-flyer {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 240px;
+        height: 110px;
+        margin-top: -55px;
+        will-change: transform, opacity;
+        filter: drop-shadow(0 10px 26px rgba(56, 189, 248, 0.72));
+        transform: translate3d(-26vw, 18vh, 0) rotate(-13deg);
+      }
+
+      .plane-arrival-overlay.active .plane-flyer {
+        animation: planeFlyAcross 1.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+      }
+
+      .plane-arrival-badge {
+        position: fixed;
+        top: max(22px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%) translateY(-10px);
+        z-index: 67;
+        padding: 10px 18px;
+        border-radius: 999px;
+        background: rgba(8, 22, 40, 0.92);
+        border: 1px solid rgba(125, 211, 252, 0.55);
+        color: #e0f2fe;
+        font-size: 0.86rem;
+        font-weight: 800;
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .plane-arrival-badge.show {
+        animation: arrivalBadgePop 2.4s ease forwards;
+      }
+
+      @keyframes cloudMistFade {
+        0% {
+          opacity: 0;
+        }
+        20% {
+          opacity: 1;
+        }
+        58% {
+          opacity: 0.95;
+        }
+        100% {
+          opacity: 0;
+        }
+      }
+
+      @keyframes cloudsPartLeft {
+        0% {
+          transform: translate3d(18vw, 0, 0) scale(1.04);
+          opacity: 0;
+        }
+        20% {
+          transform: translate3d(6vw, 0, 0) scale(1.06);
+          opacity: 0.96;
+        }
+        100% {
+          transform: translate3d(-78vw, 0, 0) scale(1.12);
+          opacity: 0;
+        }
+      }
+
+      @keyframes cloudsPartRight {
+        0% {
+          transform: translate3d(-18vw, 0, 0) scale(1.04);
+          opacity: 0;
+        }
+        20% {
+          transform: translate3d(-6vw, 0, 0) scale(1.06);
+          opacity: 0.96;
+        }
+        100% {
+          transform: translate3d(78vw, 0, 0) scale(1.12);
+          opacity: 0;
+        }
+      }
+
+      @keyframes planeFlyAcross {
+        0% {
+          transform: translate3d(-24vw, 18vh, 0) scale(0.82) rotate(-13deg);
+          opacity: 0;
+        }
+        14% {
+          opacity: 1;
+        }
+        85% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate3d(118vw, -22vh, 0) scale(1.14) rotate(-13deg);
+          opacity: 0;
+        }
+      }
+
+      @keyframes arrivalBadgePop {
+        0% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-10px);
+        }
+        18%,
+        76% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(0);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-8px);
+        }
+      }
+
       /* View-Only Visiting Friend Banner */
       .view-mode-banner {
         display: flex;
@@ -4070,11 +4241,8 @@
         </div>
 
         <div class="firebase-banner" id="firebaseBanner">
-          <strong>Firebase Realtime Database permission needed:</strong> Cloud read/write returned
-          permission denied, so your changes are currently backed up locally in this browser. In
-          your Firebase Console → <strong>Realtime Database → Rules</strong>, allow read/write on
-          <code>traveler_profiles</code>:
-          <code>{"rules":{"traveler_profiles":{"$user":{".read":true,".write":true}}}}</code>
+          <strong>Firebase Realtime Database rule tip:</strong> Allow directory listing so all profiles load automatically in Social:
+          <code>{"rules":{"traveler_profiles":{".read":true,"$user":{".read":true,".write":true}}}}</code>
         </div>
       </header>
 
@@ -4368,6 +4536,17 @@
                   placeholder="Search friends by name or @handle…"
                   style="width:100%;padding:9px 12px;font-size:0.86rem;"
                 />
+                <div id="socialAdminSyncBar" style="display:flex;gap:6px;" hidden>
+                  <input
+                    type="text"
+                    id="socialSyncNameInput"
+                    class="search-input"
+                    placeholder="Add older account (e.g. sam_clarke)"
+                    style="flex:1;min-width:0;padding:7px 10px;font-size:0.78rem;"
+                  />
+                  <button type="button" class="mini-pill-btn" id="socialSyncBtn">Sync</button>
+                </div>
+                <div id="socialDirectoryHint" style="font-size:0.72rem;color:#fde68a;" hidden></div>
                 <div class="social-list-scroll" id="socialDirectoryList">
                   <div style="font-size:0.8rem;color:var(--text-soft);">Loading explorers…</div>
                 </div>
@@ -4535,6 +4714,54 @@
         <path d="M40 16c4 4 7 9 3 15-3 4 2 8 5 12" stroke="#a7f3d0" stroke-width="2.6" stroke-linecap="round" opacity="0.85" />
       </svg>
     </div>
+
+    <!-- Plane Flying Across + Parting Clouds (Entering Someone Else's Map) -->
+    <div class="plane-arrival-overlay" id="planeArrivalOverlay" aria-hidden="true">
+      <div class="cloud-mist"></div>
+      <svg class="cloud-bank-left" viewBox="0 0 600 600" preserveAspectRatio="none">
+        <g fill="#f1f5f9" opacity="0.9">
+          <circle cx="150" cy="140" r="130" />
+          <circle cx="310" cy="180" r="145" />
+          <circle cx="190" cy="340" r="155" />
+          <circle cx="360" cy="390" r="135" />
+          <circle cx="170" cy="510" r="130" />
+        </g>
+        <g fill="#bae6fd" opacity="0.45">
+          <circle cx="290" cy="260" r="130" />
+          <circle cx="260" cy="460" r="120" />
+        </g>
+      </svg>
+      <svg class="cloud-bank-right" viewBox="0 0 600 600" preserveAspectRatio="none">
+        <g fill="#f1f5f9" opacity="0.9">
+          <circle cx="450" cy="150" r="135" />
+          <circle cx="280" cy="200" r="145" />
+          <circle cx="410" cy="350" r="155" />
+          <circle cx="240" cy="390" r="135" />
+          <circle cx="420" cy="500" r="135" />
+        </g>
+        <g fill="#bae6fd" opacity="0.45">
+          <circle cx="310" cy="280" r="130" />
+          <circle cx="330" cy="460" r="120" />
+        </g>
+      </svg>
+      <svg class="plane-flyer" viewBox="0 0 240 110" fill="none">
+        <defs>
+          <linearGradient id="contrailGrad" x1="0" y1="55" x2="145" y2="55" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0" />
+            <stop offset="100%" stop-color="#e0f2fe" stop-opacity="0.95" />
+          </linearGradient>
+        </defs>
+        <path d="M0 52 L145 50 L145 60 L0 58 Z" fill="url(#contrailGrad)" />
+        <path
+          d="M228 55c0 4-11 8-28 8h-34l-34 34h-13l14-34H106l-14 14H82l7-19-7-19h10l14 14h27l-14-34h13l34 34h34c17 0 28 4 28 8Z"
+          fill="#ffffff"
+          stroke="#38bdf8"
+          stroke-width="2.4"
+          stroke-linejoin="round"
+        />
+      </svg>
+    </div>
+    <div class="plane-arrival-badge" id="planeArrivalBadge"></div>
 
     <!-- Guest Progress Sign-Up Nudge Toast -->
     <button type="button" class="guest-nudge-toast" id="guestNudgeToast">
@@ -5054,6 +5281,8 @@
         const desktopShareBtn = document.getElementById("desktopShareBtn");
         const mobileShareBtn = document.getElementById("mobileShareBtn");
         const globeWipeOverlay = document.getElementById("globeWipeOverlay");
+        const planeArrivalOverlay = document.getElementById("planeArrivalOverlay");
+        const planeArrivalBadge = document.getElementById("planeArrivalBadge");
         const viewModeBanner = document.getElementById("viewModeBanner");
         const viewModeText = document.getElementById("viewModeText");
         const adminToggleEditBtn = document.getElementById("adminToggleEditBtn");
@@ -5109,6 +5338,10 @@
 
         const socialStage = document.getElementById("socialStage");
         const socialSearchInput = document.getElementById("socialSearchInput");
+        const socialAdminSyncBar = document.getElementById("socialAdminSyncBar");
+        const socialSyncNameInput = document.getElementById("socialSyncNameInput");
+        const socialSyncBtn = document.getElementById("socialSyncBtn");
+        const socialDirectoryHint = document.getElementById("socialDirectoryHint");
         const socialDirectoryList = document.getElementById("socialDirectoryList");
         const socialLeaderboardList = document.getElementById("socialLeaderboardList");
         const socialShareSelfBtn = document.getElementById("socialShareSelfBtn");
@@ -5343,7 +5576,10 @@
         function isNoelAdmin() {
           return Boolean(
             currentUser &&
-              (currentUser.key === "noel" || Boolean(currentUser.isAdmin))
+              (currentUser.key === "noel" ||
+                Boolean(currentUser.isAdmin) ||
+                (!viewingProfile && Boolean(profileData && profileData.vipNoel)) ||
+                normalizeUserKey(currentUser.handle || "") === "noelwittenbach")
           );
         }
 
@@ -5503,6 +5739,17 @@
           applyTheme(profileData.theme);
           applyVipExperience();
           updateAllUI();
+
+          // Keep __dir_index synced whenever someone loads their account so they appear in Social
+          try {
+            const authSuffix = await getAuthQuerySuffix();
+            const summary = buildDirSummaryFromProfile(userKey, profileData);
+            fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(userKey)}.json${authSuffix}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(summary)
+            }).catch(() => {});
+          } catch (_) {}
         }
 
         function maybeTriggerGuestNudge() {
@@ -5867,19 +6114,32 @@
         }
 
         async function resolveHandleKey(rawHandleOrName) {
-          const key = normalizeUserKey(rawHandleOrName);
-          if (!key) return null;
+          const clean = String(rawHandleOrName || "").trim();
+          const key = normalizeUserKey(clean);
+          const camelKey = normalizeUserKey(clean.replace(/([a-z0-9])([A-Z])/g, "$1_$2"));
+          const candidates = Array.from(new Set([key, camelKey].filter(Boolean)));
+          if (candidates.length === 0) return null;
+
           const authSuffix = await getAuthQuerySuffix();
-          for (const path of [
-            `traveler_profiles/__handle_${encodeURIComponent(key)}.json${authSuffix}`,
-            `profile_handles/${encodeURIComponent(key)}.json${authSuffix}`
-          ]) {
+          for (const cand of candidates) {
+            for (const path of [
+              `traveler_profiles/__handle_${encodeURIComponent(cand)}.json${authSuffix}`,
+              `profile_handles/${encodeURIComponent(cand)}.json${authSuffix}`
+            ]) {
+              try {
+                const hRes = await fetch(`${FIREBASE_BASE}/${path}`);
+                if (hRes.ok) {
+                  const hData = await hRes.json();
+                  if (hData && hData.profileKey) return hData.profileKey;
+                }
+              } catch (_) {}
+            }
+          }
+          // Direct lookup fallback (e.g. "SamClarke" -> "sam_clarke")
+          for (const cand of candidates) {
             try {
-              const hRes = await fetch(`${FIREBASE_BASE}/${path}`);
-              if (hRes.ok) {
-                const hData = await hRes.json();
-                if (hData && hData.profileKey) return hData.profileKey;
-              }
+              const direct = await loadProfileRawByKey(cand);
+              if (direct) return cand;
             } catch (_) {}
           }
           return key;
@@ -5923,7 +6183,7 @@
 
         async function openViewOnlyProfile(rawHandleOrName, opts = {}) {
           setSyncState("Loading map…", "");
-          const profileKey = await resolveHandleKey(rawHandleOrName);
+          const profileKey = opts.explicitKey || (await resolveHandleKey(rawHandleOrName));
           if (!profileKey) return false;
           const data = await loadProfileRawByKey(profileKey);
           if (!data) return false;
@@ -5950,6 +6210,28 @@
             hometown: data.hometown || null,
             pins: Array.isArray(data.pins) ? data.pins : []
           };
+          // Keep __dir_index synced when viewing an existing profile so it stays discoverable
+          if (!opts.skipIndexSync) {
+            const usaCount = Object.values(profileData.states || {}).filter((v) => v === "visited" || v === "layover").length;
+            const worldCount = Object.values(profileData.countries || {}).filter((v) => v === "visited" || v === "layover").length;
+            getAuthQuerySuffix().then((authSuffix) => {
+              fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(profileKey)}.json${authSuffix}`, {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  key: profileKey,
+                  displayName: profileData.displayName,
+                  handle: profileData.handle,
+                  photoUrl: profileData.photoUrl || "",
+                  vipNoel: profileData.vipNoel,
+                  usaCount,
+                  worldCount,
+                  trophyCount: Object.keys(profileData.trophies || {}).length,
+                  updatedAt: Date.now()
+                })
+              }).catch(() => {});
+            });
+          }
           applyTheme(profileData.theme);
           applyVipExperience();
           updateAllUI();
@@ -6082,6 +6364,17 @@
           applyTheme(profileData.theme);
           applyVipExperience();
           updateAllUI();
+
+          // Keep __dir_index synced whenever someone loads their account so they appear in Social
+          try {
+            const authSuffix = await getAuthQuerySuffix();
+            const summary = buildDirSummaryFromProfile(userKey, profileData);
+            fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(userKey)}.json${authSuffix}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(summary)
+            }).catch(() => {});
+          } catch (_) {}
         }
 
         function buildCloudPayload(targetOverride = null) {
@@ -7590,10 +7883,15 @@
             window.history.replaceState({}, "", url.pathname + url.search);
           } catch (_) {}
           viewingProfile = null;
+          mapCommentsCard.hidden = true;
           try {
             const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
             if (saved && saved.displayName) {
-              await loadOrCreateProfile(saved.displayName, { forceKey: saved.key });
+              await loadOrCreateProfile(saved.displayName, {
+                forceKey: saved.key,
+                uid: saved.uid || "",
+                photoUrl: saved.photoUrl || ""
+              });
               return;
             }
           } catch (_) {}
@@ -7671,8 +7969,8 @@
                 </div>
               </div>
               <div class="social-exp-actions">
-                <button type="button" class="mini-pill-btn" data-visit-explorer="${handleAttr}">Visit</button>
-                ${adminMode ? `<button type="button" class="mini-pill-btn" style="border-color:rgba(253,224,71,0.55);color:#fde68a;" data-admin-edit="${keyAttr}">Edit</button>` : ""}
+                <button type="button" class="mini-pill-btn" data-visit-explorer="${handleAttr}" data-profile-key="${keyAttr}">Visit</button>
+                ${adminMode ? `<button type="button" class="mini-pill-btn" style="border-color:rgba(253,224,71,0.55);color:#fde68a;" data-admin-edit="${keyAttr}" data-profile-key="${keyAttr}">Edit</button>` : ""}
                 ${canDelete ? `<button type="button" class="mini-pill-btn danger" data-admin-delete="${keyAttr}" data-admin-name="${safeName.replace(/"/g, "&quot;")}">Del</button>` : ""}
               </div>
             </div>`;
@@ -7692,70 +7990,214 @@
               : `<div style="font-size:0.8rem;color:var(--text-soft);">Leaderboard updates as explorers save maps!</div>`;
         }
 
+        function buildDirSummaryFromProfile(key, v) {
+          const usaCount = Object.values(v.states || {}).filter((st) => st === "visited" || st === "layover").length;
+          const worldCount = Object.values(v.countries || {}).filter((st) => st === "visited" || st === "layover").length;
+          return {
+            key,
+            displayName: v.displayName || key,
+            handle: v.handle || buildHandleFromName(v.displayName || key),
+            photoUrl: v.photoUrl || "",
+            vipNoel: Boolean(v.vipNoel || key === "noel"),
+            usaCount,
+            worldCount,
+            trophyCount: Object.keys(v.trophies || {}).length,
+            updatedAt: v.updatedAt || Date.now()
+          };
+        }
+
+        function removeDeadProfileCaches(deadKey, authSuffix) {
+          try {
+            const backups = getLocalBackups();
+            if (backups[deadKey]) {
+              delete backups[deadKey];
+              localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(backups));
+            }
+          } catch (_) {}
+          fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(deadKey)}.json${authSuffix}`, {
+            method: "DELETE"
+          }).catch(() => {});
+        }
+
         async function loadSocialDirectory() {
           const authSuffix = await getAuthQuerySuffix();
           const mapByKey = new Map();
-          // Seed from local backups
-          for (const [k, v] of Object.entries(getLocalBackups())) {
-            if (!v || typeof v !== "object" || k.startsWith("__")) continue;
-            mapByKey.set(k, {
-              key: k,
-              displayName: v.displayName || k,
-              handle: v.handle || buildHandleFromName(v.displayName || k),
-              photoUrl: v.photoUrl || "",
-              vipNoel: Boolean(v.vipNoel || k === "noel"),
-              usaCount: Object.keys(v.states || {}).length,
-              worldCount: Object.keys(v.countries || {}).length,
-              trophyCount: Object.keys(v.trophies || {}).length
-            });
-          }
-          // Try __dir_index (accessible with $user RTDB rules)
-          try {
-            const res = await fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index.json${authSuffix}`);
-            if (res.ok) {
-              const dir = await res.json();
-              if (dir && typeof dir === "object") {
-                for (const [k, entry] of Object.entries(dir)) {
-                  if (entry && typeof entry === "object") mapByKey.set(k, { key: k, ...entry });
-                }
-              }
-            }
-          } catch (_) {}
-          // Also scan root traveler_profiles if DB rules allow listing so legacy accounts appear in Social/Admin
+          socialAdminSyncBar.hidden = !isNoelAdmin();
+          socialDirectoryHint.hidden = true;
+
+          // 1) Try authoritative full list if Firebase RTDB rule has .read: true on traveler_profiles
+          let listedRoot = false;
           try {
             const resAll = await fetch(`${FIREBASE_BASE}/traveler_profiles.json${authSuffix}`);
             if (resAll.ok) {
               const allObj = await resAll.json();
+              listedRoot = true;
               if (allObj && typeof allObj === "object") {
                 for (const [k, v] of Object.entries(allObj)) {
-                  if (!v || typeof v !== "object" || k.startsWith("__") || mapByKey.has(k)) continue;
-                  mapByKey.set(k, {
-                    key: k,
-                    displayName: v.displayName || k,
-                    handle: v.handle || buildHandleFromName(v.displayName || k),
-                    photoUrl: v.photoUrl || "",
-                    vipNoel: Boolean(v.vipNoel || k === "noel"),
-                    usaCount: Object.keys(v.states || {}).length,
-                    worldCount: Object.keys(v.countries || {}).length,
-                    trophyCount: Object.keys(v.trophies || {}).length
-                  });
+                  if (!v || typeof v !== "object" || k.startsWith("__")) continue;
+                  const summary = buildDirSummaryFromProfile(k, v);
+                  mapByKey.set(k, summary);
+                  saveLocalBackup(k, v);
+                  // Sync __dir_index asynchronously
+                  fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(k)}.json${authSuffix}`, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(summary)
+                  }).catch(() => {});
+                }
+                // Prune any dead local backups & dead __dir_index entries (e.g. deleted Sanya)
+                for (const localKey of Object.keys(getLocalBackups())) {
+                  if (!localKey.startsWith("__") && !mapByKey.has(localKey)) {
+                    removeDeadProfileCaches(localKey, authSuffix);
+                  }
+                }
+                if (allObj.__dir_index && typeof allObj.__dir_index === "object") {
+                  for (const dirKey of Object.keys(allObj.__dir_index)) {
+                    if (!mapByKey.has(dirKey)) {
+                      removeDeadProfileCaches(dirKey, authSuffix);
+                    }
+                  }
                 }
               }
             }
           } catch (_) {}
+
+          // 2) Fallback when RTDB parent listing returns 401: read __dir_index and live-verify every entry against Firebase
+          if (!listedRoot) {
+            const candidateKeys = new Set();
+            try {
+              const resDir = await fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index.json${authSuffix}`);
+              if (resDir.ok) {
+                const dir = await resDir.json();
+                if (dir && typeof dir === "object") {
+                  for (const [k, entry] of Object.entries(dir)) {
+                    if (entry && typeof entry === "object" && !k.startsWith("__")) {
+                      candidateKeys.add(k);
+                    }
+                  }
+                }
+              }
+            } catch (_) {}
+            for (const localKey of Object.keys(getLocalBackups())) {
+              if (!localKey.startsWith("__")) candidateKeys.add(localKey);
+            }
+            if (currentUser && currentUser.key) candidateKeys.add(currentUser.key);
+
+            await Promise.allSettled(
+              Array.from(candidateKeys).map(async (k) => {
+                try {
+                  const resOne = await fetch(`${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(k)}.json${authSuffix}`);
+                  if (!resOne.ok) return;
+                  const prof = await resOne.json();
+                  if (prof && typeof prof === "object") {
+                    const summary = buildDirSummaryFromProfile(k, prof);
+                    mapByKey.set(k, summary);
+                    saveLocalBackup(k, prof);
+                    fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(k)}.json${authSuffix}`, {
+                      method: "PUT",
+                      headers: { "Content-Type": "application/json" },
+                      body: JSON.stringify(summary)
+                    }).catch(() => {});
+                  } else {
+                    // Deleted from Firebase (like Sanya!) -> purge from localStorage and __dir_index
+                    removeDeadProfileCaches(k, authSuffix);
+                  }
+                } catch (_) {}
+              })
+            );
+
+            if (isNoelAdmin()) {
+              socialDirectoryHint.hidden = false;
+              socialDirectoryHint.textContent =
+                'Tip: Add ".read": true to traveler_profiles in Firebase Rules to auto-discover all old accounts, or sync a name above.';
+            }
+          }
+
           socialExplorersCache = Array.from(mapByKey.values());
           renderSocialLists();
         }
 
+        socialSyncBtn?.addEventListener("click", async () => {
+          const raw = socialSyncNameInput.value.trim();
+          if (!raw) return;
+          socialSyncBtn.disabled = true;
+          try {
+            const key = await resolveHandleKey(raw);
+            const prof = key ? await loadProfileRawByKey(key) : null;
+            if (!prof) {
+              socialDirectoryHint.hidden = false;
+              socialDirectoryHint.textContent = `No Firebase account found for "${raw}".`;
+              return;
+            }
+            const summary = buildDirSummaryFromProfile(key, prof);
+            const authSuffix = await getAuthQuerySuffix();
+            await fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(key)}.json${authSuffix}`, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(summary)
+            });
+            saveLocalBackup(key, prof);
+            socialSyncNameInput.value = "";
+            await loadSocialDirectory();
+          } finally {
+            socialSyncBtn.disabled = false;
+          }
+        });
+
         socialSearchInput.addEventListener("input", renderSocialLists);
         socialShareSelfBtn.addEventListener("click", () => openShareModal());
 
-        async function visitExplorerFromSocial(handleOrKey, adminEdit = false) {
-          await exitSocialTab("usa", true);
-          const loaded = await openViewOnlyProfile(handleOrKey, { adminEdit });
-          if (!loaded) {
-            setSyncState("Could not open map", "warn");
+        let planeAnimTimer = null;
+        let planeBadgeTimer = null;
+        function playPlaneCloudTransition(targetDisplayName, onCloudsCover) {
+          if (!planeArrivalOverlay) {
+            onCloudsCover?.();
+            return;
           }
+          clearTimeout(planeAnimTimer);
+          clearTimeout(planeBadgeTimer);
+          planeArrivalOverlay.classList.remove("active");
+          planeArrivalBadge.classList.remove("show");
+          void planeArrivalOverlay.offsetWidth;
+          planeArrivalOverlay.classList.add("active");
+          if (targetDisplayName) {
+            planeArrivalBadge.textContent = `✈️ Touching down in ${targetDisplayName}'s Map`;
+            planeArrivalBadge.classList.add("show");
+          }
+          setTimeout(() => {
+            onCloudsCover?.();
+          }, 260);
+          planeAnimTimer = setTimeout(() => {
+            planeArrivalOverlay.classList.remove("active");
+          }, 1260);
+          planeBadgeTimer = setTimeout(() => {
+            planeArrivalBadge.classList.remove("show");
+          }, 2420);
+        }
+
+        async function visitExplorerFromSocial(handleOrKey, adminEdit = false, explicitKey = "") {
+          // Verify target exists BEFORE exiting Social so deleted/missing profiles don't dump to own map
+          const resolvedKey = explicitKey || (await resolveHandleKey(handleOrKey));
+          const previewData = resolvedKey ? await loadProfileRawByKey(resolvedKey) : null;
+          if (!previewData) {
+            const authSuffix = await getAuthQuerySuffix();
+            if (resolvedKey) removeDeadProfileCaches(resolvedKey, authSuffix);
+            socialExplorersCache = socialExplorersCache.filter((e) => e.key !== resolvedKey);
+            renderSocialLists();
+            socialDirectoryHint.hidden = false;
+            socialDirectoryHint.textContent = `"${handleOrKey}" no longer exists and was removed from the list.`;
+            return;
+          }
+
+          const targetName = previewData.displayName || handleOrKey;
+          playPlaneCloudTransition(targetName, async () => {
+            await exitSocialTab("usa", true);
+            await openViewOnlyProfile(handleOrKey, {
+              adminEdit,
+              explicitKey: resolvedKey,
+              skipIndexSync: true
+            });
+          });
         }
 
         async function deleteExplorerAccountAsAdmin(targetKey) {
@@ -7781,11 +8223,7 @@
             }
           }
           await Promise.allSettled(dels);
-          try {
-            const backups = getLocalBackups();
-            delete backups[targetKey];
-            localStorage.setItem(LOCAL_PROFILES_KEY, JSON.stringify(backups));
-          } catch (_) {}
+          removeDeadProfileCaches(targetKey, authSuffix);
           socialExplorersCache = socialExplorersCache.filter((e) => e.key !== targetKey);
           renderSocialLists();
         }
@@ -7793,12 +8231,12 @@
         function handleSocialListClick(e) {
           const visitBtn = e.target.closest("[data-visit-explorer]");
           if (visitBtn) {
-            visitExplorerFromSocial(visitBtn.dataset.visitExplorer, false);
+            visitExplorerFromSocial(visitBtn.dataset.visitExplorer, false, visitBtn.dataset.profileKey || "");
             return;
           }
           const editBtn = e.target.closest("[data-admin-edit]");
           if (editBtn && isNoelAdmin()) {
-            visitExplorerFromSocial(editBtn.dataset.adminEdit, true);
+            visitExplorerFromSocial(editBtn.dataset.adminEdit, true, editBtn.dataset.profileKey || editBtn.dataset.adminEdit);
             return;
           }
           const delBtn = e.target.closest("[data-admin-delete]");
