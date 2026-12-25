@@ -5739,17 +5739,6 @@
           applyTheme(profileData.theme);
           applyVipExperience();
           updateAllUI();
-
-          // Keep __dir_index synced whenever someone loads their account so they appear in Social
-          try {
-            const authSuffix = await getAuthQuerySuffix();
-            const summary = buildDirSummaryFromProfile(userKey, profileData);
-            fetch(`${FIREBASE_BASE}/traveler_profiles/__dir_index/${encodeURIComponent(userKey)}.json${authSuffix}`, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(summary)
-            }).catch(() => {});
-          } catch (_) {}
         }
 
         function maybeTriggerGuestNudge() {
