@@ -687,8 +687,18 @@
         transform: scale(0.95);
       }
 
+      .hometown-corner-btn svg {
+        width: 38px;
+        height: 38px;
+        display: block;
+      }
+
+      .hometown-corner-btn svg[hidden] {
+        display: none !important;
+      }
+
       .hometown-corner-btn[hidden] {
-        display: none;
+        display: none !important;
       }
 
       .hometown-pin {
@@ -696,9 +706,63 @@
         filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.65));
       }
 
+      .pin-anim-inner {
+        transform-box: fill-box;
+        transform-origin: center;
+      }
+
+      .pin-anim-inner.pin-pop-wiggle {
+        animation: pinPopWiggle 0.9s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      }
+
+      @keyframes pinPopWiggle {
+        0% {
+          transform: scale(0.15) rotate(0deg);
+          opacity: 0;
+        }
+        28% {
+          transform: scale(1.62) rotate(-14deg);
+          opacity: 1;
+        }
+        46% {
+          transform: scale(1.38) rotate(13deg);
+        }
+        64% {
+          transform: scale(1.18) rotate(-8deg);
+        }
+        80% {
+          transform: scale(1.06) rotate(4deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      .pin-spark {
+        pointer-events: none;
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: pinSparkBurst 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      }
+
+      @keyframes pinSparkBurst {
+        0% {
+          transform: translate(0px, 0px) scale(0.35);
+          opacity: 1;
+        }
+        55% {
+          opacity: 1;
+        }
+        100% {
+          transform: translate(var(--sx), var(--sy)) scale(1.15);
+          opacity: 0;
+        }
+      }
+
       /* Hometown & Custom Pins Modal */
       .hometown-modal {
-        width: min(100%, 450px);
+        width: min(94vw, 760px);
         max-height: 88dvh;
         overflow-y: auto;
         overscroll-behavior: contain;
@@ -707,11 +771,26 @@
         backdrop-filter: blur(18px);
         border: 1px solid var(--border-strong);
         border-radius: 26px;
-        padding: 22px 20px;
+        padding: 22px 22px;
         box-shadow: 0 28px 80px rgba(0, 0, 0, 0.75);
         display: flex;
         flex-direction: column;
-        gap: 13px;
+        gap: 14px;
+      }
+
+      .ht-body-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+        gap: 18px;
+        align-items: start;
+      }
+
+      .ht-col-search,
+      .ht-col-customize {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-width: 0;
       }
 
       .hometown-modal h2 {
@@ -836,7 +915,7 @@
         display: flex;
         flex-direction: column;
         gap: 6px;
-        max-height: 150px;
+        max-height: 300px;
         overflow-y: auto;
       }
 
@@ -872,26 +951,29 @@
 
       .ht-icon-grid {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
-        gap: 7px;
+        grid-template-columns: repeat(6, 1fr);
+        gap: 8px;
       }
 
       .ht-icon-opt {
         appearance: none;
         display: flex;
-        flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: 3px;
-        padding: 8px 4px;
+        padding: 10px 4px;
         border-radius: 12px;
         border: 1px solid var(--border);
         background: rgba(255, 255, 255, 0.04);
         color: var(--text-soft);
         font-family: inherit;
-        font-size: 0.7rem;
-        font-weight: 700;
+        font-size: 1.45rem;
+        line-height: 1;
         cursor: pointer;
+        transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+      }
+
+      .ht-icon-opt:hover {
+        transform: scale(1.06);
       }
 
       /* Quick Photo Crop & Confirm Modal */
@@ -1163,7 +1245,7 @@
         }
       }
 
-      .map-viewport svg {
+      .map-viewport > svg {
         width: 100%;
         height: 100%;
         display: block;
@@ -2252,8 +2334,26 @@
           pointer-events: auto;
         }
 
-        .map-viewport svg {
+        .map-viewport > svg {
           touch-action: none;
+        }
+
+        .hometown-modal {
+          width: min(100%, 450px);
+          padding: 20px 16px;
+        }
+
+        .ht-body-grid {
+          grid-template-columns: 1fr;
+          gap: 12px;
+        }
+
+        .ht-results {
+          max-height: 150px;
+        }
+
+        .ht-icon-grid {
+          grid-template-columns: repeat(4, 1fr);
         }
 
         .hometown-corner-btn {
@@ -3199,83 +3299,68 @@
         <div class="saved-pins-list" id="savedPinsList" hidden></div>
         <div class="pin-limit-note" id="pinLimitNote" hidden></div>
 
-        <form class="ht-search-row" id="htSearchForm">
-          <input
-            type="text"
-            id="htCityInput"
-            class="search-input"
-            placeholder="Enter city (e.g. Austin, TX)"
-            autocomplete="off"
-          />
-          <button type="submit" class="ht-find-btn" id="htFindBtn">Search</button>
-        </form>
+        <div class="ht-body-grid">
+          <div class="ht-col-search">
+            <form class="ht-search-row" id="htSearchForm">
+              <input
+                type="text"
+                id="htCityInput"
+                class="search-input"
+                placeholder="Enter city (e.g. Austin, TX)"
+                autocomplete="off"
+              />
+              <button type="submit" class="ht-find-btn" id="htFindBtn">Search</button>
+            </form>
 
-        <div class="ht-results" id="htResults" hidden></div>
-        <div class="ht-selected-city" id="htSelectedCity">No city chosen yet.</div>
-
-        <div>
-          <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);margin-bottom:7px;">
-            Choose Pin Icon
-          </div>
-          <div class="ht-icon-grid" id="htIconGrid">
-            <button type="button" class="ht-icon-opt active" data-ht-icon="house">
-              <span style="font-size:1.1rem;">🏠</span><span>House</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="heart">
-              <span style="font-size:1.1rem;">❤️</span><span>Heart</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="star">
-              <span style="font-size:1.1rem;">⭐</span><span>Star</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="pin">
-              <span style="font-size:1.1rem;">📍</span><span>Pin</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="cheese">
-              <span style="font-size:1.1rem;">🧀</span><span>Cheese</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="music">
-              <span style="font-size:1.1rem;">🎵</span><span>Music</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="book">
-              <span style="font-size:1.1rem;">📖</span><span>Book</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="glasses">
-              <span style="font-size:1.1rem;">🕶️</span><span>Glasses</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="map">
-              <span style="font-size:1.1rem;">🗺️</span><span>Map</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="rocket">
-              <span style="font-size:1.1rem;">🚀</span><span>Rocket</span>
-            </button>
-            <button type="button" class="ht-icon-opt" data-ht-icon="photo">
-              <span style="font-size:1.1rem;">📸</span><span>Photo</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="ht-photo-box" id="htPhotoBox" hidden>
-          <label class="ht-upload-label" for="htPhotoInput">
-            <span>Upload Photo (Crop & Auto Cutout)</span>
-            <input id="htPhotoInput" type="file" accept="image/*" hidden />
-          </label>
-
-          <div class="ht-cutout-modes" id="htCutoutModes">
-            <button type="button" class="ht-mode-btn active" data-cutout="face">Face Cutout</button>
-            <button type="button" class="ht-mode-btn" data-cutout="subject">Whole Subject</button>
+            <div class="ht-results" id="htResults" hidden></div>
+            <div class="ht-selected-city" id="htSelectedCity">No city chosen yet.</div>
           </div>
 
-          <div class="ht-preview-row">
-            <img id="htStickerPreview" class="ht-sticker-preview" alt="Cutout sticker preview" hidden />
-            <p class="ht-photo-status" id="htPhotoStatus">Pick a photo to crop and remove the background.</p>
+          <div class="ht-col-customize">
+            <div>
+              <div style="font-size:0.78rem;font-weight:700;color:var(--text-soft);margin-bottom:7px;">
+                Choose Pin Icon
+              </div>
+              <div class="ht-icon-grid" id="htIconGrid">
+                <button type="button" class="ht-icon-opt active" data-ht-icon="house" title="House" aria-label="House">🏠</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="heart" title="Heart" aria-label="Heart">❤️</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="star" title="Star" aria-label="Star">⭐</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="pin" title="Pin" aria-label="Pin">📍</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="cheese" title="Cheese" aria-label="Cheese">🧀</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="music" title="Music" aria-label="Music">🎵</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="book" title="Book" aria-label="Book">📖</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="glasses" title="Glasses" aria-label="Glasses">🕶️</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="map" title="Map" aria-label="Map">🗺️</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="rocket" title="Rocket" aria-label="Rocket">🚀</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="kiss" title="Kiss" aria-label="Kiss">💋</button>
+                <button type="button" class="ht-icon-opt" data-ht-icon="photo" title="Upload Photo" aria-label="Upload Photo">📸</button>
+              </div>
+            </div>
+
+            <div class="ht-photo-box" id="htPhotoBox" hidden>
+              <label class="ht-upload-label" for="htPhotoInput">
+                <span>Upload Photo</span>
+                <input id="htPhotoInput" type="file" accept="image/*" hidden />
+              </label>
+
+              <div class="ht-cutout-modes" id="htCutoutModes">
+                <button type="button" class="ht-mode-btn active" data-cutout="face">Face Cutout</button>
+                <button type="button" class="ht-mode-btn" data-cutout="subject">Whole Subject</button>
+              </div>
+
+              <div class="ht-preview-row">
+                <img id="htStickerPreview" class="ht-sticker-preview" alt="Cutout sticker preview" hidden />
+                <p class="ht-photo-status" id="htPhotoStatus">Pick a photo to crop and remove the background.</p>
+              </div>
+            </div>
+
+            <div class="login-error" id="htError"></div>
+
+            <div class="confirm-actions">
+              <button type="button" class="btn-secondary-modal" id="htClearBtn">Cancel Edit</button>
+              <button type="button" class="login-submit" id="htSaveBtn">Save Hometown</button>
+            </div>
           </div>
-        </div>
-
-        <div class="login-error" id="htError"></div>
-
-        <div class="confirm-actions">
-          <button type="button" class="btn-secondary-modal" id="htClearBtn">Cancel Edit</button>
-          <button type="button" class="login-submit" id="htSaveBtn">Save Hometown</button>
         </div>
       </div>
     </div>
@@ -3599,6 +3684,7 @@
         };
         let htCutoutMode = "face"; // 'face' | 'subject'
         let htCroppedCanvas = null;
+        let pendingAnimatePinKey = null;
 
         let cropBitmap = null;
         let cropZoom = 1;
@@ -4246,6 +4332,27 @@
                 .attr("stroke-width", "1.4");
               group.append("path").attr("d", "M-4,2 L-9,7 L-4,6 Z M4,2 L9,7 L4,6 Z").attr("fill", "#fbbf24");
               group.append("circle").attr("cx", 0).attr("cy", -3).attr("r", 2.3).attr("fill", "#bae6fd");
+            } else if (icon === "kiss") {
+              group
+                .append("path")
+                .attr(
+                  "d",
+                  "M-11,-1 C-7,-7 -2.5,-7 0,-3.5 C2.5,-7 7,-7 11,-1 C7,0.8 3.5,0.8 0,0 C-3.5,0.8 -7,0.8 -11,-1 Z"
+                )
+                .attr("fill", "#f43f5e")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.2")
+                .attr("stroke-linejoin", "round");
+              group
+                .append("path")
+                .attr(
+                  "d",
+                  "M-11,-1 C-6.5,6.8 6.5,6.8 11,-1 C6.5,1.4 -6.5,1.4 -11,-1 Z"
+                )
+                .attr("fill", "#e11d48")
+                .attr("stroke", "#ffffff")
+                .attr("stroke-width", "1.2")
+                .attr("stroke-linejoin", "round");
             } else {
               // house
               group
@@ -4310,6 +4417,9 @@
           }
 
           const basePinScale = activeMap === "usa" ? 0.92 : 0.62;
+          const animKeyToPlay = pendingAnimatePinKey;
+          pendingAnimatePinKey = null;
+
           for (const pinItem of pinsToRender) {
             if (!Number.isFinite(pinItem.lat) || !Number.isFinite(pinItem.lng) || !activeProjection) {
               continue;
@@ -4317,6 +4427,8 @@
             const pt = activeProjection([pinItem.lng, pinItem.lat]);
             if (!pt || !Number.isFinite(pt[0]) || !Number.isFinite(pt[1])) continue;
 
+            const pinKey = pinItem.isHome ? "home" : pinItem.id;
+            const isNewlyAdded = Boolean(animKeyToPlay && pinKey === animKeyToPlay);
             const labelTxt = `${pinItem.isHome ? "🏠 " : "📍 "}${pinItem.cityLabel}`;
             const pinGroup = g
               .append("g")
@@ -4341,7 +4453,30 @@
                 mapTooltip.classList.add("visible");
               });
 
-            drawPinSymbol(pinGroup, pinItem.icon, pinItem.stickerDataUrl);
+            const innerPinGroup = pinGroup
+              .append("g")
+              .attr("class", isNewlyAdded ? "pin-anim-inner pin-pop-wiggle" : "pin-anim-inner");
+
+            drawPinSymbol(innerPinGroup, pinItem.icon, pinItem.stickerDataUrl);
+
+            if (isNewlyAdded) {
+              const sparkColors = ["#fde047", "#38bdf8", "#fb7185", "#ffffff", "#34d399"];
+              for (let s = 0; s < 10; s++) {
+                const angle = (s / 10) * Math.PI * 2 + (s % 2) * 0.14;
+                const dist = 24 + (s % 3) * 7;
+                const sx = Math.cos(angle) * dist;
+                const sy = Math.sin(angle) * dist;
+                const color = sparkColors[s % sparkColors.length];
+                pinGroup
+                  .append("path")
+                  .attr("class", "pin-spark")
+                  .attr("d", "M0,-4.2 L1.1,-1.1 L4.2,0 L1.1,1.1 L0,4.2 L-1.1,1.1 L-4.2,0 L-1.1,-1.1 Z")
+                  .attr("fill", color)
+                  .style("--sx", `${sx.toFixed(1)}px`)
+                  .style("--sy", `${sy.toFixed(1)}px`)
+                  .style("animation-delay", `${(s % 3) * 45}ms`);
+              }
+            }
           }
 
           const zoom = d3
@@ -5344,6 +5479,7 @@
           glasses: "🕶️",
           map: "🗺️",
           rocket: "🚀",
+          kiss: "💋",
           photo: "📸"
         };
 
@@ -5642,7 +5778,7 @@
               return;
             }
             htDraft.stickerDataUrl = dataUrl;
-            htPhotoStatus.textContent = `Ready! (~${Math.round(dataUrl.length / 1024)} KB sticker)`;
+            htPhotoStatus.textContent = "Cutout ready! Click Save or Add Pin to place it.";
             syncHometownModalUI();
           } catch (err) {
             htPhotoStatus.textContent =
@@ -5735,6 +5871,7 @@
           }
 
           if (htMode === "hometown") {
+            pendingAnimatePinKey = "home";
             profileData.hometown = {
               cityLabel: htDraft.cityLabel,
               lat: htDraft.lat,
@@ -5753,8 +5890,10 @@
               return;
             }
             if (!Array.isArray(profileData.pins)) profileData.pins = [];
+            const newId = `pin_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`;
+            pendingAnimatePinKey = newId;
             profileData.pins.push({
-              id: `pin_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 6)}`,
+              id: newId,
               cityLabel: htDraft.cityLabel,
               lat: htDraft.lat,
               lng: htDraft.lng,
@@ -5762,9 +5901,11 @@
               stickerDataUrl: htDraft.icon === "photo" ? htDraft.stickerDataUrl : "",
               createdAt: Date.now()
             });
+            updateCornerButtons();
             renderActiveMap();
             scheduleCloudSave();
             resetDraft("add_pin");
+            hometownBackdrop.hidden = true;
           }
         });
 
@@ -5795,7 +5936,7 @@
 
       async function getSegmenter(onStatus) {
         if (segmenter) return segmenter;
-        onStatus?.("Loading cutout model (~16 MB, cached after first load)...");
+        onStatus?.("Loading background cutout model (first upload may take a moment)...");
         const vision = await FilesetResolver.forVisionTasks(
           "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.34/wasm"
         );
