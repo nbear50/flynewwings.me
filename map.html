@@ -140,16 +140,54 @@
         gap: 11px;
       }
 
-      .brand-icon {
-        width: 40px;
-        height: 40px;
-        border-radius: 12px;
+      .avatar-badge-btn {
+        appearance: none;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        padding: 0;
+        overflow: hidden;
         background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.22));
-        border: 1px solid rgba(56, 189, 248, 0.35);
+        border: 2px solid rgba(56, 189, 248, 0.45);
         display: grid;
         place-items: center;
-        color: var(--accent);
+        color: #e0f2fe;
+        font-family: inherit;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
         flex-shrink: 0;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+        transition: transform 0.16s ease, border-color 0.16s ease;
+      }
+
+      .avatar-badge-btn:hover {
+        transform: scale(1.06);
+        border-color: var(--accent);
+      }
+
+      .avatar-badge-btn img,
+      .mobile-avatar-btn img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .avatar-badge-btn img[hidden],
+      .mobile-avatar-btn img[hidden],
+      .avatar-fallback[hidden] {
+        display: none !important;
+      }
+
+      .mobile-avatar-btn {
+        display: none;
+      }
+
+      body.vip-noel .avatar-badge-btn,
+      body.vip-noel .mobile-avatar-btn {
+        border-color: rgba(253, 224, 71, 0.72);
+        box-shadow: 0 0 14px rgba(251, 191, 36, 0.35);
       }
 
       .brand-title {
@@ -217,6 +255,90 @@
       .user-btn:hover {
         background: rgba(56, 189, 248, 0.24);
         transform: translateY(-1px);
+      }
+
+      .user-btn.cta-signup {
+        background: linear-gradient(135deg, #10b981 0%, #0ea5e9 100%);
+        border: none;
+        color: #031510;
+        font-weight: 800;
+        padding: 9px 18px;
+        font-size: 0.88rem;
+        box-shadow: 0 6px 20px rgba(16, 185, 129, 0.35);
+      }
+
+      .user-btn.cta-signup:hover {
+        background: linear-gradient(135deg, #34d399 0%, #38bdf8 100%);
+      }
+
+      .desktop-share-btn {
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        background: rgba(56, 189, 248, 0.16);
+        border: 1px solid rgba(56, 189, 248, 0.45);
+        color: #e0f2fe;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.18s ease;
+      }
+
+      .desktop-share-btn:hover {
+        background: rgba(56, 189, 248, 0.28);
+        transform: translateY(-1px);
+      }
+
+      body.vip-noel .desktop-share-btn {
+        background: rgba(251, 191, 36, 0.2);
+        border-color: rgba(253, 224, 71, 0.55);
+        color: #fef3c7;
+      }
+
+      /* View-Only Visiting Friend Banner */
+      .view-mode-banner {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 10px 14px;
+        border-radius: 14px;
+        background: rgba(56, 189, 248, 0.14);
+        border: 1px solid rgba(56, 189, 248, 0.42);
+        color: #e0f2fe;
+        font-size: 0.84rem;
+        font-weight: 700;
+      }
+
+      .view-mode-banner[hidden] {
+        display: none;
+      }
+
+      .view-mode-actions {
+        display: flex;
+        gap: 8px;
+      }
+
+      /* Site Credit Footer */
+      .site-credit {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 4px 0 2px;
+        font-size: 0.7rem;
+        color: rgba(148, 163, 184, 0.56);
+        text-align: center;
+      }
+
+      .site-credit .credit-heart {
+        color: rgba(251, 113, 133, 0.75);
       }
 
       /* America Progress Bar Section */
@@ -706,22 +828,6 @@
       }
 
       #hometownCornerBtn.has-home #cornerPinSvg {
-        display: block !important;
-      }
-
-      #lockToggleBtn #lockIconOpen {
-        display: block;
-      }
-
-      #lockToggleBtn #lockIconClosed {
-        display: none;
-      }
-
-      #lockToggleBtn.is-locked #lockIconOpen {
-        display: none !important;
-      }
-
-      #lockToggleBtn.is-locked #lockIconClosed {
         display: block !important;
       }
 
@@ -1729,66 +1835,179 @@
         min-height: 18px;
       }
 
-      /* Secret "You're Not Noel!" Toast Bar */
-      .noel-toast {
+      /* Guest Progress Nudge Toast */
+      .guest-nudge-toast {
         position: fixed;
-        top: max(18px, env(safe-area-inset-top));
+        top: max(16px, env(safe-area-inset-top));
         left: 50%;
-        transform: translateX(-50%) translateY(-14px);
-        z-index: 80;
-        min-width: min(88vw, 310px);
-        padding: 14px 20px 16px;
-        border-radius: 16px;
-        background: rgba(24, 16, 20, 0.96);
-        border: 1px solid rgba(248, 113, 113, 0.55);
-        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65), 0 0 24px rgba(248, 113, 113, 0.22);
-        color: #fecaca;
-        font-size: 1rem;
+        transform: translateX(-50%) translateY(-16px);
+        z-index: 75;
+        max-width: min(92vw, 390px);
+        appearance: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 12px 18px;
+        border-radius: 999px;
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.96), rgba(14, 165, 233, 0.96));
+        border: 1px solid rgba(255, 255, 255, 0.45);
+        color: #031510;
+        font-family: inherit;
+        font-size: 0.86rem;
         font-weight: 800;
-        letter-spacing: 0.01em;
-        text-align: center;
-        overflow: hidden;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.52);
         cursor: pointer;
-        user-select: none;
-        -webkit-user-select: none;
-        touch-action: manipulation;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.2s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+        transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       }
 
-      .noel-toast.visible {
+      .guest-nudge-toast.visible {
         opacity: 1;
         transform: translateX(-50%) translateY(0);
         pointer-events: auto;
       }
 
-      .noel-toast-progress {
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        height: 4px;
-        background: linear-gradient(90deg, #f87171, #fbbf24);
-        transform-origin: left center;
-        transform: scaleX(1);
+      /* Google Sign-In + Clean Claim/Profile Modal Extras */
+      .login-close-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
       }
 
-      .noel-toast.draining .noel-toast-progress {
-        animation: toastDrain 3.2s linear forwards;
+      .google-signin-btn {
+        appearance: none;
+        width: 100%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        padding: 13px 16px;
+        border-radius: 14px;
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        background: #ffffff;
+        color: #0f172a;
+        font-family: inherit;
+        font-size: 0.96rem;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+        transition: transform 0.14s ease, filter 0.14s ease;
       }
 
-      @keyframes toastDrain {
-        from {
-          transform: scaleX(1);
-        }
-        to {
-          transform: scaleX(0);
-        }
+      .google-signin-btn:hover {
+        filter: brightness(0.97);
+        transform: translateY(-1px);
+      }
+
+      .google-signin-btn:disabled {
+        opacity: 0.65;
+        cursor: wait;
+      }
+
+      .auth-divider {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin: 14px 0 12px;
+        font-size: 0.74rem;
+        font-weight: 700;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .auth-divider::before,
+      .auth-divider::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--border);
+      }
+
+      .profile-photo-setup {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: rgba(7, 17, 29, 0.65);
+        border: 1px solid var(--border);
+        text-align: left;
+      }
+
+      .setup-avatar-preview {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        overflow: hidden;
+        background: rgba(56, 189, 248, 0.16);
+        border: 2px solid var(--accent);
+        display: grid;
+        place-items: center;
+        font-weight: 800;
+        font-size: 1.2rem;
+        color: #e0f2fe;
+        flex-shrink: 0;
+      }
+
+      .setup-avatar-preview img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .url-preview-pill {
+        font-size: 0.74rem;
+        color: #6ee7b7;
+        background: rgba(16, 185, 129, 0.1);
+        border: 1px solid rgba(16, 185, 129, 0.3);
+        border-radius: 10px;
+        padding: 6px 10px;
+        word-break: break-all;
+      }
+
+      .merge-box {
+        padding: 11px 12px;
+        border-radius: 14px;
+        border: 1px dashed var(--border-strong);
+        background: rgba(255, 255, 255, 0.03);
+        text-align: left;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .merge-status {
+        font-size: 0.77rem;
+        color: var(--text-soft);
+        line-height: 1.35;
+      }
+
+      .share-link-box {
+        display: flex;
+        gap: 8px;
+        margin: 8px 0 4px;
+      }
+
+      .share-link-box input {
+        flex: 1;
+        min-width: 0;
+        padding: 10px 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border-strong);
+        background: rgba(7, 17, 29, 0.85);
+        color: #6ee7b7;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 600;
       }
 
       /* Desktop-only vs Mobile-only helpers */
-      .mobile-list-btn,
+      .mobile-bottom-center,
       .mobile-bucket-corner,
       .sheet-handle-bar,
       .sheet-backdrop,
@@ -2136,7 +2355,7 @@
         align-items: center;
         text-align: center;
         gap: 7px;
-        padding: 14px 10px;
+        padding: 14px 10px 10px;
         border-radius: 16px;
         background: rgba(18, 33, 56, 0.9);
         border: 1px solid rgba(251, 191, 36, 0.38);
@@ -2145,6 +2364,24 @@
         cursor: pointer;
         box-shadow: 0 6px 18px rgba(0, 0, 0, 0.3), 0 0 14px var(--trophy-glow, rgba(251, 191, 36, 0.15));
         transition: transform 0.18s ease, border-color 0.18s ease;
+      }
+
+      .case-share-mini {
+        appearance: none;
+        margin-top: 2px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(253, 224, 71, 0.45);
+        background: rgba(251, 191, 36, 0.16);
+        color: #fde68a;
+        font-family: inherit;
+        font-size: 0.68rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+
+      .case-share-mini:hover {
+        background: rgba(251, 191, 36, 0.3);
       }
 
       .case-card:hover {
@@ -2212,6 +2449,21 @@
 
       .trophy-unlock-burst.explode-in {
         animation: trophyExplodeIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        pointer-events: auto;
+      }
+
+      .burst-share-btn {
+        appearance: none;
+        margin-top: 6px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid rgba(253, 224, 71, 0.65);
+        background: linear-gradient(135deg, rgba(251, 191, 36, 0.28), rgba(56, 189, 248, 0.26));
+        color: #fef3c7;
+        font-family: inherit;
+        font-size: 0.8rem;
+        font-weight: 800;
+        cursor: pointer;
       }
 
       .trophy-unlock-burst.nestle-up {
@@ -2681,14 +2933,53 @@
           box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
         }
 
+        .desktop-share-btn {
+          display: none;
+        }
+
         .toolbar {
           position: relative;
           width: 100%;
-          padding: 8px max(14px, env(safe-area-inset-right)) 0 max(14px, env(safe-area-inset-left));
+          padding: 8px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
           z-index: 20;
           pointer-events: none;
-          justify-content: space-between;
-          gap: 8px;
+          display: grid;
+          grid-template-columns: 1fr auto 1fr;
+          align-items: center;
+          gap: 6px;
+        }
+
+        .segmented {
+          justify-self: start;
+        }
+
+        /* Upper-center Mobile Avatar between USA/World slider and condensed Lock+Theme */
+        .mobile-avatar-btn {
+          pointer-events: auto;
+          justify-self: center;
+          appearance: none;
+          width: 36px;
+          height: 36px;
+          border-radius: 50%;
+          padding: 0;
+          overflow: hidden;
+          background: rgba(8, 17, 30, 0.86);
+          border: 2px solid rgba(56, 189, 248, 0.52);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          color: #e0f2fe;
+          font-family: inherit;
+          font-size: 0.85rem;
+          font-weight: 800;
+          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36);
+          cursor: pointer;
+        }
+
+        .toolbar-right {
+          justify-self: end;
+          pointer-events: auto;
+          gap: 6px;
         }
 
         .tab-full {
@@ -2710,21 +3001,16 @@
         }
 
         .seg-btn {
-          padding: 8px 13px;
-          font-size: 0.86rem;
+          padding: 7px 10px;
+          font-size: 0.8rem;
           border-radius: 999px;
-        }
-
-        .toolbar-right {
-          pointer-events: auto;
-          gap: 6px;
         }
 
         .lock-btn {
           display: inline-flex;
-          padding: 8px 11px;
+          padding: 8px 10px;
           border-radius: 999px;
-          font-size: 0.86rem;
+          font-size: 0.84rem;
           background: rgba(8, 17, 30, 0.82);
           backdrop-filter: blur(16px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
@@ -2739,9 +3025,9 @@
         }
 
         .theme-btn {
-          padding: 8px 13px;
+          padding: 8px 10px;
           border-radius: 999px;
-          font-size: 0.86rem;
+          font-size: 0.8rem;
           background: rgba(8, 17, 30, 0.82);
           backdrop-filter: blur(16px);
           box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
@@ -2776,7 +3062,7 @@
         /* Compact Floating Zoom Controls on Bottom-Right */
         .zoom-controls {
           right: 12px;
-          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 62px);
+          bottom: calc(max(16px, env(safe-area-inset-bottom)) + 74px);
           gap: 8px;
         }
 
@@ -2789,27 +3075,52 @@
           box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
         }
 
-        /* Centered Floating "List" Pill at Bottom */
-        .mobile-list-btn {
+        /* Centered Floating List + Share Pills at Bottom */
+        .mobile-bottom-center {
           display: inline-flex;
           align-items: center;
-          justify-content: center;
           gap: 8px;
           position: fixed;
           left: 50%;
           bottom: max(16px, env(safe-area-inset-bottom));
           transform: translateX(-50%);
           z-index: 17;
+          pointer-events: auto;
+        }
+
+        .mobile-list-btn {
           appearance: none;
-          padding: 12px 26px;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 7px;
+          padding: 11px 18px;
           border-radius: 999px;
           background: rgba(10, 21, 37, 0.9);
           border: 1px solid var(--border-strong);
           color: var(--text);
           font-family: inherit;
-          font-size: 0.98rem;
+          font-size: 0.94rem;
           font-weight: 700;
           backdrop-filter: blur(18px);
+          box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+          cursor: pointer;
+        }
+
+        .mobile-share-btn {
+          appearance: none;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: 6px;
+          padding: 11px 18px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, rgba(16, 185, 129, 0.92), rgba(14, 165, 233, 0.92));
+          border: 1px solid rgba(255, 255, 255, 0.3);
+          color: #031510;
+          font-family: inherit;
+          font-size: 0.94rem;
+          font-weight: 800;
           box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
           cursor: pointer;
         }
@@ -2818,6 +3129,31 @@
           background: rgba(32, 23, 7, 0.92);
           border-color: rgba(251, 191, 36, 0.52);
           color: #fef3c7;
+        }
+
+        body.vip-noel .mobile-share-btn {
+          background: linear-gradient(135deg, #fcd34d, #f59e0b);
+          color: #1f1403;
+        }
+
+        .site-credit {
+          position: fixed;
+          right: 10px;
+          bottom: max(7px, env(safe-area-inset-bottom));
+          z-index: 16;
+          flex-direction: column;
+          align-items: flex-end;
+          gap: 1px;
+          padding: 0;
+          font-size: 0.56rem;
+          line-height: 1.2;
+          color: rgba(148, 163, 184, 0.55);
+          text-align: right;
+          pointer-events: none;
+        }
+
+        .site-credit .credit-sep {
+          display: none;
         }
 
         /* Bottom Sheet Drawer for List on Mobile */
@@ -3011,13 +3347,21 @@
       <header class="top-panel">
         <div class="header-row">
           <div class="brand">
-            <div class="brand-icon" aria-hidden="true">
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
-                <circle cx="12" cy="12" r="9.5" stroke="currentColor" stroke-width="1.8" />
-                <ellipse cx="12" cy="12" rx="4.5" ry="9.5" stroke="currentColor" stroke-width="1.5" />
-                <path d="M2.8 12h18.4M4.5 7.5h15M4.5 16.5h15" stroke="currentColor" stroke-width="1.4" />
-              </svg>
-            </div>
+            <button
+              type="button"
+              class="avatar-badge-btn"
+              id="desktopAvatarBtn"
+              title="Profile & Photo"
+              aria-label="Profile & Photo"
+            >
+              <img id="desktopAvatarImg" alt="Profile photo" hidden />
+              <span class="avatar-fallback" id="desktopAvatarFallback">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" />
+                  <path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" />
+                </svg>
+              </span>
+            </button>
             <div>
               <h1 class="brand-title">Map Attack</h1>
             </div>
@@ -3035,9 +3379,18 @@
           ></div>
 
           <div class="profile-controls">
-            <span class="sync-pill" id="syncPill">Not signed in</span>
-            <button type="button" class="user-btn" id="switchUserBtn">
-              <span id="userLabel">Sign In</span>
+            <span class="sync-pill" id="syncPill">Guest mode</span>
+            <button type="button" class="desktop-share-btn" id="desktopShareBtn" title="Share your map & custom URL">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2" />
+                <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2" />
+                <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2" />
+                <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2" />
+              </svg>
+              <span>Share</span>
+            </button>
+            <button type="button" class="user-btn cta-signup" id="switchUserBtn">
+              <span id="userLabel">Log in / Sign Up</span>
             </button>
           </div>
         </div>
@@ -3074,6 +3427,13 @@
               <span><i class="dot visited"></i>0 Visited</span>
               <span><i class="dot layover"></i>0 Layovers (0.5 each)</span>
             </div>
+          </div>
+        </div>
+
+        <div class="view-mode-banner" id="viewModeBanner" hidden>
+          <span id="viewModeText">Viewing explorer map</span>
+          <div class="view-mode-actions">
+            <button type="button" class="mini-pill-btn" id="viewBackMineBtn">Back to My Map</button>
           </div>
         </div>
 
@@ -3115,7 +3475,24 @@
             </button>
           </div>
 
-          <!-- Right Controls: Lock + Theme -->
+          <!-- Mobile Upper-Center Profile Photo -->
+          <button
+            type="button"
+            class="mobile-avatar-btn"
+            id="mobileAvatarBtn"
+            title="Profile & Photo"
+            aria-label="Profile & Photo"
+          >
+            <img id="mobileAvatarImg" alt="Profile photo" hidden />
+            <span class="avatar-fallback" id="mobileAvatarFallback">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="2" />
+                <path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+            </span>
+          </button>
+
+          <!-- Right Controls: Condensed Single Lock + Theme -->
           <div class="toolbar-right">
             <button
               type="button"
@@ -3124,13 +3501,9 @@
               aria-pressed="false"
               title="Lock or unlock map edits"
             >
-              <svg id="lockIconOpen" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <svg id="lockIconSvg" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="2" />
-                <path d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-              </svg>
-              <svg id="lockIconClosed" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
-                <rect x="4" y="11" width="16" height="10" rx="2.5" stroke="currentColor" stroke-width="2" />
-                <path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+                <path id="lockShacklePath" d="M8 11V7a4 4 0 0 1 7.6-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
               </svg>
               <span class="lock-label-desktop" id="lockLabelText">Locked</span>
             </button>
@@ -3352,20 +3725,37 @@
           <ul class="kml-bucket-list" id="kmlBucketList" hidden></ul>
         </div>
       </section>
+
+      <footer class="site-credit">
+        <span>Made with Love <span class="credit-heart">♥</span> by Noel</span>
+        <span class="credit-sep">•</span>
+        <span>Tips → @nwittenbach on Venmo</span>
+      </footer>
     </div>
 
-    <!-- Mobile Floating Controls -->
-    <button type="button" class="mobile-list-btn" id="mobileListBtn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path
-          d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-        />
-      </svg>
-      <span>List</span>
-    </button>
+    <!-- Mobile Floating Controls (List + Share centered at bottom) -->
+    <div class="mobile-bottom-center">
+      <button type="button" class="mobile-list-btn" id="mobileListBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+          />
+        </svg>
+        <span>List</span>
+      </button>
+      <button type="button" class="mobile-share-btn" id="mobileShareBtn" title="Share your map">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <circle cx="18" cy="5" r="3" stroke="currentColor" stroke-width="2.2" />
+          <circle cx="6" cy="12" r="3" stroke="currentColor" stroke-width="2.2" />
+          <circle cx="18" cy="19" r="3" stroke="currentColor" stroke-width="2.2" />
+          <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4" stroke="currentColor" stroke-width="2.2" />
+        </svg>
+        <span>Share</span>
+      </button>
+    </div>
     <button
       type="button"
       class="mobile-bucket-corner"
@@ -3402,11 +3792,10 @@
 
     <div class="map-tooltip" id="mapTooltip"></div>
 
-    <!-- Secret "You're Not Noel!" Toast Bar -->
-    <div class="noel-toast" id="noelToast" role="alert" aria-live="assertive">
-      <span>You're Not Noel!</span>
-      <div class="noel-toast-progress"></div>
-    </div>
+    <!-- Guest Progress Sign-Up Nudge Toast -->
+    <button type="button" class="guest-nudge-toast" id="guestNudgeToast">
+      Don't lose progress — sign up now in a click ✨
+    </button>
 
     <!-- Confetti & Glitter Canvas + Exploding Trophy Burst -->
     <canvas id="celebrationCanvas"></canvas>
@@ -3415,28 +3804,46 @@
       <div id="burstIcon"></div>
       <div class="burst-title" id="burstTitle"></div>
       <div class="burst-sub" id="burstSub"></div>
+      <button type="button" class="burst-share-btn" id="burstShareBtn">↗ Share Trophy</button>
     </div>
 
-    <!-- Login Modal + New Account Confirmation + First-Name Check -->
-    <div class="login-backdrop" id="loginBackdrop">
+    <!-- Google Sign-In, Claim Map, Merge Old Account & Profile Photo Modal -->
+    <div class="login-backdrop" id="loginBackdrop" hidden>
       <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+        <div class="login-close-row">
+          <span style="font-size:0.74rem;font-weight:700;color:var(--text-soft);letter-spacing:0.05em;text-transform:uppercase;">Map Attack Account</span>
+          <button type="button" class="sheet-close-btn" id="loginCloseX" style="background:rgba(255,255,255,0.08);border:none;color:var(--text);padding:6px 12px;border-radius:999px;font-weight:700;cursor:pointer;">✕</button>
+        </div>
+
         <div id="loginStepEntry">
-          <h2 id="loginTitle">Sign in to Map Attack</h2>
-          <p>
-            Type your name to load your saved states and countries—or start a brand new profile.
-            <strong style="color:#e2e8f0;">If you have a common name, use your first and last name!</strong>
+          <h2 id="loginTitle">Save & Claim Your Map</h2>
+          <p id="loginEntrySub">
+            Sign in with Google to save your progress, place custom pins, unlock your custom map URL, or merge an old account.
           </p>
+
+          <button type="button" class="google-signin-btn" id="googleSignInBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1Z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5Z"/>
+            </svg>
+            <span>Continue with Google</span>
+          </button>
+
+          <div class="auth-divider">or use an existing / name login</div>
+
           <form class="login-form" id="loginForm">
             <input
               type="text"
               id="nameInput"
               class="login-input"
-              placeholder="First & Last Name (if common)"
+              placeholder="Your real name (e.g. Noel or Mitch Daniel)"
               autocomplete="name"
               maxlength="48"
               required
             />
-            <button type="submit" class="login-submit" id="loginSubmitBtn">Open My Map</button>
+            <button type="submit" class="login-submit" id="loginSubmitBtn">Continue with Name</button>
             <div class="login-error" id="loginError"></div>
           </form>
         </div>
@@ -3460,6 +3867,107 @@
           </div>
           <div class="login-error" id="singleError"></div>
         </div>
+
+        <!-- Prompt to Link Typed / Existing Account with Google -->
+        <div class="confirm-box" id="loginStepLinkGoogle" hidden>
+          <h2 id="linkGoogleTitle">Link With Google</h2>
+          <p id="linkGooglePrompt" style="margin-bottom: 4px;"></p>
+          <button type="button" class="google-signin-btn" id="linkGoogleGoBtn">
+            <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1Z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5Z"/>
+            </svg>
+            <span id="linkGoogleBtnText">Sign in with Google &amp; Link</span>
+          </button>
+          <div class="login-error" id="linkGoogleError"></div>
+          <div class="confirm-actions">
+            <button type="button" class="btn-secondary-modal" id="linkGoogleBackBtn">Back</button>
+            <button type="button" class="btn-secondary-modal" id="linkGoogleSkipBtn">Not Now</button>
+          </div>
+        </div>
+
+        <!-- Step 2 / Profile Settings: Real Name, Profile Photo, Custom URL & Merge Old Account -->
+        <div class="confirm-box" id="loginStepSetup" hidden>
+          <h2 id="setupHeading">Your Profile</h2>
+          <p style="margin-bottom: 2px;">
+            Use your real name (like <strong>Noel</strong> or <strong>Mitch Daniel</strong>) so friends can find and visit your custom URL.
+          </p>
+
+          <div class="profile-photo-setup">
+            <div class="setup-avatar-preview" id="setupAvatarPreview">
+              <img id="setupAvatarImg" alt="Avatar preview" hidden />
+              <span id="setupAvatarInit">?</span>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;flex:1;min-width:0;">
+              <label class="mini-pill-btn" style="display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;cursor:pointer;">
+                <span>Upload Profile Pic</span>
+                <input type="file" id="profilePhotoInput" accept="image/*" hidden />
+              </label>
+              <span style="font-size:0.72rem;color:var(--text-soft);">Shows top-left on desktop &amp; upper-center on mobile.</span>
+            </div>
+          </div>
+
+          <input
+            type="text"
+            id="setupNameInput"
+            class="login-input"
+            placeholder="Your real name (e.g. Mitch Daniel)"
+            maxlength="48"
+          />
+
+          <div class="url-preview-pill" id="setupUrlPreview">flynewwings.me/map?u=...</div>
+
+          <div class="merge-box" id="mergeLegacyBox">
+            <div style="font-size:0.78rem;font-weight:800;color:#fde68a;">Have an old Map Attack account? Merge it here</div>
+            <div style="display:flex;gap:6px;">
+              <input
+                type="text"
+                id="mergeOldInput"
+                class="search-input"
+                placeholder="Old profile name (e.g. Noel)"
+                style="flex:1;min-width:0;padding:8px 10px;font-size:0.86rem;"
+              />
+              <button type="button" class="mini-pill-btn" id="mergeCheckBtn" style="padding:0 12px;">Check</button>
+            </div>
+            <div class="merge-status" id="mergeStatusText">Preserves all your old states, countries, trophies &amp; pins.</div>
+          </div>
+
+          <div class="login-error" id="setupError"></div>
+
+          <button type="button" class="google-signin-btn" id="setupLinkGoogleBtn" hidden>
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6v3h3.9c2.3-2.1 3.5-5.2 3.5-8.8Z"/>
+              <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1C3.3 21.3 7.3 24 12 24Z"/>
+              <path fill="#FBBC05" d="M5.3 14.2c-.2-.7-.4-1.4-.4-2.2s.1-1.5.4-2.2V6.7H1.3C.5 8.3 0 10.1 0 12s.5 3.7 1.3 5.3l4-3.1Z"/>
+              <path fill="#EA4335" d="M12 4.8c1.8 0 3.4.6 4.6 1.8l3.5-3.5C18 1.2 15.2 0 12 0 7.3 0 3.3 2.7 1.3 6.7l4 3.1c.9-2.9 3.6-5 6.7-5Z"/>
+            </svg>
+            <span>Link Google Account</span>
+          </button>
+
+          <div class="confirm-actions">
+            <button type="button" class="btn-secondary-modal" id="setupSignOutBtn" hidden>Sign Out</button>
+            <button type="button" class="login-submit" id="setupSaveBtn" style="grid-column: span 2;">Save Profile</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Share Profile Modal -->
+    <div class="login-backdrop" id="shareBackdrop" hidden>
+      <div class="login-modal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+        <h2 id="shareModalTitle">Share Your Map</h2>
+        <p id="shareModalSub">Send your custom Map Attack link to friends!</p>
+        <div class="share-link-box">
+          <input type="text" id="shareUrlInput" readonly />
+          <button type="button" class="ht-find-btn" id="shareCopyBtn">Copy</button>
+        </div>
+        <div class="login-error" id="shareFeedback" style="color:#6ee7b7;margin-bottom:8px;"></div>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary-modal" id="shareCloseBtn">Close</button>
+          <button type="button" class="login-submit" id="shareNativeBtn">Share Link ↗</button>
+        </div>
       </div>
     </div>
 
@@ -3471,7 +3979,10 @@
           <span class="trophy-case-count" id="tcCount">0 / 17</span>
         </div>
         <div class="trophy-case-grid" id="trophyCaseGrid"></div>
-        <button type="button" class="btn-secondary-modal" id="tcCloseBtn">Close</button>
+        <div class="confirm-actions">
+          <button type="button" class="btn-secondary-modal" id="tcCloseBtn">Close</button>
+          <button type="button" class="login-submit" id="tcShareAllBtn">Share Trophies</button>
+        </div>
       </div>
     </div>
 
@@ -3626,8 +4137,22 @@
         "use strict";
 
         const FIREBASE_BASE = "https://new-wings-58f46-default-rtdb.firebaseio.com";
+        const FIREBASE_CONFIG = {
+          apiKey: "AIzaSyCMQ9hihQS4Byc3jVuEFKE2Vhm37P8Zk3k",
+          authDomain: "new-wings-58f46.firebaseapp.com",
+          databaseURL: FIREBASE_BASE,
+          projectId: "new-wings-58f46",
+          storageBucket: "new-wings-58f46.firebasestorage.app",
+          messagingSenderId: "131523608218",
+          appId: "1:131523608218:web:b0b82d1b8b292cb35aa923",
+          measurementId: "G-N8F5LWDGDZ"
+        };
+        window.MAP_ATTACK_FIREBASE_CONFIG = FIREBASE_CONFIG;
+
         const LOCAL_USER_KEY = "travel_atlas_active_user_v1";
         const LOCAL_PROFILES_KEY = "travel_atlas_profiles_backup_v1";
+        const LOCAL_GUEST_DRAFT_KEY = "travel_atlas_guest_draft_v1";
+        const REDIRECT_TARGET_KEY = "map_attack_redirect_link_target_v1";
 
         // Official 50 U.S. States keyed by 2-digit FIPS code
         const FIFTY_STATES = {
@@ -3746,8 +4271,14 @@
 
         let activeMap = "usa"; // 'usa' | 'world'
         let listFilter = "all"; // 'all' | 'visited' | 'layover' | 'unvisited'
-        let currentUser = null; // { key, displayName }
-        let profileData = { states: {}, countries: {}, theme: { ...DEFAULT_THEME }, locked: false };
+        let currentUser = null; // { key, displayName, handle, uid, photoUrl }
+        let viewingProfile = null; // null when on own/guest map, or { key, displayName, handle, photoUrl }
+        let pendingGoogleUser = null; // { uid, displayName, photoURL, email }
+        let pendingSetupPhotoUrl = "";
+        let pendingMergeSource = null; // { key, data }
+        let guestTapCount = 0;
+        let guestNudgeShown = false;
+        let profileData = { states: {}, countries: {}, theme: { ...DEFAULT_THEME }, locked: false, handle: "", photoUrl: "", vipNoel: false };
         let usaFeatures = [];
         let worldFeatures = [];
         let currentZoom = null;
@@ -3757,6 +4288,18 @@
         const syncPill = document.getElementById("syncPill");
         const userLabel = document.getElementById("userLabel");
         const switchUserBtn = document.getElementById("switchUserBtn");
+        const desktopAvatarBtn = document.getElementById("desktopAvatarBtn");
+        const desktopAvatarImg = document.getElementById("desktopAvatarImg");
+        const desktopAvatarFallback = document.getElementById("desktopAvatarFallback");
+        const mobileAvatarBtn = document.getElementById("mobileAvatarBtn");
+        const mobileAvatarImg = document.getElementById("mobileAvatarImg");
+        const mobileAvatarFallback = document.getElementById("mobileAvatarFallback");
+        const desktopShareBtn = document.getElementById("desktopShareBtn");
+        const mobileShareBtn = document.getElementById("mobileShareBtn");
+        const viewModeBanner = document.getElementById("viewModeBanner");
+        const viewModeText = document.getElementById("viewModeText");
+        const viewBackMineBtn = document.getElementById("viewBackMineBtn");
+        const guestNudgeToast = document.getElementById("guestNudgeToast");
         const firebaseBanner = document.getElementById("firebaseBanner");
         const mapSvg = document.getElementById("mapSvg");
         const mapLoading = document.getElementById("mapLoading");
@@ -3764,15 +4307,47 @@
         const chipsGrid = document.getElementById("chipsGrid");
         const regionSearch = document.getElementById("regionSearch");
         const loginBackdrop = document.getElementById("loginBackdrop");
+        const loginCloseX = document.getElementById("loginCloseX");
+        const googleSignInBtn = document.getElementById("googleSignInBtn");
         const loginForm = document.getElementById("loginForm");
         const nameInput = document.getElementById("nameInput");
         const loginSubmitBtn = document.getElementById("loginSubmitBtn");
         const loginError = document.getElementById("loginError");
-        const noelToast = document.getElementById("noelToast");
 
-        let noelToastTimer = null;
-        let lastNoelToastTap = 0;
-        let pendingNoelName = "Noel";
+        const loginStepSetup = document.getElementById("loginStepSetup");
+        const setupHeading = document.getElementById("setupHeading");
+        const setupAvatarImg = document.getElementById("setupAvatarImg");
+        const setupAvatarInit = document.getElementById("setupAvatarInit");
+        const profilePhotoInput = document.getElementById("profilePhotoInput");
+        const setupNameInput = document.getElementById("setupNameInput");
+        const setupUrlPreview = document.getElementById("setupUrlPreview");
+        const mergeOldInput = document.getElementById("mergeOldInput");
+        const mergeCheckBtn = document.getElementById("mergeCheckBtn");
+        const mergeStatusText = document.getElementById("mergeStatusText");
+        const setupError = document.getElementById("setupError");
+        const setupLinkGoogleBtn = document.getElementById("setupLinkGoogleBtn");
+        const setupSignOutBtn = document.getElementById("setupSignOutBtn");
+        const setupSaveBtn = document.getElementById("setupSaveBtn");
+
+        const loginStepLinkGoogle = document.getElementById("loginStepLinkGoogle");
+        const linkGoogleTitle = document.getElementById("linkGoogleTitle");
+        const linkGooglePrompt = document.getElementById("linkGooglePrompt");
+        const linkGoogleGoBtn = document.getElementById("linkGoogleGoBtn");
+        const linkGoogleBtnText = document.getElementById("linkGoogleBtnText");
+        const linkGoogleError = document.getElementById("linkGoogleError");
+        const linkGoogleBackBtn = document.getElementById("linkGoogleBackBtn");
+        const linkGoogleSkipBtn = document.getElementById("linkGoogleSkipBtn");
+
+        let pendingLinkProfile = null; // { name, key, exists, data }
+
+        const shareBackdrop = document.getElementById("shareBackdrop");
+        const shareModalTitle = document.getElementById("shareModalTitle");
+        const shareModalSub = document.getElementById("shareModalSub");
+        const shareUrlInput = document.getElementById("shareUrlInput");
+        const shareCopyBtn = document.getElementById("shareCopyBtn");
+        const shareFeedback = document.getElementById("shareFeedback");
+        const shareCloseBtn = document.getElementById("shareCloseBtn");
+        const shareNativeBtn = document.getElementById("shareNativeBtn");
 
         const themeToggleBtn = document.getElementById("themeToggleBtn");
         const themePopover = document.getElementById("themePopover");
@@ -3796,8 +4371,7 @@
         const metaThemeColor = document.getElementById("metaThemeColor");
 
         const lockToggleBtn = document.getElementById("lockToggleBtn");
-        const lockIconOpen = document.getElementById("lockIconOpen");
-        const lockIconClosed = document.getElementById("lockIconClosed");
+        const lockShacklePath = document.getElementById("lockShacklePath");
         const lockLabelText = document.getElementById("lockLabelText");
         const unlockBackdrop = document.getElementById("unlockBackdrop");
         const unlockCancelBtn = document.getElementById("unlockCancelBtn");
@@ -3821,11 +4395,13 @@
         const trophyCaseGrid = document.getElementById("trophyCaseGrid");
         const tcCount = document.getElementById("tcCount");
         const tcCloseBtn = document.getElementById("tcCloseBtn");
+        const tcShareAllBtn = document.getElementById("tcShareAllBtn");
         const celebrationCanvas = document.getElementById("celebrationCanvas");
         const trophyUnlockBurst = document.getElementById("trophyUnlockBurst");
         const burstIcon = document.getElementById("burstIcon");
         const burstTitle = document.getElementById("burstTitle");
         const burstSub = document.getElementById("burstSub");
+        const burstShareBtn = document.getElementById("burstShareBtn");
 
         const trophyModalBackdrop = document.getElementById("trophyModalBackdrop");
         const trophySpinStage = document.getElementById("trophySpinStage");
@@ -3973,7 +4549,128 @@
         }
 
         function isNoelVip() {
-          return Boolean(currentUser && currentUser.key === "noel");
+          const active = viewingProfile || currentUser;
+          return Boolean(
+            (active && active.key === "noel") ||
+              Boolean(profileData && profileData.vipNoel)
+          );
+        }
+
+        function buildHandleFromName(rawName) {
+          const clean = String(rawName || "")
+            .trim()
+            .replace(/[^a-zA-Z0-9]+/g, "");
+          return clean || "explorer";
+        }
+
+        function getProfileShareUrl(handleOverride) {
+          const active = viewingProfile || currentUser;
+          const handle =
+            handleOverride ||
+            profileData.handle ||
+            (active && (active.handle || buildHandleFromName(active.displayName))) ||
+            "";
+          const base =
+            window.location.origin === "https://flynewwings.me" || window.location.protocol === "file:"
+              ? "https://flynewwings.me/map"
+              : `${window.location.origin}${window.location.pathname}`;
+          return handle ? `${base}?u=${encodeURIComponent(handle)}` : base;
+        }
+
+        function setAvatarSlot(imgEl, fallbackEl, photoUrl, displayName) {
+          if (photoUrl) {
+            imgEl.src = photoUrl;
+            imgEl.hidden = false;
+            fallbackEl.hidden = true;
+          } else {
+            imgEl.hidden = true;
+            imgEl.removeAttribute("src");
+            fallbackEl.hidden = false;
+            if (displayName) {
+              fallbackEl.textContent = displayName.trim().charAt(0).toUpperCase() || "?";
+            } else {
+              fallbackEl.innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8.5" r="4" stroke="currentColor" stroke-width="1.9" /><path d="M5 19.5c1.5-3.4 4-4.8 7-4.8s5.5 1.4 7 4.8" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" /></svg>`;
+            }
+          }
+        }
+
+        function updateHeaderIdentityUI() {
+          const active = viewingProfile || currentUser;
+          const photoUrl = profileData.photoUrl || (active && active.photoUrl) || "";
+          const name = active ? active.displayName : "";
+
+          setAvatarSlot(desktopAvatarImg, desktopAvatarFallback, photoUrl, name);
+          setAvatarSlot(mobileAvatarImg, mobileAvatarFallback, photoUrl, name);
+
+          if (viewingProfile) {
+            viewModeBanner.hidden = false;
+            viewModeText.textContent = `Viewing ${viewingProfile.displayName}'s Map`;
+            userLabel.textContent = currentUser ? currentUser.displayName : "Log in / Sign Up";
+            switchUserBtn.classList.toggle("cta-signup", !currentUser);
+            setSyncState("Read-only view", "");
+          } else if (currentUser) {
+            viewModeBanner.hidden = true;
+            userLabel.textContent = isNoelVip() ? "★ VIP Noel" : currentUser.displayName;
+            switchUserBtn.classList.remove("cta-signup");
+          } else {
+            viewModeBanner.hidden = true;
+            userLabel.textContent = "Log in / Sign Up";
+            switchUserBtn.classList.add("cta-signup");
+            setSyncState("Guest (unsaved)", "", "Unsaved");
+          }
+        }
+
+        function saveGuestDraft() {
+          if (currentUser || viewingProfile) return;
+          try {
+            localStorage.setItem(
+              LOCAL_GUEST_DRAFT_KEY,
+              JSON.stringify({
+                states: profileData.states || {},
+                countries: profileData.countries || {},
+                theme: profileData.theme || DEFAULT_THEME,
+                locked: Boolean(profileData.locked),
+                trophies: profileData.trophies || {},
+                guestTapCount
+              })
+            );
+          } catch (_) {}
+        }
+
+        function loadGuestDraftIntoState() {
+          currentUser = null;
+          viewingProfile = null;
+          guestTapCount = 0;
+          guestNudgeShown = false;
+          let draft = null;
+          try {
+            draft = JSON.parse(localStorage.getItem(LOCAL_GUEST_DRAFT_KEY) || "null");
+          } catch (_) {}
+          profileData = {
+            states: (draft && draft.states) || {},
+            countries: (draft && draft.countries) || {},
+            theme: { ...DEFAULT_THEME, ...((draft && draft.theme) || {}) },
+            locked: Boolean(draft && draft.locked),
+            trophies: (draft && draft.trophies) || {},
+            hometown: null,
+            pins: [],
+            handle: "",
+            photoUrl: "",
+            vipNoel: false
+          };
+          guestTapCount = Number((draft && draft.guestTapCount) || 0);
+          applyTheme(profileData.theme);
+          applyVipExperience();
+          updateAllUI();
+        }
+
+        function maybeTriggerGuestNudge() {
+          if (currentUser || viewingProfile || guestNudgeShown) return;
+          const trophyCount = Object.keys(profileData.trophies || {}).length;
+          if (guestTapCount > 5 || trophyCount > 0) {
+            guestNudgeShown = true;
+            guestNudgeToast.classList.add("visible");
+          }
         }
 
         function lightenHex(hex, amount = 28) {
@@ -4039,14 +4736,11 @@
           document.body.classList.toggle("map-locked", isLocked);
           lockToggleBtn.classList.toggle("is-locked", isLocked);
           lockToggleBtn.setAttribute("aria-pressed", String(isLocked));
-          lockIconOpen.style.display = isLocked ? "none" : "block";
-          lockIconClosed.style.display = isLocked ? "block" : "none";
-          if (isLocked) {
-            lockIconOpen.setAttribute("hidden", "");
-            lockIconClosed.removeAttribute("hidden");
-          } else {
-            lockIconOpen.removeAttribute("hidden");
-            lockIconClosed.setAttribute("hidden", "");
+          if (lockShacklePath) {
+            lockShacklePath.setAttribute(
+              "d",
+              isLocked ? "M8 11V7a4 4 0 0 1 8 0v4" : "M8 11V7a4 4 0 0 1 7.6-1.7"
+            );
           }
           lockLabelText.textContent = isLocked ? "Locked" : "Unlocked";
         }
@@ -4055,8 +4749,8 @@
           const vip = isNoelVip();
           const isMobile = window.innerWidth <= 768;
           mobileBucketBtn.hidden = !vip;
-          // On desktop, everyone (including Noel) sees the bottom-left Home/Pin button; on mobile, Noel keeps his bucket
-          hometownCornerBtn.hidden = !currentUser || (isMobile && vip);
+          // Logged-out visitors and read-only viewers cannot place pins/hometown
+          hometownCornerBtn.hidden = !currentUser || Boolean(viewingProfile) || (isMobile && vip);
           noelBucketHeartBtn.hidden = !vip;
           const hasHome = Boolean(
             profileData.hometown &&
@@ -4284,9 +4978,7 @@
             toggleEmbedBtn.textContent = "Show Bucket List Map";
             renderNoelBucketLayer();
           }
-          if (currentUser) {
-            userLabel.textContent = vip ? "★ VIP Noel" : currentUser.displayName;
-          }
+          updateHeaderIdentityUI();
           updateCornerButtons();
           applyTheme(profileData.theme);
           applyLockState();
@@ -4312,16 +5004,82 @@
           return Boolean(backups[userKey]);
         }
 
+        async function getAuthQuerySuffix() {
+          if (window.MapAttackAuth && typeof window.MapAttackAuth.getIdToken === "function") {
+            try {
+              const tok = await window.MapAttackAuth.getIdToken();
+              if (tok) return `?auth=${encodeURIComponent(tok)}`;
+            } catch (_) {}
+          }
+          return "";
+        }
+
         // === Firebase Realtime Database REST Integration ===
-        async function loadOrCreateProfile(displayName) {
+        async function loadProfileRawByKey(profileKey) {
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(profileKey)}.json`;
+          const res = await fetch(url);
+          if (!res.ok) return null;
+          const data = await res.json();
+          return data && typeof data === "object" ? data : null;
+        }
+
+        async function resolveHandleKey(rawHandleOrName) {
+          const key = normalizeUserKey(rawHandleOrName);
+          if (!key) return null;
+          try {
+            const hRes = await fetch(`${FIREBASE_BASE}/profile_handles/${encodeURIComponent(key)}.json`);
+            if (hRes.ok) {
+              const hData = await hRes.json();
+              if (hData && hData.profileKey) return hData.profileKey;
+            }
+          } catch (_) {}
+          return key;
+        }
+
+        async function openViewOnlyProfile(rawHandleOrName) {
+          setSyncState("Loading map…", "");
+          const profileKey = await resolveHandleKey(rawHandleOrName);
+          if (!profileKey) return false;
+          const data = await loadProfileRawByKey(profileKey);
+          if (!data) return false;
+
+          viewingProfile = {
+            key: profileKey,
+            displayName: data.displayName || rawHandleOrName,
+            handle: data.handle || buildHandleFromName(data.displayName || rawHandleOrName),
+            photoUrl: data.photoUrl || ""
+          };
+          profileData = {
+            displayName: viewingProfile.displayName,
+            handle: viewingProfile.handle,
+            photoUrl: data.photoUrl || "",
+            uid: data.uid || "",
+            vipNoel: Boolean(data.vipNoel || profileKey === "noel"),
+            states: data.states || {},
+            countries: data.countries || {},
+            theme: { ...DEFAULT_THEME, ...(data.theme || {}) },
+            locked: false,
+            trophies: data.trophies || {},
+            hometown: data.hometown || null,
+            pins: Array.isArray(data.pins) ? data.pins : []
+          };
+          applyTheme(profileData.theme);
+          applyVipExperience();
+          updateAllUI();
+          return true;
+        }
+
+        async function loadOrCreateProfile(displayName, opts = {}) {
           const cleanName = displayName.trim();
-          const userKey = normalizeUserKey(cleanName);
+          const userKey = opts.forceKey || normalizeUserKey(cleanName);
           if (!userKey) {
             throw new Error("Please enter a valid name with letters or numbers.");
           }
 
+          viewingProfile = null;
           setSyncState("Loading profile…", "");
-          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(userKey)}.json`;
+          const authSuffix = await getAuthQuerySuffix();
+          const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(userKey)}.json${authSuffix}`;
 
           try {
             const res = await fetch(url);
@@ -4335,6 +5093,10 @@
             if (existing && typeof existing === "object") {
               profileData = {
                 displayName: existing.displayName || cleanName,
+                handle: existing.handle || buildHandleFromName(existing.displayName || cleanName),
+                photoUrl: opts.photoUrl || existing.photoUrl || "",
+                uid: opts.uid || existing.uid || "",
+                vipNoel: Boolean(existing.vipNoel || userKey === "noel"),
                 states: existing.states || {},
                 countries: existing.countries || {},
                 theme: { ...DEFAULT_THEME, ...(existing.theme || {}) },
@@ -4346,15 +5108,19 @@
             } else {
               profileData = {
                 displayName: cleanName,
+                handle: buildHandleFromName(cleanName),
+                photoUrl: opts.photoUrl || "",
+                uid: opts.uid || "",
+                vipNoel: userKey === "noel",
                 createdAt: Date.now(),
                 updatedAt: Date.now(),
-                states: {},
-                countries: {},
-                theme: { ...DEFAULT_THEME },
+                states: opts.seedStates || {},
+                countries: opts.seedCountries || {},
+                theme: { ...DEFAULT_THEME, ...(opts.seedTheme || {}) },
                 locked: false,
-                trophies: {},
-                hometown: null,
-                pins: []
+                trophies: opts.seedTrophies || {},
+                hometown: opts.seedHometown || null,
+                pins: Array.isArray(opts.seedPins) ? opts.seedPins : []
               };
               const createRes = await fetch(url, {
                 method: "PUT",
@@ -4373,6 +5139,10 @@
             if (backups[userKey]) {
               profileData = {
                 displayName: backups[userKey].displayName || cleanName,
+                handle: backups[userKey].handle || buildHandleFromName(backups[userKey].displayName || cleanName),
+                photoUrl: opts.photoUrl || backups[userKey].photoUrl || "",
+                uid: opts.uid || backups[userKey].uid || "",
+                vipNoel: Boolean(backups[userKey].vipNoel || userKey === "noel"),
                 states: backups[userKey].states || {},
                 countries: backups[userKey].countries || {},
                 theme: { ...DEFAULT_THEME, ...(backups[userKey].theme || {}) },
@@ -4384,13 +5154,17 @@
             } else {
               profileData = {
                 displayName: cleanName,
-                states: {},
-                countries: {},
-                theme: { ...DEFAULT_THEME },
+                handle: buildHandleFromName(cleanName),
+                photoUrl: opts.photoUrl || "",
+                uid: opts.uid || "",
+                vipNoel: userKey === "noel",
+                states: opts.seedStates || {},
+                countries: opts.seedCountries || {},
+                theme: { ...DEFAULT_THEME, ...(opts.seedTheme || {}) },
                 locked: false,
-                trophies: {},
-                hometown: null,
-                pins: []
+                trophies: opts.seedTrophies || {},
+                hometown: opts.seedHometown || null,
+                pins: Array.isArray(opts.seedPins) ? opts.seedPins : []
               };
             }
             if (err && err.code === "PERMISSION") {
@@ -4401,10 +5175,18 @@
             }
           }
 
-          currentUser = { key: userKey, displayName: profileData.displayName || cleanName };
+          currentUser = {
+            key: userKey,
+            displayName: profileData.displayName || cleanName,
+            handle: profileData.handle || buildHandleFromName(profileData.displayName || cleanName),
+            uid: profileData.uid || "",
+            photoUrl: profileData.photoUrl || ""
+          };
           try {
             localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+            localStorage.removeItem(LOCAL_GUEST_DRAFT_KEY);
           } catch (_) {}
+          guestNudgeToast.classList.remove("visible");
 
           applyTheme(profileData.theme);
           applyVipExperience();
@@ -4412,9 +5194,18 @@
         }
 
         function scheduleCloudSave() {
-          if (!currentUser) return;
+          if (viewingProfile) return;
+          if (!currentUser) {
+            saveGuestDraft();
+            return;
+          }
+          const handleKey = normalizeUserKey(profileData.handle || currentUser.handle || currentUser.displayName);
           const payload = {
             displayName: currentUser.displayName,
+            handle: profileData.handle || currentUser.handle || buildHandleFromName(currentUser.displayName),
+            photoUrl: profileData.photoUrl || "",
+            uid: profileData.uid || currentUser.uid || "",
+            vipNoel: Boolean(profileData.vipNoel || currentUser.key === "noel"),
             updatedAt: Date.now(),
             states: profileData.states,
             countries: profileData.countries,
@@ -4429,9 +5220,10 @@
 
           clearTimeout(saveTimer);
           saveTimer = setTimeout(async () => {
+            const authSuffix = await getAuthQuerySuffix();
             const url = `${FIREBASE_BASE}/traveler_profiles/${encodeURIComponent(
               currentUser.key
-            )}.json`;
+            )}.json${authSuffix}`;
             try {
               const res = await fetch(url, {
                 method: "PATCH",
@@ -4444,6 +5236,25 @@
                 return;
               }
               if (!res.ok) throw new Error(`HTTP ${res.status}`);
+              if (handleKey) {
+                fetch(`${FIREBASE_BASE}/profile_handles/${encodeURIComponent(handleKey)}.json${authSuffix}`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    profileKey: currentUser.key,
+                    displayName: payload.displayName,
+                    handle: payload.handle,
+                    uid: payload.uid || ""
+                  })
+                }).catch(() => {});
+              }
+              if (payload.uid) {
+                fetch(`${FIREBASE_BASE}/uid_links/${encodeURIComponent(payload.uid)}.json${authSuffix}`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ profileKey: currentUser.key })
+                }).catch(() => {});
+              }
               firebaseBanner.classList.remove("show");
               setSyncState("✓ Saved to cloud", "saved");
             } catch (_) {
@@ -4466,8 +5277,8 @@
         }
 
         function toggleRegion(scope, id) {
-          if (!currentUser) {
-            openLoginModal();
+          if (viewingProfile) {
+            setSyncState("View-only map", "warn");
             return;
           }
           if (profileData.locked) {
@@ -4478,7 +5289,10 @@
               void lockToggleBtn.offsetWidth;
               lockToggleBtn.classList.add("shake");
               setSyncState("🔒 Map locked", "warn");
-              setTimeout(() => setSyncState("✓ Saved to cloud", "saved"), 1400);
+              setTimeout(
+                () => setSyncState(currentUser ? "✓ Saved to cloud" : "Guest (unsaved)", currentUser ? "saved" : "", currentUser ? "✓ Saved" : "Unsaved"),
+                1400
+              );
             }
             return;
           }
@@ -4489,11 +5303,19 @@
           } else {
             targetObj[id] = updated;
           }
+          if (!currentUser) {
+            guestTapCount++;
+          }
           updateProgressBars();
           refreshMapFills();
           renderChips();
           evaluateMilestones(true);
-          scheduleCloudSave();
+          if (!currentUser) {
+            saveGuestDraft();
+            maybeTriggerGuestNudge();
+          } else {
+            scheduleCloudSave();
+          }
         }
 
         function formatScore(num) {
@@ -5296,29 +6118,70 @@
 
         let burstQueue = [];
         let burstPlaying = false;
+        let currentBurstTrophy = null;
+        let burstTimerMain = null;
+        let burstTimerEnd = null;
+
+        async function shareTextOrUrl(title, text, url, feedbackBtn, originalLabel) {
+          if (navigator.share) {
+            try {
+              await navigator.share({ title, text, url });
+              return;
+            } catch (_) {}
+          }
+          try {
+            await navigator.clipboard.writeText(`${text} ${url}`);
+            if (feedbackBtn) {
+              feedbackBtn.textContent = "Copied Link!";
+              setTimeout(() => {
+                feedbackBtn.textContent = originalLabel;
+              }, 1800);
+            }
+          } catch (_) {
+            openShareModal(title, text, url);
+          }
+        }
+
+        function openShareModal(customTitle, customSub, customUrl) {
+          const active = viewingProfile || currentUser;
+          const shareUrl = customUrl || getProfileShareUrl();
+          const who = active ? active.displayName : "My";
+          const trophyCnt = Object.keys(profileData.trophies || {}).length;
+          shareModalTitle.textContent = customTitle || (active ? `Share ${who}'s Map` : "Share Your Map");
+          shareModalSub.textContent =
+            customSub ||
+            `${usaScoreLabel.textContent} USA • ${worldScoreLabel.textContent.split("(")[0].trim()} World • ${trophyCnt} Trophies`;
+          shareUrlInput.value = shareUrl;
+          shareFeedback.textContent = "";
+          shareBackdrop.hidden = false;
+        }
 
         function playNextBurst() {
           if (burstPlaying || burstQueue.length === 0) return;
           burstPlaying = true;
           const trophy = burstQueue.shift();
+          currentBurstTrophy = trophy;
 
           burstIcon.innerHTML = getTrophySvg(trophy, 74);
           burstTitle.textContent = trophy.name;
           burstSub.textContent = trophy.desc;
+          burstShareBtn.textContent = "↗ Share Trophy";
           trophyUnlockBurst.style.setProperty("--trophy-glow", trophy.glow);
           trophyUnlockBurst.classList.remove("explode-in", "nestle-up");
           void trophyUnlockBurst.offsetWidth;
           trophyUnlockBurst.classList.add("explode-in");
 
-          setTimeout(() => {
+          clearTimeout(burstTimerMain);
+          clearTimeout(burstTimerEnd);
+          burstTimerMain = setTimeout(() => {
             trophyUnlockBurst.classList.remove("explode-in");
             trophyUnlockBurst.classList.add("nestle-up");
-            setTimeout(() => {
+            burstTimerEnd = setTimeout(() => {
               trophyUnlockBurst.classList.remove("nestle-up");
               burstPlaying = false;
               playNextBurst();
             }, 680);
-          }, 2100);
+          }, 2600);
         }
 
         function renderTrophyShelf(newlyUnlockedIds = new Set()) {
@@ -5347,11 +6210,12 @@
 
           const earnedHtml = earnedList
             .map(
-              (m) => `<button type="button" class="case-card" data-trophy-id="${m.id}" style="--trophy-glow:${m.glow}">
+              (m) => `<div class="case-card" data-trophy-id="${m.id}" role="button" tabindex="0" style="--trophy-glow:${m.glow}">
                 ${getTrophySvg(m, 48)}
                 <span class="case-card-name">${m.name}</span>
                 <span class="case-card-cat">${m.category}</span>
-              </button>`
+                <button type="button" class="case-share-mini" data-share-trophy="${m.id}">↗ Share</button>
+              </div>`
             )
             .join("");
 
@@ -5467,10 +6331,52 @@
         });
 
         trophyCaseGrid.addEventListener("click", (e) => {
-          const card = e.target.closest("button.case-card[data-trophy-id]");
+          const shareBtn = e.target.closest("[data-share-trophy]");
+          if (shareBtn) {
+            e.stopPropagation();
+            const t = MILESTONES.find((m) => m.id === shareBtn.dataset.shareTrophy);
+            if (t) {
+              const active = viewingProfile || currentUser;
+              const who = active ? active.displayName : "I";
+              shareTextOrUrl(
+                `${t.name} — Map Attack`,
+                `${who} unlocked the "${t.name}" trophy on Map Attack! 🏆`,
+                getProfileShareUrl(),
+                shareBtn,
+                "↗ Share"
+              );
+            }
+            return;
+          }
+          const card = e.target.closest(".case-card[data-trophy-id]");
           if (!card) return;
           const found = MILESTONES.find((m) => m.id === card.dataset.trophyId);
           if (found) openTrophyModal(found);
+        });
+
+        tcShareAllBtn.addEventListener("click", () => {
+          const active = viewingProfile || currentUser;
+          const who = active ? active.displayName : "I";
+          const count = Object.keys(profileData.trophies || {}).length;
+          shareTextOrUrl(
+            `${who}'s Map Attack Trophies`,
+            `${who} has unlocked ${count} / ${MILESTONES.length} trophies on Map Attack! 🏆`,
+            getProfileShareUrl(),
+            tcShareAllBtn,
+            "Share Trophies"
+          );
+        });
+
+        burstShareBtn.addEventListener("click", () => {
+          if (!currentBurstTrophy) return;
+          const who = currentUser ? currentUser.displayName : "I";
+          shareTextOrUrl(
+            `${currentBurstTrophy.name} — Map Attack`,
+            `${who} just unlocked "${currentBurstTrophy.name}" on Map Attack! 🏆`,
+            getProfileShareUrl(),
+            burstShareBtn,
+            "↗ Share Trophy"
+          );
         });
 
         tcCloseBtn.addEventListener("click", () => {
@@ -5509,25 +6415,67 @@
 
         tvShareBtn.addEventListener("click", async () => {
           if (!currentModalTrophy) return;
-          const who = currentUser ? currentUser.displayName : "I";
+          const active = viewingProfile || currentUser;
+          const who = active ? active.displayName : "I";
           const shareText = `${who} unlocked the "${currentModalTrophy.name}" trophy on Map Attack! 🏆`;
+          await shareTextOrUrl(
+            `${currentModalTrophy.name} — Map Attack`,
+            shareText,
+            getProfileShareUrl(),
+            tvShareBtn,
+            "Share Trophy"
+          );
+        });
+
+        desktopShareBtn.addEventListener("click", () => openShareModal());
+        mobileShareBtn.addEventListener("click", () => openShareModal());
+        shareCloseBtn.addEventListener("click", () => {
+          shareBackdrop.hidden = true;
+        });
+        shareCopyBtn.addEventListener("click", async () => {
+          try {
+            await navigator.clipboard.writeText(shareUrlInput.value);
+            shareFeedback.textContent = "Copied your custom Map Attack link!";
+          } catch (_) {
+            shareUrlInput.select();
+          }
+        });
+        shareNativeBtn.addEventListener("click", async () => {
+          const active = viewingProfile || currentUser;
+          const who = active ? active.displayName : "My";
+          const text = `Check out ${who}'s Map Attack travel map!`;
           if (navigator.share) {
             try {
               await navigator.share({
-                title: `${currentModalTrophy.name} — Map Attack`,
-                text: shareText,
-                url: "https://flynewwings.me/map"
+                title: "Map Attack",
+                text,
+                url: shareUrlInput.value
               });
               return;
             } catch (_) {}
           }
           try {
-            await navigator.clipboard.writeText(`${shareText} https://flynewwings.me/map`);
-            tvShareBtn.textContent = "Copied Link!";
-            setTimeout(() => {
-              tvShareBtn.textContent = "Share Trophy";
-            }, 1800);
+            await navigator.clipboard.writeText(`${text} ${shareUrlInput.value}`);
+            shareFeedback.textContent = "Copied share text & link!";
           } catch (_) {}
+        });
+
+        viewBackMineBtn.addEventListener("click", async () => {
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete("u");
+            url.searchParams.delete("map");
+            window.history.replaceState({}, "", url.pathname + url.search);
+          } catch (_) {}
+          viewingProfile = null;
+          try {
+            const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
+            if (saved && saved.displayName) {
+              await loadOrCreateProfile(saved.displayName, { forceKey: saved.key });
+              return;
+            }
+          } catch (_) {}
+          loadGuestDraftIntoState();
         });
 
         function updateAllUI() {
@@ -5666,23 +6614,130 @@
           }
         });
 
-        function openLoginModal() {
+        function updateSetupUrlPreview() {
+          const handle = buildHandleFromName(setupNameInput.value || (currentUser && currentUser.displayName));
+          setupUrlPreview.textContent = `flynewwings.me/map?u=${handle}`;
+        }
+
+        function updateSetupAvatarPreview() {
+          setAvatarSlot(setupAvatarImg, setupAvatarInit, pendingSetupPhotoUrl, setupNameInput.value || "?");
+        }
+
+        function openSetupOrProfileModal() {
           loginError.textContent = "";
           confirmError.textContent = "";
           singleError.textContent = "";
+          setupError.textContent = "";
+          mergeStatusText.textContent = "Preserves all your old states, countries, trophies & pins.";
+          mergeOldInput.value = "";
+          pendingMergeSource = null;
+
+          loginStepEntry.hidden = true;
+          loginStepConfirm.hidden = true;
+          loginStepConfirmSingle.hidden = true;
+          loginStepLinkGoogle.hidden = true;
+          loginStepSetup.hidden = false;
+
+          if (pendingGoogleUser) {
+            setupHeading.textContent = "Claim & Finish Profile";
+            setupNameInput.value = pendingGoogleUser.displayName || "";
+            pendingSetupPhotoUrl = pendingGoogleUser.photoURL || "";
+            setupLinkGoogleBtn.hidden = true;
+            setupSignOutBtn.hidden = true;
+            setupSaveBtn.style.gridColumn = "span 2";
+            setupSaveBtn.textContent = "Claim Map & Save";
+          } else if (currentUser) {
+            setupHeading.textContent = "My Profile";
+            setupNameInput.value = currentUser.displayName || "";
+            pendingSetupPhotoUrl = profileData.photoUrl || currentUser.photoUrl || "";
+            setupLinkGoogleBtn.hidden = Boolean(profileData.uid || currentUser.uid);
+            setupSignOutBtn.hidden = false;
+            setupSaveBtn.style.gridColumn = "auto";
+            setupSaveBtn.textContent = "Save Changes";
+          }
+          updateSetupAvatarPreview();
+          updateSetupUrlPreview();
+          loginBackdrop.hidden = false;
+        }
+
+        function openLinkGooglePrompt({ name, key, exists, data, fromCurrentUser = false }) {
+          pendingLinkProfile = { name, key, exists, data, fromCurrentUser };
+          linkGoogleError.textContent = "";
+          loginStepEntry.hidden = true;
+          loginStepConfirm.hidden = true;
+          loginStepConfirmSingle.hidden = true;
+          loginStepSetup.hidden = true;
+          loginStepLinkGoogle.hidden = false;
+
+          if (exists && data && data.uid) {
+            linkGoogleTitle.textContent = `Welcome Back, ${data.displayName || name}!`;
+            linkGooglePrompt.textContent =
+              "This map is linked to Google. Sign in with Google to open and save to it.";
+            linkGoogleBtnText.textContent = "Sign in with Google";
+            linkGoogleSkipBtn.hidden = true;
+          } else if (exists) {
+            const usCnt = Object.keys((data && data.states) || {}).length;
+            const wCnt = Object.keys((data && data.countries) || {}).length;
+            linkGoogleTitle.textContent = `Link "${(data && data.displayName) || name}" with Google`;
+            linkGooglePrompt.textContent = `We found your saved map (${usCnt} US states, ${wCnt} countries). Sign in with Google to link up so only you can edit it and keep your custom URL safe!`;
+            linkGoogleBtnText.textContent = "Sign in with Google & Link";
+            linkGoogleSkipBtn.hidden = false;
+            linkGoogleSkipBtn.textContent = fromCurrentUser ? "Later" : "Skip for Now";
+          } else {
+            linkGoogleTitle.textContent = `Sign in with Google to Save "${name}"`;
+            linkGooglePrompt.textContent =
+              "Link with Google in one tap so your progress, custom pins, and personal URL stay safely backed up.";
+            linkGoogleBtnText.textContent = "Sign in with Google & Create";
+            linkGoogleSkipBtn.hidden = false;
+            linkGoogleSkipBtn.textContent = "Skip for Now";
+          }
+          linkGoogleBackBtn.hidden = fromCurrentUser;
+          loginBackdrop.hidden = false;
+        }
+
+        function openLoginModal() {
+          if (currentUser && !viewingProfile && !pendingGoogleUser) {
+            openSetupOrProfileModal();
+            return;
+          }
+          loginError.textContent = "";
+          confirmError.textContent = "";
+          singleError.textContent = "";
+          setupError.textContent = "";
+          linkGoogleError.textContent = "";
           loginStepEntry.hidden = false;
           loginStepConfirm.hidden = true;
           loginStepConfirmSingle.hidden = true;
-          nameInput.value = currentUser ? currentUser.displayName : "";
+          loginStepLinkGoogle.hidden = true;
+          loginStepSetup.hidden = true;
+          nameInput.value = "";
           loginBackdrop.hidden = false;
           setTimeout(() => nameInput.focus(), 40);
         }
 
-        switchUserBtn.addEventListener("click", openLoginModal);
+        loginCloseX.addEventListener("click", () => {
+          pendingGoogleUser = null;
+          pendingLinkProfile = null;
+          loginBackdrop.hidden = true;
+        });
+
+        switchUserBtn.addEventListener("click", () => {
+          if (currentUser && !viewingProfile) {
+            openSetupOrProfileModal();
+          } else {
+            openLoginModal();
+          }
+        });
+        desktopAvatarBtn.addEventListener("click", openLoginModal);
+        mobileAvatarBtn.addEventListener("click", openLoginModal);
+        guestNudgeToast.addEventListener("click", () => {
+          guestNudgeToast.classList.remove("visible");
+          openLoginModal();
+        });
 
         // Lock Toggle & Desktop Unlock Popup
         lockToggleBtn.addEventListener("click", () => {
-          if (!currentUser) return;
+          if (viewingProfile) return;
           if (window.innerWidth > 768) {
             if (profileData.locked) {
               unlockBackdrop.hidden = false;
@@ -5784,32 +6839,45 @@
           tutorialBackdrop.hidden = true;
         });
 
-        function hideNoelToast() {
-          clearTimeout(noelToastTimer);
-          noelToastTimer = null;
-          noelToast.classList.remove("visible", "draining");
+        function mergeProfileSnapshots(base, incoming) {
+          const mergedStates = { ...(incoming.states || {}), ...(base.states || {}) };
+          const mergedCountries = { ...(incoming.countries || {}), ...(base.countries || {}) };
+          const mergedTrophies = { ...(incoming.trophies || {}), ...(base.trophies || {}) };
+          const pinSeen = new Set();
+          const mergedPins = [];
+          for (const p of [...(incoming.pins || []), ...(base.pins || [])]) {
+            const sig = `${p.cityLabel}|${Number(p.lat).toFixed(3)}|${Number(p.lng).toFixed(3)}`;
+            if (!pinSeen.has(sig)) {
+              pinSeen.add(sig);
+              mergedPins.push(p);
+            }
+          }
+          return {
+            states: mergedStates,
+            countries: mergedCountries,
+            trophies: mergedTrophies,
+            hometown: base.hometown || incoming.hometown || null,
+            pins: mergedPins.slice(0, 100),
+            theme: base.theme || incoming.theme || { ...DEFAULT_THEME },
+            vipNoel: Boolean(base.vipNoel || incoming.vipNoel)
+          };
         }
 
-        function showNoelToast(rawName) {
-          pendingNoelName = rawName || "Noel";
-          lastNoelToastTap = 0;
-          clearTimeout(noelToastTimer);
-          noelToast.classList.remove("visible", "draining");
-          // Force reflow so the sliding drain bar restarts cleanly every time
-          void noelToast.offsetWidth;
-          noelToast.classList.add("visible", "draining");
-          noelToastTimer = setTimeout(() => {
-            hideNoelToast();
-          }, 3200);
-        }
-
-        async function completeLogin(rawName, isNewAccount = false) {
+        async function completeLogin(rawName, isNewAccount = false, opts = {}) {
           if (nameInput) nameInput.blur();
           loginSubmitBtn.disabled = true;
           confirmYesBtn.disabled = true;
           loginSubmitBtn.textContent = "Loading…";
           try {
-            await loadOrCreateProfile(rawName);
+            const guestSnap = !currentUser && !viewingProfile ? { ...profileData } : null;
+            await loadOrCreateProfile(rawName, opts);
+            if (guestSnap && (Object.keys(guestSnap.states || {}).length > 0 || Object.keys(guestSnap.countries || {}).length > 0)) {
+              const combined = mergeProfileSnapshots(profileData, guestSnap);
+              Object.assign(profileData, combined);
+              scheduleCloudSave();
+              applyVipExperience();
+              updateAllUI();
+            }
             loginBackdrop.hidden = true;
             window.scrollTo(0, 0);
             if (isNewAccount) {
@@ -5821,20 +6889,278 @@
           } finally {
             loginSubmitBtn.disabled = false;
             confirmYesBtn.disabled = false;
-            loginSubmitBtn.textContent = "Open My Map";
+            loginSubmitBtn.textContent = "Continue with Name";
           }
         }
 
-        noelToast.addEventListener("pointerup", (e) => {
-          e.preventDefault();
-          if (!noelToast.classList.contains("visible")) return;
-          const now = performance.now();
-          if (now - lastNoelToastTap <= 450) {
-            lastNoelToastTap = 0;
-            hideNoelToast();
-            completeLogin(pendingNoelName, false);
+        async function handleGoogleAuthenticatedUser(gUser, targetOverride = null) {
+          const linkTarget = targetOverride || pendingLinkProfile;
+          pendingLinkProfile = null;
+
+          // If user came from linking a specific legacy/typed profile (e.g. "Noel" or an unlinked existing account)
+          if (linkTarget && linkTarget.exists && linkTarget.key) {
+            const existingRaw = linkTarget.data || (await loadProfileRawByKey(linkTarget.key));
+            if (!existingRaw || !existingRaw.uid || existingRaw.uid === gUser.uid) {
+              const displayName = (existingRaw && existingRaw.displayName) || linkTarget.name;
+              await completeLogin(displayName, false, {
+                forceKey: linkTarget.key,
+                uid: gUser.uid,
+                photoUrl: (existingRaw && existingRaw.photoUrl) || gUser.photoURL || ""
+              });
+              profileData.uid = gUser.uid;
+              if (!profileData.photoUrl && gUser.photoURL) profileData.photoUrl = gUser.photoURL;
+              currentUser.uid = gUser.uid;
+              currentUser.photoUrl = profileData.photoUrl;
+              scheduleCloudSave();
+              updateHeaderIdentityUI();
+              return;
+            }
+          }
+
+          // 1) Check if uid is already linked to a profile key
+          try {
+            const linkRes = await fetch(
+              `${FIREBASE_BASE}/uid_links/${encodeURIComponent(gUser.uid)}.json`
+            );
+            if (linkRes.ok) {
+              const linkObj = await linkRes.json();
+              if (linkObj && linkObj.profileKey) {
+                await completeLogin(gUser.displayName || linkObj.profileKey, false, {
+                  forceKey: linkObj.profileKey,
+                  uid: gUser.uid,
+                  photoUrl: gUser.photoURL || ""
+                });
+                return;
+              }
+            }
+          } catch (_) {}
+
+          // 2) New Google sign-in: pre-fill typed name if provided & open setup/merge
+          pendingGoogleUser = {
+            ...gUser,
+            displayName: (linkTarget && linkTarget.name) || gUser.displayName || ""
+          };
+          openSetupOrProfileModal();
+        }
+
+        async function runGooglePopupForTarget(errEl, btnEl, targetInfo = null) {
+          errEl.textContent = "";
+          if (!window.MapAttackAuth || !window.MapAttackAuth.isConfigured()) {
+            errEl.textContent = "Google Sign-In is not configured.";
+            return;
+          }
+          if (targetInfo) {
+            try {
+              sessionStorage.setItem(REDIRECT_TARGET_KEY, JSON.stringify(targetInfo));
+            } catch (_) {}
           } else {
-            lastNoelToastTap = now;
+            try {
+              sessionStorage.removeItem(REDIRECT_TARGET_KEY);
+            } catch (_) {}
+          }
+          btnEl.disabled = true;
+          try {
+            const gUser = await window.MapAttackAuth.signInWithGoogle();
+            if (!gUser) return;
+            try {
+              sessionStorage.removeItem(REDIRECT_TARGET_KEY);
+            } catch (_) {}
+            await handleGoogleAuthenticatedUser(gUser, targetInfo);
+          } catch (err) {
+            const code = err && err.code;
+            if (code === "auth/operation-not-supported-in-this-environment") {
+              errEl.textContent =
+                "Google Sign-In requires an http(s) URL (like flynewwings.me/map), not a local file:// path.";
+            } else if (code === "auth/unauthorized-domain") {
+              errEl.textContent =
+                "Add this domain to Firebase Console → Authentication → Settings → Authorized domains.";
+            } else if (code === "auth/configuration-not-found") {
+              errEl.textContent =
+                "Enable Google in Firebase Console → Authentication → Sign-in method.";
+            } else if (code !== "auth/popup-closed-by-user") {
+              errEl.textContent = (err && err.message) || "Google sign-in failed.";
+            }
+          } finally {
+            btnEl.disabled = false;
+          }
+        }
+
+        googleSignInBtn.addEventListener("click", () => {
+          runGooglePopupForTarget(loginError, googleSignInBtn, null);
+        });
+
+        linkGoogleGoBtn.addEventListener("click", () => {
+          runGooglePopupForTarget(linkGoogleError, linkGoogleGoBtn, pendingLinkProfile);
+        });
+
+        setupLinkGoogleBtn.addEventListener("click", () => {
+          const target = currentUser
+            ? {
+                name: currentUser.displayName,
+                key: currentUser.key,
+                exists: true,
+                data: profileData
+              }
+            : null;
+          runGooglePopupForTarget(setupError, setupLinkGoogleBtn, target);
+        });
+
+        linkGoogleBackBtn.addEventListener("click", () => {
+          linkGoogleError.textContent = "";
+          pendingLinkProfile = null;
+          loginStepLinkGoogle.hidden = true;
+          loginStepEntry.hidden = false;
+          setTimeout(() => nameInput.focus(), 40);
+        });
+
+        linkGoogleSkipBtn.addEventListener("click", async () => {
+          const target = pendingLinkProfile;
+          pendingLinkProfile = null;
+          if (!target || target.fromCurrentUser) {
+            loginBackdrop.hidden = true;
+            return;
+          }
+          if (target.exists) {
+            await completeLogin(target.name, false, { forceKey: target.key });
+          } else {
+            pendingNewName = target.name;
+            if (!/\s/.test(pendingNewName.trim())) {
+              singlePromptText.textContent = `Are you sure? Using just "${pendingNewName}" without a last name might collide if a friend shares your name.`;
+              loginStepLinkGoogle.hidden = true;
+              loginStepConfirmSingle.hidden = false;
+              return;
+            }
+            await completeLogin(pendingNewName, true);
+          }
+        });
+
+        setupNameInput.addEventListener("input", updateSetupUrlPreview);
+
+        profilePhotoInput.addEventListener("change", async (e) => {
+          const file = e.target.files && e.target.files[0];
+          profilePhotoInput.value = "";
+          if (!file) return;
+          try {
+            const bmp = await createImageBitmap(file);
+            const canvas = document.createElement("canvas");
+            canvas.width = 160;
+            canvas.height = 160;
+            const ctx = canvas.getContext("2d");
+            const scale = Math.max(160 / bmp.width, 160 / bmp.height);
+            const dw = bmp.width * scale;
+            const dh = bmp.height * scale;
+            ctx.drawImage(bmp, (160 - dw) / 2, (160 - dh) / 2, dw, dh);
+            if (bmp.close) bmp.close();
+            pendingSetupPhotoUrl = canvas.toDataURL("image/jpeg", 0.85);
+            updateSetupAvatarPreview();
+          } catch (_) {
+            setupError.textContent = "Could not load that image.";
+          }
+        });
+
+        mergeCheckBtn.addEventListener("click", async () => {
+          setupError.textContent = "";
+          const raw = mergeOldInput.value.trim();
+          const oldKey = normalizeUserKey(raw);
+          if (!oldKey) {
+            mergeStatusText.textContent = "Type the old account's name first (e.g. Noel).";
+            return;
+          }
+          mergeCheckBtn.disabled = true;
+          mergeStatusText.textContent = "Checking old profile…";
+          try {
+            const oldData = await loadProfileRawByKey(oldKey);
+            if (!oldData) {
+              pendingMergeSource = null;
+              mergeStatusText.textContent = `No existing account found for "${raw}".`;
+              return;
+            }
+            pendingMergeSource = { key: oldKey, data: oldData };
+            const usCnt = Object.keys(oldData.states || {}).length;
+            const wCnt = Object.keys(oldData.countries || {}).length;
+            const tCnt = Object.keys(oldData.trophies || {}).length;
+            mergeStatusText.textContent = `Ready to merge "${oldData.displayName || raw}": ${usCnt} US states, ${wCnt} countries, ${tCnt} trophies.`;
+          } catch (_) {
+            mergeStatusText.textContent = "Could not check account right now.";
+          } finally {
+            mergeCheckBtn.disabled = false;
+          }
+        });
+
+        setupSignOutBtn.addEventListener("click", async () => {
+          if (window.MapAttackAuth && window.MapAttackAuth.signOutUser) {
+            await window.MapAttackAuth.signOutUser().catch(() => {});
+          }
+          try {
+            localStorage.removeItem(LOCAL_USER_KEY);
+          } catch (_) {}
+          pendingGoogleUser = null;
+          loginBackdrop.hidden = true;
+          loadGuestDraftIntoState();
+        });
+
+        setupSaveBtn.addEventListener("click", async () => {
+          setupError.textContent = "";
+          const cleanName = setupNameInput.value.trim();
+          if (!cleanName) {
+            setupError.textContent = "Please enter your name (e.g. Noel or Mitch Daniel).";
+            return;
+          }
+          setupSaveBtn.disabled = true;
+          try {
+            const mergeKey = pendingMergeSource ? pendingMergeSource.key : null;
+            const isLegacyNoel = mergeKey === "noel" || normalizeUserKey(cleanName) === "noel";
+            if (pendingGoogleUser) {
+              const g = pendingGoogleUser;
+              pendingGoogleUser = null;
+              const guestSnap = !currentUser ? { ...profileData } : null;
+              const targetKey = mergeKey || normalizeUserKey(cleanName);
+              await loadOrCreateProfile(cleanName, {
+                forceKey: targetKey,
+                uid: g.uid,
+                photoUrl: pendingSetupPhotoUrl || g.photoURL || ""
+              });
+              if (pendingMergeSource) {
+                const combined = mergeProfileSnapshots(profileData, pendingMergeSource.data);
+                Object.assign(profileData, combined);
+              }
+              if (guestSnap) {
+                const combined2 = mergeProfileSnapshots(profileData, guestSnap);
+                Object.assign(profileData, combined2);
+              }
+              profileData.displayName = cleanName;
+              profileData.handle = buildHandleFromName(cleanName);
+              profileData.photoUrl = pendingSetupPhotoUrl || profileData.photoUrl;
+              profileData.uid = g.uid;
+              if (isLegacyNoel) profileData.vipNoel = true;
+              currentUser.displayName = cleanName;
+              currentUser.handle = profileData.handle;
+              currentUser.photoUrl = profileData.photoUrl;
+              currentUser.uid = g.uid;
+            } else if (currentUser) {
+              if (pendingMergeSource) {
+                const combined = mergeProfileSnapshots(profileData, pendingMergeSource.data);
+                Object.assign(profileData, combined);
+                if (isLegacyNoel) profileData.vipNoel = true;
+              }
+              profileData.displayName = cleanName;
+              profileData.handle = buildHandleFromName(cleanName);
+              profileData.photoUrl = pendingSetupPhotoUrl || "";
+              currentUser.displayName = cleanName;
+              currentUser.handle = profileData.handle;
+              currentUser.photoUrl = profileData.photoUrl;
+              try {
+                localStorage.setItem(LOCAL_USER_KEY, JSON.stringify(currentUser));
+              } catch (_) {}
+            }
+            scheduleCloudSave();
+            applyVipExperience();
+            updateAllUI();
+            loginBackdrop.hidden = true;
+          } catch (err) {
+            setupError.textContent = (err && err.message) || "Could not save profile.";
+          } finally {
+            setupSaveBtn.disabled = false;
           }
         });
 
@@ -5885,27 +7211,24 @@
             loginError.textContent = "Please enter your name.";
             return;
           }
-          if (normalizeUserKey(raw) === "noel") {
-            showNoelToast(raw);
-            return;
-          }
           loginSubmitBtn.disabled = true;
           loginSubmitBtn.textContent = "Checking…";
           try {
-            const exists = await checkProfileExists(raw);
-            if (exists) {
-              await completeLogin(raw, false);
-            } else {
-              pendingNewName = raw;
-              confirmPromptText.textContent = `Hey ${raw}, we don't have an account for you, should we whip one up?`;
-              loginStepEntry.hidden = true;
-              loginStepConfirm.hidden = false;
-            }
+            const key = normalizeUserKey(raw);
+            const existingData = key ? await loadProfileRawByKey(key) : null;
+            const exists = Boolean(existingData) || (await checkProfileExists(raw));
+            openLinkGooglePrompt({
+              name: raw,
+              key,
+              exists,
+              data: existingData,
+              fromCurrentUser: false
+            });
           } catch (err) {
             loginError.textContent = err.message || "Could not check account.";
           } finally {
             loginSubmitBtn.disabled = false;
-            loginSubmitBtn.textContent = "Open My Map";
+            loginSubmitBtn.textContent = "Continue with Name";
           }
         });
 
@@ -6318,6 +7641,10 @@
         });
 
         htSaveBtn.addEventListener("click", () => {
+          if (!currentUser || viewingProfile) {
+            htError.textContent = "Log in or Sign Up first to place pins on your map.";
+            return;
+          }
           htError.textContent = "";
           if (!Number.isFinite(htDraft.lat) || !Number.isFinite(htDraft.lng)) {
             htError.textContent = "Search and select a city first.";
@@ -6367,20 +7694,149 @@
           }
         });
 
-        // Boot: restore saved user if present, otherwise prompt name login
+        // Boot: check Google redirect result -> ?u= custom profile link -> saved session -> Guest Mode
         (async function init() {
           await loadMapData();
+
+          if (window.MapAttackAuth && typeof window.MapAttackAuth.checkRedirectUser === "function") {
+            try {
+              const redirectUser = await window.MapAttackAuth.checkRedirectUser();
+              if (redirectUser) {
+                let target = null;
+                try {
+                  target = JSON.parse(sessionStorage.getItem(REDIRECT_TARGET_KEY) || "null");
+                  sessionStorage.removeItem(REDIRECT_TARGET_KEY);
+                } catch (_) {}
+                await handleGoogleAuthenticatedUser(redirectUser, target);
+                return;
+              }
+            } catch (_) {}
+          }
+
+          const params = new URLSearchParams(window.location.search);
+          const urlUser = params.get("u") || params.get("map");
+          if (urlUser) {
+            try {
+              const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
+              const requestedKey = normalizeUserKey(urlUser);
+              if (
+                saved &&
+                saved.displayName &&
+                (saved.key === requestedKey || normalizeUserKey(saved.handle || "") === requestedKey)
+              ) {
+                await loadOrCreateProfile(saved.displayName, { forceKey: saved.key });
+                if (!profileData.uid) {
+                  openLinkGooglePrompt({
+                    name: profileData.displayName || saved.displayName,
+                    key: currentUser.key,
+                    exists: true,
+                    data: profileData,
+                    fromCurrentUser: true
+                  });
+                }
+                return;
+              }
+              const loadedView = await openViewOnlyProfile(urlUser);
+              if (loadedView) {
+                if (saved && saved.displayName) {
+                  currentUser = saved;
+                  updateHeaderIdentityUI();
+                }
+                return;
+              }
+            } catch (_) {}
+          }
+
           try {
             const saved = JSON.parse(localStorage.getItem(LOCAL_USER_KEY) || "null");
             if (saved && saved.displayName) {
-              loginBackdrop.hidden = true;
-              await loadOrCreateProfile(saved.displayName);
+              await loadOrCreateProfile(saved.displayName, { forceKey: saved.key });
+              if (!profileData.uid) {
+                openLinkGooglePrompt({
+                  name: profileData.displayName || saved.displayName,
+                  key: currentUser.key,
+                  exists: true,
+                  data: profileData,
+                  fromCurrentUser: true
+                });
+              }
               return;
             }
           } catch (_) {}
-          openLoginModal();
+
+          // Launch directly into Guest Mode without blocking on a login screen
+          loadGuestDraftIntoState();
         })();
       })();
+    </script>
+
+    <!-- Firebase Auth (Google Sign-In) Integration -->
+    <script type="module">
+      const cfg = window.MAP_ATTACK_FIREBASE_CONFIG || {};
+      let authInstance = null;
+      let GoogleProviderClass = null;
+
+      async function ensureFirebaseAuth() {
+        if (!cfg.apiKey) return null;
+        if (authInstance) return authInstance;
+        const [{ initializeApp }, authMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js")
+        ]);
+        const app = initializeApp(cfg);
+        authInstance = authMod.getAuth(app);
+        GoogleProviderClass = authMod.GoogleAuthProvider;
+        authInstance._signInWithPopup = authMod.signInWithPopup;
+        authInstance._signInWithRedirect = authMod.signInWithRedirect;
+        authInstance._getRedirectResult = authMod.getRedirectResult;
+        authInstance._signOut = authMod.signOut;
+        return authInstance;
+      }
+
+      function mapAuthUser(u) {
+        return u
+          ? { uid: u.uid, displayName: u.displayName || "", photoURL: u.photoURL || "", email: u.email || "" }
+          : null;
+      }
+
+      window.MapAttackAuth = {
+        isConfigured() {
+          return Boolean(cfg.apiKey);
+        },
+        async checkRedirectUser() {
+          const auth = await ensureFirebaseAuth();
+          if (!auth || !auth._getRedirectResult) return null;
+          const res = await auth._getRedirectResult(auth);
+          return res && res.user ? mapAuthUser(res.user) : null;
+        },
+        async signInWithGoogle() {
+          const auth = await ensureFirebaseAuth();
+          if (!auth) throw new Error("Firebase apiKey not configured yet.");
+          const provider = new GoogleProviderClass();
+          provider.setCustomParameters({ prompt: "select_account" });
+          try {
+            const cred = await auth._signInWithPopup(auth, provider);
+            return mapAuthUser(cred && cred.user);
+          } catch (err) {
+            if (err && err.code === "auth/popup-blocked") {
+              await auth._signInWithRedirect(auth, provider);
+              return null;
+            }
+            throw err;
+          }
+        },
+        async getIdToken() {
+          const auth = await ensureFirebaseAuth();
+          if (!auth || !auth.currentUser) return "";
+          return auth.currentUser.getIdToken();
+        },
+        async signOutUser() {
+          const auth = await ensureFirebaseAuth();
+          if (auth && auth._signOut) {
+            await auth._signOut(auth);
+          }
+        }
+      };
     </script>
 
     <!-- Background Removal Software (from removal.html) -->
