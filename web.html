@@ -81,63 +81,62 @@
         overflow: hidden;
       }
 
-      /* Low-Opacity Floating Gradient Bubbles */
+      /* Low-Opacity Floating Gradient Bubbles (zero blur shader cost) */
       .ambient-bubble {
         position: absolute;
         border-radius: 50%;
         pointer-events: none;
-        filter: blur(85px);
         will-change: transform;
-        opacity: 0.11;
+        opacity: 0.14;
       }
 
       .ab-1 {
-        width: 580px;
-        height: 580px;
-        top: -14%;
-        left: 6%;
-        background: radial-gradient(circle, #65bdf1 0%, transparent 72%);
-        animation: floatBubble1 24s infinite ease-in-out;
+        width: 680px;
+        height: 680px;
+        top: -16%;
+        left: 4%;
+        background: radial-gradient(circle, rgba(101, 189, 241, 0.9) 0%, rgba(101, 189, 241, 0.24) 36%, transparent 70%);
+        animation: floatBubble1 28s infinite ease-in-out;
       }
 
       .ab-2 {
-        width: 620px;
-        height: 620px;
-        top: 22%;
-        right: -10%;
-        background: radial-gradient(circle, #8a38f5 0%, transparent 72%);
-        opacity: 0.095;
-        animation: floatBubble2 29s infinite ease-in-out;
+        width: 720px;
+        height: 720px;
+        top: 18%;
+        right: -12%;
+        background: radial-gradient(circle, rgba(138, 56, 245, 0.85) 0%, rgba(138, 56, 245, 0.22) 36%, transparent 70%);
+        opacity: 0.12;
+        animation: floatBubble2 34s infinite ease-in-out;
       }
 
       .ab-3 {
-        width: 500px;
-        height: 500px;
-        bottom: -14%;
-        left: 18%;
-        background: radial-gradient(circle, #38bdf8 0%, transparent 72%);
-        opacity: 0.085;
-        animation: floatBubble3 26s infinite ease-in-out;
+        width: 600px;
+        height: 600px;
+        bottom: -16%;
+        left: 16%;
+        background: radial-gradient(circle, rgba(56, 189, 248, 0.85) 0%, rgba(56, 189, 248, 0.2) 36%, transparent 70%);
+        opacity: 0.11;
+        animation: floatBubble3 30s infinite ease-in-out;
       }
 
       .ab-4 {
-        width: 460px;
-        height: 460px;
-        bottom: 12%;
-        right: 22%;
-        background: radial-gradient(circle, #a855f7 0%, transparent 72%);
-        opacity: 0.08;
-        animation: floatBubble4 32s infinite ease-in-out;
+        width: 560px;
+        height: 560px;
+        bottom: 10%;
+        right: 20%;
+        background: radial-gradient(circle, rgba(168, 85, 247, 0.8) 0%, rgba(168, 85, 247, 0.2) 36%, transparent 70%);
+        opacity: 0.1;
+        animation: floatBubble4 36s infinite ease-in-out;
       }
 
       .ab-5 {
-        width: 420px;
-        height: 420px;
-        top: 40%;
-        left: -8%;
-        background: radial-gradient(circle, #2dd4bf 0%, transparent 72%);
-        opacity: 0.07;
-        animation: floatBubble2 34s infinite reverse ease-in-out;
+        width: 520px;
+        height: 520px;
+        top: 38%;
+        left: -10%;
+        background: radial-gradient(circle, rgba(45, 212, 191, 0.78) 0%, rgba(45, 212, 191, 0.18) 36%, transparent 70%);
+        opacity: 0.095;
+        animation: floatBubble2 38s infinite reverse ease-in-out;
       }
 
       @keyframes floatBubble1 {
@@ -178,7 +177,7 @@
         }
       }
 
-      /* World-Synced Scrolling Fine Noise Overlay */
+      /* World-Synced Scrolling Fine Noise Overlay (normal blend avoids full-frame readback) */
       .noise-layer {
         position: fixed;
         top: -256px;
@@ -187,8 +186,7 @@
         height: calc(100vh + 512px);
         z-index: 2;
         pointer-events: none;
-        opacity: 0.13;
-        mix-blend-mode: overlay;
+        opacity: 0.09;
         background-repeat: repeat;
         will-change: transform;
       }
@@ -343,8 +341,8 @@
       .glass-pill {
         pointer-events: auto;
         background: var(--glass);
-        backdrop-filter: blur(18px) saturate(145%);
-        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         border: 1px solid var(--border);
         border-radius: 999px;
         box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -352,6 +350,37 @@
           transform 0.28s var(--spring-ease),
           opacity 0.24s ease;
         will-change: transform, opacity;
+      }
+
+      .fps-pill {
+        height: 40px;
+        padding: 0 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 12px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--text);
+      }
+
+      .fps-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--saved);
+        box-shadow: 0 0 8px var(--saved);
+      }
+
+      .fps-pill.fps-warn .fps-dot {
+        background: var(--warn);
+        box-shadow: 0 0 8px var(--warn);
+      }
+
+      .fps-pill.fps-low .fps-dot {
+        background: var(--danger);
+        box-shadow: 0 0 8px var(--danger);
       }
 
       .brand-pill {
@@ -418,8 +447,8 @@
         appearance: none;
         border: 1px solid var(--border);
         background: var(--glass);
-        backdrop-filter: blur(18px) saturate(145%);
-        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         color: var(--text);
         border-radius: 999px;
         height: 40px;
@@ -1681,6 +1710,11 @@
         </div>
 
         <div class="top-actions">
+          <div class="glass-pill fps-pill" id="fpsPill" title="Live Frame Rate">
+            <span class="fps-dot"></span>
+            <span id="fpsValue">60 FPS</span>
+          </div>
+
           <button
             type="button"
             class="mag-btn"
@@ -2183,8 +2217,10 @@
         // 2. DOM References
         // ============================================================
         const canvas = document.getElementById("webCanvas");
-        const ctx = canvas.getContext("2d");
+        const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true });
         const noiseLayer = document.getElementById("noiseLayer");
+        const fpsPill = document.getElementById("fpsPill");
+        const fpsValue = document.getElementById("fpsValue");
         const customCursor = document.getElementById("customCursor");
         const statsLabel = document.getElementById("statsLabel");
         const zoomReadout = document.getElementById("zoomReadout");
@@ -2365,6 +2401,14 @@
         let focusedUntil = 0;
         let lastMouseWorld = null;
         let nodeAffiliations = new Map(); // nodeId -> Array<{ key, color, cx, cy, label }>
+        let cachedLinkMidAuras = [];
+        let circlesDirty = true;
+        let lastCircleComputeMs = 0;
+        let lastNoiseTx = NaN;
+        let lastNoiseTy = NaN;
+        let lastZoomText = "";
+        const auraSpriteCache = new Map();
+        let chainSpriteCache = null;
         const undoStack = [];
         let lastComparableSnapshot = "";
 
@@ -2409,7 +2453,8 @@
         function initAmbientMotes() {
           ambientMotes.length = 0;
           const colors = ["#65bdf1", "#8a38f5", "#2dd4bf", "#f43f5e", "#e2e8f0"];
-          for (let i = 0; i < 64; i++) {
+          for (let i = 0; i < 42; i++) {
+            const rgb = hexToRgb(colors[i % colors.length]);
             ambientMotes.push({
               x: (Math.random() - 0.5) * 2600,
               y: (Math.random() - 0.5) * 2000,
@@ -2418,24 +2463,30 @@
               vy: (Math.random() - 0.5) * 8,
               phase: Math.random() * Math.PI * 2,
               alpha: 0.08 + Math.random() * 0.22,
-              color: colors[i % colors.length],
+              rgbStr: `${rgb.r}, ${rgb.g}, ${rgb.b}`,
             });
           }
         }
 
-        function drawAmbientMotes(timeSec) {
-          ctx.save();
-          for (const m of ambientMotes) {
+        function drawAmbientMotes(timeSec, viewBounds) {
+          for (let i = 0; i < ambientMotes.length; i++) {
+            const m = ambientMotes[i];
             const mx = m.x + Math.sin(timeSec * 0.28 + m.phase) * 26 + m.vx * timeSec * 0.15;
             const my = m.y + Math.cos(timeSec * 0.24 + m.phase * 1.3) * 26 + m.vy * timeSec * 0.15;
+            if (
+              mx < viewBounds.minX - 20 ||
+              mx > viewBounds.maxX + 20 ||
+              my < viewBounds.minY - 20 ||
+              my > viewBounds.maxY + 20
+            ) {
+              continue;
+            }
             const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 1.4 + m.phase);
-            const { r, g, b } = hexToRgb(m.color);
-            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(m.alpha * twinkle).toFixed(3)})`;
+            ctx.fillStyle = `rgba(${m.rgbStr}, ${(m.alpha * twinkle).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(mx, my, m.r, 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.restore();
         }
 
         function updateNoiseScroll() {
@@ -2443,7 +2494,11 @@
           const rawY = -cam.y * cam.zoom;
           const modX = ((rawX % 256) + 256) % 256;
           const modY = ((rawY % 256) + 256) % 256;
-          noiseLayer.style.transform = `translate3d(${modX.toFixed(2)}px, ${modY.toFixed(2)}px, 0)`;
+          if (Math.abs(modX - lastNoiseTx) > 0.2 || Math.abs(modY - lastNoiseTy) > 0.2) {
+            lastNoiseTx = modX;
+            lastNoiseTy = modY;
+            noiseLayer.style.transform = `translate3d(${modX.toFixed(1)}px, ${modY.toFixed(1)}px, 0)`;
+          }
         }
 
         // ============================================================
@@ -2663,23 +2718,36 @@
           }
         }
 
-        function getWeightedLinkScore(nodeId) {
-          let score = 0;
+        function recomputeNodeTargets() {
+          const scores = new Map();
           for (const l of links) {
-            if (l.a === nodeId || l.b === nodeId) {
-              const s = clampStrength(l.strength);
-              // Default strength-1 center tether adds gentle base; explicit/stronger links grow more
-              score += l.isAutoCenter && s === 1 && l.type === "friend" ? 0.45 : 0.65 + s * 0.25;
-            }
+            const s = clampStrength(l.strength);
+            const add = l.isAutoCenter && s === 1 && l.type === "friend" ? 0.45 : 0.65 + s * 0.25;
+            scores.set(l.a, (scores.get(l.a) || 0) + add);
+            scores.set(l.b, (scores.get(l.b) || 0) + add);
           }
-          return score;
+          for (const n of nodes) {
+            const score = scores.get(n.id) || 0;
+            const growth = 1 + Math.min(0.62, score * 0.062);
+            const base = n.isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS;
+            n._targetRadius = base * growth;
+            n._firstName = getFirstName(n.name);
+            ctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
+            n._pillW = ctx.measureText(n._firstName).width + 14;
+            n._initials =
+              (n.name || "")
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0].toUpperCase())
+                .join("") || "?";
+          }
         }
 
         function getTargetRadius(node) {
-          const score = getWeightedLinkScore(node.id);
-          const growth = 1 + Math.min(0.62, score * 0.062);
-          const base = node.isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS;
-          return base * growth;
+          if (Number.isFinite(node._targetRadius)) return node._targetRadius;
+          recomputeNodeTargets();
+          return node._targetRadius || (node.isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS);
         }
 
         function findLinkBetween(aId, bId) {
@@ -2770,6 +2838,8 @@
               ? parsed.circleConfigs
               : {};
           ensureCenterLinks();
+          recomputeNodeTargets();
+          circlesDirty = true;
         }
 
         function updateUndoButton() {
@@ -2806,6 +2876,8 @@
 
         function saveState(opts = {}) {
           ensureCenterLinks();
+          recomputeNodeTargets();
+          circlesDirty = true;
           const comparable = JSON.stringify(serializeGraphPayload(0));
           if (!opts.skipHistory && lastComparableSnapshot && comparable !== lastComparableSnapshot) {
             undoStack.push(lastComparableSnapshot);
@@ -3154,6 +3226,7 @@
           const nodeById = new Map(candidates.map((n) => [n.id, n]));
           const peerLinkedSet = new Set();
           const peerDegree = new Map();
+          const peerNeighbors = new Map();
           for (const l of links) {
             if (l.a !== "noel_center" && l.b !== "noel_center") {
               peerLinkedSet.add(`${l.a}|${l.b}`);
@@ -3161,7 +3234,56 @@
               const w = clampStrength(l.strength);
               peerDegree.set(l.a, (peerDegree.get(l.a) || 0) + w);
               peerDegree.set(l.b, (peerDegree.get(l.b) || 0) + w);
+              const na = nodeById.get(l.a);
+              const nb = nodeById.get(l.b);
+              if (na && nb) {
+                const nw = w * (l.type === "dating" ? 1.2 : 1);
+                if (!peerNeighbors.has(na.id)) peerNeighbors.set(na.id, []);
+                if (!peerNeighbors.has(nb.id)) peerNeighbors.set(nb.id, []);
+                peerNeighbors.get(na.id).push({ node: nb, weight: nw });
+                peerNeighbors.get(nb.id).push({ node: na, weight: nw });
+              }
             }
+          }
+
+          for (const m of candidates) {
+            const selfHex = getLocationColor(m.x, m.y);
+            const nbrs = peerNeighbors.get(m.id);
+            if (!nbrs || nbrs.length === 0) {
+              m._webColor = selfHex;
+              continue;
+            }
+            let sr = 0;
+            let sg = 0;
+            let sb = 0;
+            let sw = 0;
+            for (const entry of nbrs) {
+              const rgb = hexToRgb(getLocationColor(entry.node.x, entry.node.y));
+              sr += rgb.r * entry.weight;
+              sg += rgb.g * entry.weight;
+              sb += rgb.b * entry.weight;
+              sw += entry.weight;
+            }
+            const nbrHex = sw > 0 ? rgbToHex(sr / sw, sg / sw, sb / sw) : selfHex;
+            const mix = Math.min(0.62, 0.28 + nbrs.length * 0.08);
+            m._webColor = blendHex(selfHex, nbrHex, mix);
+          }
+
+          cachedLinkMidAuras = [];
+          for (const l of links) {
+            if (l.a === "noel_center" || l.b === "noel_center") continue;
+            const a = nodeById.get(l.a);
+            const b = nodeById.get(l.b);
+            if (!a || !b) continue;
+            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            if (d < 70 || d > 420) continue;
+            cachedLinkMidAuras.push({
+              a,
+              b,
+              color: blendHex(a._webColor || "#65bdf1", b._webColor || "#65bdf1", 0.5),
+              br: Math.max(76, Math.min(130, d * 0.45)),
+              alpha: 0.085 + clampStrength(l.strength) * 0.032,
+            });
           }
 
           const detected = [];
@@ -3370,6 +3492,8 @@
           }
 
           activeCircles = next;
+          circlesDirty = false;
+          lastCircleComputeMs = performance.now();
         }
 
         // ============================================================
@@ -3458,8 +3582,13 @@
 
             if (rp.radius >= rp.maxRadius) {
               ripples.splice(rIdx, 1);
+            } else {
+              circlesDirty = true;
             }
           }
+
+          const anyGroupDrag = interactMode === "dragging_node" && selectedIds.has(dragNodeId);
+          if (dragNodeId) circlesDirty = true;
 
           // Pairwise clean spacing repulsion
           for (let i = 0; i < nodes.length; i++) {
@@ -3468,25 +3597,23 @@
               const b = nodes[j];
               const dx = b.x - a.x;
               const dy = b.y - a.y;
+              const minDist = a.displayRadius + b.displayRadius + 46;
+              if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
               let dist = Math.hypot(dx, dy);
               if (dist < 0.01) dist = 0.01;
 
-              const minDist = a.displayRadius + b.displayRadius + 46;
               if (dist < minDist) {
-                if (
-                  interactMode === "dragging_node" &&
-                  selectedIds.has(a.id) &&
-                  selectedIds.has(b.id)
-                ) {
+                if (anyGroupDrag && selectedIds.has(a.id) && selectedIds.has(b.id)) {
                   continue;
                 }
+                circlesDirty = true;
                 const overlap = minDist - dist;
                 const nx = dx / dist;
                 const ny = dy / dist;
                 const force = overlap * 15;
 
-                const aLocked = a.isCenter || a.id === dragNodeId || (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(a.id));
-                const bLocked = b.isCenter || b.id === dragNodeId || (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(b.id));
+                const aLocked = a.isCenter || a.id === dragNodeId || (anyGroupDrag && selectedIds.has(a.id));
+                const bLocked = b.isCenter || b.id === dragNodeId || (anyGroupDrag && selectedIds.has(b.id));
 
                 if (!aLocked) {
                   a.vx -= nx * force * dt * 8.2;
@@ -3506,25 +3633,21 @@
 
           // Elastic link pull when dragging (scaled by strength 1-3)
           if (dragNodeId) {
-            for (const l of links) {
-              let dragged = null;
-              let other = null;
-              if (l.a === dragNodeId) {
-                dragged = nodes.find((n) => n.id === l.a);
-                other = nodes.find((n) => n.id === l.b);
-              } else if (l.b === dragNodeId) {
-                dragged = nodes.find((n) => n.id === l.b);
-                other = nodes.find((n) => n.id === l.a);
-              }
-              if (dragged && other && !other.isCenter) {
-                const dx = dragged.x - other.x;
-                const dy = dragged.y - other.y;
-                const dist = Math.hypot(dx, dy);
-                if (dist > 145) {
-                  const sMult = 0.7 + clampStrength(l.strength) * 0.25;
-                  const pull = Math.min(185, (dist - 145) * 0.45 * sMult);
-                  other.vx += (dx / dist) * pull * dt * 3.5;
-                  other.vy += (dy / dist) * pull * dt * 3.5;
+            const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+            const dragged = nodeMap.get(dragNodeId);
+            if (dragged) {
+              for (const l of links) {
+                const other = l.a === dragNodeId ? nodeMap.get(l.b) : l.b === dragNodeId ? nodeMap.get(l.a) : null;
+                if (other && !other.isCenter) {
+                  const dx = dragged.x - other.x;
+                  const dy = dragged.y - other.y;
+                  const dist = Math.hypot(dx, dy);
+                  if (dist > 145) {
+                    const sMult = 0.7 + clampStrength(l.strength) * 0.25;
+                    const pull = Math.min(185, (dist - 145) * 0.45 * sMult);
+                    other.vx += (dx / dist) * pull * dt * 3.5;
+                    other.vy += (dy / dist) * pull * dt * 3.5;
+                  }
                 }
               }
             }
@@ -3568,7 +3691,10 @@
             n.y += n.vy * dt;
           }
 
-          computeCircles();
+          const nowPerf = performance.now();
+          if (circlesDirty && nowPerf - lastCircleComputeMs >= 160) {
+            computeCircles();
+          }
           for (const c of activeCircles) {
             c.alpha += (c.targetAlpha - c.alpha) * Math.min(1, dt * 5.5);
           }
@@ -3596,7 +3722,11 @@
           cam.x += (cam.targetX - cam.x) * camLerp;
           cam.y += (cam.targetY - cam.y) * camLerp;
           cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 14);
-          zoomReadout.textContent = `${Math.round(cam.zoom * 100)}%`;
+          const zStr = `${Math.round(cam.zoom * 100)}%`;
+          if (zStr !== lastZoomText) {
+            lastZoomText = zStr;
+            zoomReadout.textContent = zStr;
+          }
         }
 
         // ============================================================
@@ -3638,112 +3768,101 @@
           };
         }
 
-        function drawCircleAuras(timeSec) {
+        function getAuraSprite(hex) {
+          const { r, g, b } = hexToRgb(hex);
+          const qr = Math.min(255, Math.round(r / 12) * 12);
+          const qg = Math.min(255, Math.round(g / 12) * 12);
+          const qb = Math.min(255, Math.round(b / 12) * 12);
+          const key = `${qr},${qg},${qb}`;
+          let sprite = auraSpriteCache.get(key);
+          if (sprite) return sprite;
+
+          if (auraSpriteCache.size > 160) {
+            auraSpriteCache.clear();
+          }
+
+          const size = 128;
+          const half = size * 0.5;
+          sprite = document.createElement("canvas");
+          sprite.width = size;
+          sprite.height = size;
+          const sctx = sprite.getContext("2d");
+          const grad = sctx.createRadialGradient(half, half, 2, half, half, half);
+          grad.addColorStop(0, `rgba(${qr}, ${qg}, ${qb}, 0.44)`);
+          grad.addColorStop(0.42, `rgba(${qr}, ${qg}, ${qb}, 0.24)`);
+          grad.addColorStop(0.75, `rgba(${qr}, ${qg}, ${qb}, 0.07)`);
+          grad.addColorStop(1, `rgba(${qr}, ${qg}, ${qb}, 0)`);
+          sctx.fillStyle = grad;
+          sctx.fillRect(0, 0, size, size);
+          auraSpriteCache.set(key, sprite);
+          return sprite;
+        }
+
+        function drawCircleAuras(timeSec, viewBounds) {
           ctx.save();
           ctx.globalCompositeOperation = "screen";
 
-          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-          const peerNeighbors = new Map();
-          for (const l of links) {
-            if (l.a === "noel_center" || l.b === "noel_center") continue;
-            const a = nodeMap.get(l.a);
-            const b = nodeMap.get(l.b);
-            if (!a || !b) continue;
-            const w = clampStrength(l.strength) * (l.type === "dating" ? 1.2 : 1);
-            if (!peerNeighbors.has(a.id)) peerNeighbors.set(a.id, []);
-            if (!peerNeighbors.has(b.id)) peerNeighbors.set(b.id, []);
-            peerNeighbors.get(a.id).push({ node: b, weight: w });
-            peerNeighbors.get(b.id).push({ node: a, weight: w });
-          }
-
-          function getWebDrivenHex(m) {
-            const selfHex = getLocationColor(m.x, m.y);
-            const nbrs = peerNeighbors.get(m.id);
-            if (!nbrs || nbrs.length === 0) return selfHex;
-            let sr = 0;
-            let sg = 0;
-            let sb = 0;
-            let sw = 0;
-            for (const entry of nbrs) {
-              const rgb = hexToRgb(getLocationColor(entry.node.x, entry.node.y));
-              sr += rgb.r * entry.weight;
-              sg += rgb.g * entry.weight;
-              sb += rgb.b * entry.weight;
-              sw += entry.weight;
-            }
-            const nbrHex = sw > 0 ? rgbToHex(sr / sw, sg / sw, sb / sw) : selfHex;
-            const mix = Math.min(0.62, 0.28 + nbrs.length * 0.08);
-            return blendHex(selfHex, nbrHex, mix);
-          }
-
           for (const circle of activeCircles) {
             if (circle.alpha <= 0.01) continue;
-            const { r, g, b } = hexToRgb(circle.color);
             const alpha = circle.alpha;
 
             // Gentle fluid drift inside each circle's background field
             const driftX = Math.sin(timeSec * 0.45 + circle.cx * 0.008) * 12;
             const driftY = Math.cos(timeSec * 0.4 + circle.cy * 0.008) * 12;
-            const pulse = 1 + Math.sin(timeSec * 0.8 + circle.cx * 0.01) * 0.02;
-            const outerR = circle.radius * pulse;
+            const outerR = circle.radius;
 
-            const bigGrad = ctx.createRadialGradient(
-              circle.cx + driftX * 0.35,
-              circle.cy + driftY * 0.35,
-              outerR * 0.06,
-              circle.cx,
-              circle.cy,
-              outerR
-            );
-            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.20 * alpha).toFixed(3)})`);
-            bigGrad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, ${(0.11 * alpha).toFixed(3)})`);
-            bigGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${(0.032 * alpha).toFixed(3)})`);
-            bigGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
-            ctx.fillStyle = bigGrad;
-            ctx.beginPath();
-            ctx.arc(circle.cx, circle.cy, outerR, 0, Math.PI * 2);
-            ctx.fill();
+            if (
+              circle.cx + outerR >= viewBounds.minX &&
+              circle.cx - outerR <= viewBounds.maxX &&
+              circle.cy + outerR >= viewBounds.minY &&
+              circle.cy - outerR <= viewBounds.maxY
+            ) {
+              const sprite = getAuraSprite(circle.color);
+              ctx.globalAlpha = 0.48 * alpha;
+              ctx.drawImage(
+                sprite,
+                circle.cx + driftX * 0.25 - outerR,
+                circle.cy + driftY * 0.25 - outerR,
+                outerR * 2,
+                outerR * 2
+              );
+            }
 
-            // Per-person soft background lobe: flows along peer web neighbors + spatial color field
+            // Per-person soft background lobe using pre-baked aura sprite (zero gradient allocation!)
             for (const m of circle.members) {
+              const mr = m.displayRadius + 108;
+              if (
+                m.x + mr < viewBounds.minX ||
+                m.x - mr > viewBounds.maxX ||
+                m.y + mr < viewBounds.minY ||
+                m.y - mr > viewBounds.maxY
+              ) {
+                continue;
+              }
               const memberHex = circle.hasCustomColor
                 ? circle.color
-                : blendHex(circle.color, getWebDrivenHex(m), 0.56);
-              const mRgb = hexToRgb(memberHex);
-              const mr = m.displayRadius + 108;
-              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.3, m.x, m.y, mr);
-              mg.addColorStop(0, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.18 * alpha).toFixed(3)})`);
-              mg.addColorStop(0.45, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.08 * alpha).toFixed(3)})`);
-              mg.addColorStop(0.78, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.022 * alpha).toFixed(3)})`);
-              mg.addColorStop(1, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, 0)`);
-              ctx.fillStyle = mg;
-              ctx.beginPath();
-              ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
-              ctx.fill();
+                : blendHex(circle.color, m._webColor || circle.color, 0.56);
+              ctx.globalAlpha = 0.4 * alpha;
+              ctx.drawImage(getAuraSprite(memberHex), m.x - mr, m.y - mr, mr * 2, mr * 2);
             }
           }
 
-          // Subtle web-strand background bridges along peer links so colors clearly track the friend web
-          for (const l of links) {
-            if (l.a === "noel_center" || l.b === "noel_center") continue;
-            const a = nodeMap.get(l.a);
-            const b = nodeMap.get(l.b);
-            if (!a || !b) continue;
-            const d = Math.hypot(b.x - a.x, b.y - a.y);
-            if (d > 420) continue;
-            const mx = (a.x + b.x) * 0.5;
-            const my = (a.y + b.y) * 0.5;
-            const bridgeRgb = hexToRgb(blendHex(getWebDrivenHex(a), getWebDrivenHex(b), 0.5));
-            const strengthFactor = 0.032 + clampStrength(l.strength) * 0.012;
-            const br = Math.max(76, Math.min(130, d * 0.45));
-            const bg = ctx.createRadialGradient(mx, my, 4, mx, my, br);
-            bg.addColorStop(0, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, ${strengthFactor.toFixed(3)})`);
-            bg.addColorStop(0.6, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, ${(strengthFactor * 0.35).toFixed(3)})`);
-            bg.addColorStop(1, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, 0)`);
-            ctx.fillStyle = bg;
-            ctx.beginPath();
-            ctx.arc(mx, my, br, 0, Math.PI * 2);
-            ctx.fill();
+          // Subtle web-strand midpoint glow bridges along peer links
+          for (let i = 0; i < cachedLinkMidAuras.length; i++) {
+            const lm = cachedLinkMidAuras[i];
+            const mx = (lm.a.x + lm.b.x) * 0.5;
+            const my = (lm.a.y + lm.b.y) * 0.5;
+            const br = lm.br;
+            if (
+              mx + br < viewBounds.minX ||
+              mx - br > viewBounds.maxX ||
+              my + br < viewBounds.minY ||
+              my - br > viewBounds.maxY
+            ) {
+              continue;
+            }
+            ctx.globalAlpha = lm.alpha;
+            ctx.drawImage(getAuraSprite(lm.color), mx - br, my - br, br * 2, br * 2);
           }
 
           ctx.restore();
@@ -3751,6 +3870,7 @@
           // Eyedropper outlines & circle labels in normal composite mode
           for (const circle of activeCircles) {
             if (circle.alpha <= 0.01) continue;
+            if (!eyedropperMode && !circle.label) continue;
             const { r, g, b } = hexToRgb(circle.color);
             const alpha = circle.alpha;
             ctx.save();
@@ -3827,6 +3947,71 @@
           return { x: endX, y: endY };
         }
 
+        function getChainSprites() {
+          if (chainSpriteCache) return chainSpriteCache;
+          const s = 2; // crisp 2x sprite scale
+          const makeEven = (hl) => {
+            const c = document.createElement("canvas");
+            c.width = 24 * s;
+            c.height = 14 * s;
+            const cctx = c.getContext("2d");
+            cctx.scale(s, s);
+            cctx.translate(12, 7);
+            cctx.beginPath();
+            cctx.roundRect(-8.2, -3.9, 16.4, 7.8, 3.9);
+            cctx.strokeStyle = "rgba(15, 23, 42, 0.92)";
+            cctx.lineWidth = 3.8;
+            cctx.stroke();
+            const metalGrad = cctx.createLinearGradient(0, -4, 0, 4);
+            metalGrad.addColorStop(0, hl ? "#f8fafc" : "#e2e8f0");
+            metalGrad.addColorStop(0.5, hl ? "#cbd5e1" : "#94a3b8");
+            metalGrad.addColorStop(1, "#475569");
+            cctx.strokeStyle = metalGrad;
+            cctx.lineWidth = 2.4;
+            cctx.stroke();
+            cctx.beginPath();
+            cctx.moveTo(-4.8, -3.2);
+            cctx.lineTo(4.8, -3.2);
+            cctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+            cctx.lineWidth = 0.85;
+            cctx.stroke();
+            return c;
+          };
+          const makeOdd = (hl) => {
+            const c = document.createElement("canvas");
+            c.width = 20 * s;
+            c.height = 10 * s;
+            const cctx = c.getContext("2d");
+            cctx.scale(s, s);
+            cctx.translate(10, 5);
+            cctx.beginPath();
+            cctx.roundRect(-6.8, -1.75, 13.6, 3.5, 1.75);
+            const pinGrad = cctx.createLinearGradient(0, -2, 0, 2);
+            pinGrad.addColorStop(0, hl ? "#ffffff" : "#f1f5f9");
+            pinGrad.addColorStop(0.45, "#94a3b8");
+            pinGrad.addColorStop(1, "#334155");
+            cctx.fillStyle = pinGrad;
+            cctx.fill();
+            cctx.strokeStyle = "#0f172a";
+            cctx.lineWidth = 0.9;
+            cctx.stroke();
+            cctx.beginPath();
+            cctx.moveTo(-4.2, -0.7);
+            cctx.lineTo(4.2, -0.7);
+            cctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
+            cctx.lineWidth = 0.65;
+            cctx.stroke();
+            return c;
+          };
+          chainSpriteCache = {
+            even: makeEven(false),
+            evenHL: makeEven(true),
+            odd: makeOdd(false),
+            oddHL: makeOdd(true),
+          };
+          return chainSpriteCache;
+        }
+
         function drawDatingChain(p0, cp, p2, aRadius, bRadius, strength, isHighlighted, timeSec, progress = 1) {
           if (progress <= 0.01) return;
           const totalLen = Math.hypot(p2.x - p0.x, p2.y - p0.y);
@@ -3838,9 +4023,11 @@
           const linkStep = strength === 3 ? 10.5 : strength === 2 ? 12 : 13.5;
           const count = Math.max(3, Math.floor(usableLen / linkStep));
           const scale = 0.88 + strength * 0.14;
+          const sprites = getChainSprites();
+          const evenImg = isHighlighted ? sprites.evenHL : sprites.even;
+          const oddImg = isHighlighted ? sprites.oddHL : sprites.odd;
 
           ctx.save();
-          // Subtle under-shadow along the chain path so metal links lift off the background
           ctx.strokeStyle = isHighlighted ? "rgba(226, 232, 240, 0.28)" : "rgba(2, 6, 23, 0.55)";
           ctx.lineWidth = isHighlighted ? 9.5 : 4.2 + strength * 1.4;
           ctx.lineCap = "round";
@@ -3857,48 +4044,10 @@
             ctx.save();
             ctx.translate(pt.x, pt.y);
             ctx.rotate(angle);
-            ctx.scale(scale, scale);
-
             if (i % 2 === 0) {
-              // Face-on forged steel oval link with dark inner hollow
-              traceRoundedRect(-8.2, -3.9, 16.4, 7.8, 3.9);
-              ctx.strokeStyle = "rgba(15, 23, 42, 0.92)";
-              ctx.lineWidth = 3.8;
-              ctx.stroke();
-
-              const metalGrad = ctx.createLinearGradient(0, -4, 0, 4);
-              metalGrad.addColorStop(0, isHighlighted ? "#f8fafc" : "#e2e8f0");
-              metalGrad.addColorStop(0.5, isHighlighted ? "#cbd5e1" : "#94a3b8");
-              metalGrad.addColorStop(1, "#475569");
-              ctx.strokeStyle = metalGrad;
-              ctx.lineWidth = 2.4;
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.moveTo(-4.8, -3.2);
-              ctx.lineTo(4.8, -3.2);
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-              ctx.lineWidth = 0.85;
-              ctx.stroke();
+              ctx.drawImage(evenImg, -12 * scale, -7 * scale, 24 * scale, 14 * scale);
             } else {
-              // Interlocking edge-on steel pin link passing between flat loops
-              traceRoundedRect(-6.8, -1.75, 13.6, 3.5, 1.75);
-              const pinGrad = ctx.createLinearGradient(0, -2, 0, 2);
-              pinGrad.addColorStop(0, isHighlighted ? "#ffffff" : "#f1f5f9");
-              pinGrad.addColorStop(0.45, "#94a3b8");
-              pinGrad.addColorStop(1, "#334155");
-              ctx.fillStyle = pinGrad;
-              ctx.fill();
-              ctx.strokeStyle = "#0f172a";
-              ctx.lineWidth = 0.9;
-              ctx.stroke();
-
-              ctx.beginPath();
-              ctx.moveTo(-4.2, -0.7);
-              ctx.lineTo(4.2, -0.7);
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
-              ctx.lineWidth = 0.65;
-              ctx.stroke();
+              ctx.drawImage(oddImg, -10 * scale, -5 * scale, 20 * scale, 10 * scale);
             }
             ctx.restore();
           }
@@ -3913,7 +4062,7 @@
           ctx.restore();
         }
 
-        function drawStandardLink(p0, cp, p2, link, isHighlighted, timeSec, progress = 1) {
+        function drawStandardLink(p0, cp, p2, link, isHighlighted, timeSec, progress = 1, denseMode = false) {
           if (progress <= 0.01) return;
           const style = LINK_STYLES[link.type] || LINK_STYLES.friend;
           const s = clampStrength(link.strength);
@@ -3925,7 +4074,7 @@
           const baseAlpha = isLowCenter
             ? 0.17
             : s === 1
-            ? 0.54
+            ? 0.56
             : s === 2
             ? 0.78
             : 0.96;
@@ -3933,7 +4082,7 @@
           const baseWidth = isLowCenter
             ? 1.3
             : s === 1
-            ? 1.8
+            ? 1.85
             : s === 2
             ? 2.8
             : 3.9;
@@ -3941,42 +4090,40 @@
           ctx.save();
           ctx.lineCap = "round";
 
-          let strokeGrad = style.color;
-          if (link.type === "friend") {
+          let strokeColor = link.type === "family" ? "#fbbf24" : "#6cc4f4";
+          if (isHighlighted) {
             const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
-            if (isLowCenter) {
-              const fromCenter = link.a === "noel_center";
-              grad.addColorStop(0, fromCenter ? "rgba(101, 189, 241, 0.05)" : "rgba(101, 189, 241, 0.25)");
-              grad.addColorStop(1, fromCenter ? "rgba(101, 189, 241, 0.25)" : "rgba(101, 189, 241, 0.05)");
+            if (link.type === "family") {
+              grad.addColorStop(0, "#f59e0b");
+              grad.addColorStop(0.5, "#fde68a");
+              grad.addColorStop(1, "#fbbf24");
             } else {
               grad.addColorStop(0, "#65bdf1");
               grad.addColorStop(0.5, "#a5f3fc");
               grad.addColorStop(1, "#818cf8");
             }
-            strokeGrad = grad;
-          } else if (link.type === "family") {
-            const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
-            grad.addColorStop(0, "#f59e0b");
-            grad.addColorStop(0.5, "#fde68a");
-            grad.addColorStop(1, "#fbbf24");
-            strokeGrad = grad;
+            strokeColor = grad;
+          } else if (link.type === "friend" && s === 3) {
+            strokeColor = "#7dd3fc";
           }
 
           const tip = traceQuadPartial(p0, cp, p2, progress);
-          ctx.strokeStyle = style.glow;
-          ctx.lineWidth = isHighlighted ? baseWidth + 7 : baseWidth + (s === 3 ? 5.5 : 3);
-          ctx.globalAlpha = isHighlighted ? 0.52 : isLowCenter ? 0.05 : 0.14 + s * 0.08;
-          ctx.stroke();
+          if (isHighlighted || (!isLowCenter && (!denseMode || s >= 2))) {
+            ctx.strokeStyle = style.glow;
+            ctx.lineWidth = isHighlighted ? baseWidth + 6.5 : baseWidth + (s === 3 ? 5 : 2.8);
+            ctx.globalAlpha = isHighlighted ? 0.48 : 0.14 + s * 0.06;
+            ctx.stroke();
+          }
 
           ctx.globalAlpha = isHighlighted ? 0.98 : baseAlpha;
-          ctx.strokeStyle = strokeGrad;
+          ctx.strokeStyle = strokeColor;
           ctx.lineWidth = isHighlighted ? baseWidth + 1 : baseWidth;
           ctx.stroke();
 
-          if (!isLowCenter) {
+          if (!isLowCenter && (!denseMode || isHighlighted)) {
             if (link.type === "family") {
               ctx.beginPath();
-              const steps = 16;
+              const steps = 12;
               const dx = p2.x - p0.x;
               const dy = p2.y - p0.y;
               const len = Math.hypot(dx, dy) || 1;
@@ -3993,13 +4140,12 @@
               }
               ctx.strokeStyle = "rgba(254, 243, 199, 0.72)";
               ctx.lineWidth = 1.15;
-              ctx.globalAlpha = isHighlighted ? 0.9 : 0.65;
+              ctx.globalAlpha = isHighlighted ? 0.9 : 0.62;
               ctx.stroke();
-            } else {
-              traceQuadPartial(p0, cp, p2, progress);
-              ctx.strokeStyle = "rgba(224, 247, 255, 0.85)";
+            } else if (s >= 2 || isHighlighted) {
+              ctx.strokeStyle = "rgba(224, 247, 255, 0.8)";
               ctx.lineWidth = Math.max(0.7, baseWidth * 0.28);
-              ctx.globalAlpha = isHighlighted ? 0.9 : 0.35 + s * 0.14;
+              ctx.globalAlpha = isHighlighted ? 0.88 : 0.35 + s * 0.12;
               ctx.stroke();
             }
           }
@@ -4015,9 +4161,11 @@
           ctx.restore();
         }
 
-        function drawLinks(timeMs) {
+        function drawLinks(timeMs, viewBounds) {
           const timeSec = timeMs * 0.001;
           const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          const denseMode = links.length > 55;
+          const batchedLowCenter = [];
 
           for (const l of links) {
             const a = nodeMap.get(l.a);
@@ -4025,7 +4173,18 @@
             if (!a || !b) continue;
 
             const touchesNoel = l.a === "noel_center" || l.b === "noel_center";
-            if (touchesNoel && hideAllNoelLinks) {
+            if (touchesNoel && hideAllNoelLinks) continue;
+
+            const minX = Math.min(a.x, b.x) - 40;
+            const maxX = Math.max(a.x, b.x) + 40;
+            const minY = Math.min(a.y, b.y) - 40;
+            const maxY = Math.max(a.y, b.y) + 40;
+            if (
+              maxX < viewBounds.minX ||
+              minX > viewBounds.maxX ||
+              maxY < viewBounds.minY ||
+              minY > viewBounds.maxY
+            ) {
               continue;
             }
 
@@ -4051,6 +4210,11 @@
             const p2 = { x: curve.x2, y: curve.y2 };
             const progress = getLinkAnimProgress(l.id, timeMs, b);
 
+            if (isDefaultCenterTether && !isHighlighted && progress >= 0.999) {
+              batchedLowCenter.push(curve);
+              continue;
+            }
+
             if (l.type === "dating") {
               drawDatingChain(
                 p0,
@@ -4064,8 +4228,23 @@
                 progress
               );
             } else {
-              drawStandardLink(p0, cp, p2, l, isHighlighted, timeSec, progress);
+              drawStandardLink(p0, cp, p2, l, isHighlighted, timeSec, progress, denseMode);
             }
+          }
+
+          if (batchedLowCenter.length > 0) {
+            ctx.save();
+            ctx.beginPath();
+            for (let i = 0; i < batchedLowCenter.length; i++) {
+              const c = batchedLowCenter[i];
+              ctx.moveTo(c.x1, c.y1);
+              ctx.quadraticCurveTo(c.cx, c.cy, c.x2, c.y2);
+            }
+            ctx.strokeStyle = "rgba(101, 189, 241, 0.16)";
+            ctx.lineWidth = 1.3;
+            ctx.lineCap = "round";
+            ctx.stroke();
+            ctx.restore();
           }
 
           if (interactMode === "linking" && linkSourceId) {
@@ -4123,7 +4302,133 @@
           }
         }
 
-        function drawNodes() {
+        function getNodeSprite(n) {
+          const r = Math.max(24, Math.round(n._targetRadius || n.displayRadius));
+          const cached = n.photo ? getCachedImage(n.photo) : null;
+          const photoReady = Boolean(cached && cached.loaded && !cached.error);
+          const initials =
+            n._initials ||
+            (n.name || "")
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0].toUpperCase())
+              .join("") ||
+            "?";
+          const key = `${r}|${n.gender || ""}|${n.isCenter ? 1 : 0}|${n.paletteIdx}|${photoReady ? n.photo.slice(0, 48) + ":" + n.photo.length : ""}|${initials}`;
+          if (n._spriteCanvas && n._spriteKey === key) {
+            return { canvas: n._spriteCanvas, r, pad: 14 };
+          }
+
+          const pad = 14;
+          const scale = 2; // crisp 2x sprite resolution
+          const size = (r + pad) * 2;
+          const spr = document.createElement("canvas");
+          spr.width = size * scale;
+          spr.height = size * scale;
+          const sctx = spr.getContext("2d");
+          sctx.scale(scale, scale);
+          const cx = r + pad;
+          const cy = r + pad;
+
+          // Pre-baked soft drop shadow + subtle gender radial glow (zero per-frame shadowBlur!)
+          const shadowGrad = sctx.createRadialGradient(cx, cy + 4, Math.max(2, r * 0.65), cx, cy + 4, r + 11);
+          shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.5)");
+          shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          sctx.fillStyle = shadowGrad;
+          sctx.beginPath();
+          sctx.arc(cx, cy + 4, r + 11, 0, Math.PI * 2);
+          sctx.fill();
+
+          if (!n.isCenter) {
+            const isGirl = n.gender === "girl";
+            const auraR = r + 7;
+            const auraGrad = sctx.createRadialGradient(cx, cy, Math.max(1, r - 2), cx, cy, auraR);
+            if (isGirl) {
+              auraGrad.addColorStop(0, "rgba(244, 114, 182, 0.34)");
+              auraGrad.addColorStop(0.55, "rgba(251, 113, 133, 0.16)");
+              auraGrad.addColorStop(1, "rgba(244, 63, 94, 0)");
+            } else {
+              auraGrad.addColorStop(0, "rgba(96, 165, 250, 0.28)");
+              auraGrad.addColorStop(0.55, "rgba(59, 130, 246, 0.13)");
+              auraGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
+            }
+            sctx.fillStyle = auraGrad;
+            sctx.beginPath();
+            sctx.arc(cx, cy, auraR, 0, Math.PI * 2);
+            sctx.fill();
+          }
+
+          sctx.beginPath();
+          sctx.arc(cx, cy, r, 0, Math.PI * 2);
+          sctx.fillStyle = "#0e1526";
+          sctx.fill();
+
+          sctx.save();
+          sctx.beginPath();
+          sctx.arc(cx, cy, r - 1.5, 0, Math.PI * 2);
+          sctx.clip();
+
+          if (photoReady) {
+            const img = cached.img;
+            if (cached.crop) {
+              const c = cached.crop;
+              sctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, cx - r, cy - r, r * 2, r * 2);
+            } else {
+              const minSide = Math.min(img.naturalWidth, img.naturalHeight);
+              const sx = (img.naturalWidth - minSide) / 2;
+              const sy = (img.naturalHeight - minSide) / 2;
+              sctx.drawImage(img, sx, sy, minSide, minSide, cx - r, cy - r, r * 2, r * 2);
+            }
+          } else {
+            const pair = AVATAR_GRADIENTS[n.paletteIdx % AVATAR_GRADIENTS.length];
+            const g = sctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            g.addColorStop(0, pair[0]);
+            g.addColorStop(1, pair[1]);
+            sctx.fillStyle = g;
+            sctx.fillRect(cx - r, cy - r, r * 2, r * 2);
+
+            sctx.fillStyle = "#ffffff";
+            sctx.font = `700 ${Math.round(r * 0.72)}px "Space Grotesk", sans-serif`;
+            sctx.textAlign = "center";
+            sctx.textBaseline = "middle";
+            sctx.fillText(initials, cx, cy + 1);
+          }
+          sctx.restore();
+
+          // Pre-baked Outer Ombre Ring Border
+          sctx.beginPath();
+          sctx.arc(cx, cy, r + 0.3, 0, Math.PI * 2);
+          if (n.isCenter) {
+            const ringGrad = sctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            ringGrad.addColorStop(0, "#fb923c");
+            ringGrad.addColorStop(0.5, "#f43f5e");
+            ringGrad.addColorStop(1, "#65bdf1");
+            sctx.strokeStyle = ringGrad;
+            sctx.lineWidth = 3.5;
+          } else if (n.gender === "girl") {
+            const girlGrad = sctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            girlGrad.addColorStop(0, "#fbcfe8");
+            girlGrad.addColorStop(0.45, "#f472b6");
+            girlGrad.addColorStop(1, "#fb7185");
+            sctx.strokeStyle = girlGrad;
+            sctx.lineWidth = 2.3;
+          } else {
+            const boyGrad = sctx.createLinearGradient(cx - r, cy - r, cx + r, cy + r);
+            boyGrad.addColorStop(0, "#93c5fd");
+            boyGrad.addColorStop(0.5, "#3b82f6");
+            boyGrad.addColorStop(1, "#0ea5e9");
+            sctx.strokeStyle = boyGrad;
+            sctx.lineWidth = 2.1;
+          }
+          sctx.stroke();
+
+          n._spriteCanvas = spr;
+          n._spriteKey = key;
+          return { canvas: spr, r, pad };
+        }
+
+        function drawNodes(viewBounds) {
           const ordered = nodes.slice().sort((a, b) => {
             if (a.id === dragNodeId) return 1;
             if (b.id === dragNodeId) return -1;
@@ -4132,38 +4437,35 @@
             return 0;
           });
 
+          const nowPerf = performance.now();
+          const anyGroupDrag = interactMode === "dragging_node" && selectedIds.has(dragNodeId);
+
           for (const n of ordered) {
             const isHovered = hoveredNodeId === n.id;
-            const isDragged =
-              dragNodeId === n.id ||
-              (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(n.id));
+            const isDragged = dragNodeId === n.id || (anyGroupDrag && selectedIds.has(n.id));
             const isSelected = selectedIds.has(n.id);
-            const isFocused = focusedNodeId === n.id && performance.now() < focusedUntil;
+            const isFocused = focusedNodeId === n.id && nowPerf < focusedUntil;
             const isLinkSnap = linkTargetHoverId === n.id || linkSourceId === n.id;
             const scaleBoost = isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1;
             const r = n.displayRadius * scaleBoost;
 
-            ctx.save();
+            if (
+              n.x + r + 40 < viewBounds.minX ||
+              n.x - r - 40 > viewBounds.maxX ||
+              n.y + r + 50 < viewBounds.minY ||
+              n.y - r - 40 > viewBounds.maxY
+            ) {
+              continue;
+            }
 
             if (n.isCenter || isHovered || isLinkSnap || isSelected || isFocused) {
               const glowR = r * (n.isCenter ? 1.72 : isFocused ? 2.1 : 1.55);
-              const grad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, glowR);
-              if (n.isCenter) {
-                grad.addColorStop(0, "rgba(138, 56, 245, 0.38)");
-                grad.addColorStop(0.55, "rgba(101, 189, 241, 0.16)");
-                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
-              } else if (isFocused) {
-                grad.addColorStop(0, "rgba(255, 255, 255, 0.42)");
-                grad.addColorStop(0.5, "rgba(101, 189, 241, 0.25)");
-                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
-              } else {
-                grad.addColorStop(0, "rgba(101, 189, 241, 0.32)");
-                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
-              }
-              ctx.fillStyle = grad;
-              ctx.beginPath();
-              ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
-              ctx.fill();
+              const glowHex = n.isCenter ? "#8a38f5" : isFocused ? "#ffffff" : "#65bdf1";
+              ctx.save();
+              ctx.globalCompositeOperation = "screen";
+              ctx.globalAlpha = n.isCenter ? 0.85 : isFocused ? 0.95 : 0.72;
+              ctx.drawImage(getAuraSprite(glowHex), n.x - glowR, n.y - glowR, glowR * 2, glowR * 2);
+              ctx.restore();
             }
 
             if (isSelected) {
@@ -4179,7 +4481,7 @@
             if (longPressRing && longPressRing.nodeId === n.id) {
               const progress = Math.min(
                 1,
-                (performance.now() - longPressRing.startTime) / longPressRing.duration
+                (nowPerf - longPressRing.startTime) / longPressRing.duration
               );
               ctx.beginPath();
               ctx.arc(n.x, n.y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
@@ -4189,104 +4491,11 @@
               ctx.stroke();
             }
 
-            ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
-            ctx.shadowBlur = isDragged ? 24 : 14;
-            ctx.shadowOffsetY = isDragged ? 10 : 5;
-
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
-            ctx.fillStyle = "#0e1526";
-            ctx.fill();
-            ctx.shadowBlur = 0;
-            ctx.shadowOffsetY = 0;
-
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, r - 1.5, 0, Math.PI * 2);
-            ctx.clip();
-
-            const cached = n.photo ? getCachedImage(n.photo) : null;
-            if (cached && cached.loaded && !cached.error) {
-              const img = cached.img;
-              if (cached.crop) {
-                const c = cached.crop;
-                ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, n.x - r, n.y - r, r * 2, r * 2);
-              } else {
-                const minSide = Math.min(img.naturalWidth, img.naturalHeight);
-                const sx = (img.naturalWidth - minSide) / 2;
-                const sy = (img.naturalHeight - minSide) / 2;
-                ctx.drawImage(img, sx, sy, minSide, minSide, n.x - r, n.y - r, r * 2, r * 2);
-              }
-            } else {
-              const pair = AVATAR_GRADIENTS[n.paletteIdx % AVATAR_GRADIENTS.length];
-              const g = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
-              g.addColorStop(0, pair[0]);
-              g.addColorStop(1, pair[1]);
-              ctx.fillStyle = g;
-              ctx.fillRect(n.x - r, n.y - r, r * 2, r * 2);
-
-              const initials =
-                n.name
-                  .split(/\s+/)
-                  .filter(Boolean)
-                  .slice(0, 2)
-                  .map((w) => w[0].toUpperCase())
-                  .join("") || "?";
-
-              ctx.fillStyle = "#ffffff";
-              ctx.font = `700 ${Math.round(r * 0.72)}px "Space Grotesk", sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(initials, n.x, n.y + 1);
-            }
-            ctx.restore();
-
-            // Subtle Gender Radial Glow + Ombre Outline Ring (exclude center / Noel)
-            if (!n.isCenter) {
-              const isGirl = n.gender === "girl";
-              const auraR = r + 7;
-              const auraGrad = ctx.createRadialGradient(n.x, n.y, Math.max(1, r - 2), n.x, n.y, auraR);
-              if (isGirl) {
-                auraGrad.addColorStop(0, "rgba(244, 114, 182, 0.34)");
-                auraGrad.addColorStop(0.55, "rgba(251, 113, 133, 0.16)");
-                auraGrad.addColorStop(1, "rgba(244, 63, 94, 0)");
-              } else {
-                auraGrad.addColorStop(0, "rgba(96, 165, 250, 0.28)");
-                auraGrad.addColorStop(0.55, "rgba(59, 130, 246, 0.13)");
-                auraGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
-              }
-              ctx.fillStyle = auraGrad;
-              ctx.beginPath();
-              ctx.arc(n.x, n.y, auraR, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            // Outer Ring Border
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, r + 0.3, 0, Math.PI * 2);
-            if (n.isCenter) {
-              const ringGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
-              ringGrad.addColorStop(0, "#fb923c");
-              ringGrad.addColorStop(0.5, "#f43f5e");
-              ringGrad.addColorStop(1, "#65bdf1");
-              ctx.strokeStyle = ringGrad;
-              ctx.lineWidth = 3.5;
-            } else if (n.gender === "girl") {
-              const girlGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
-              girlGrad.addColorStop(0, "#fbcfe8");
-              girlGrad.addColorStop(0.45, "#f472b6");
-              girlGrad.addColorStop(1, "#fb7185");
-              ctx.strokeStyle = girlGrad;
-              ctx.lineWidth = isHovered || isDragged ? 2.9 : 2.3;
-            } else {
-              const boyGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
-              boyGrad.addColorStop(0, "#93c5fd");
-              boyGrad.addColorStop(0.5, "#3b82f6");
-              boyGrad.addColorStop(1, "#0ea5e9");
-              ctx.strokeStyle = boyGrad;
-              ctx.lineWidth = isHovered || isDragged ? 2.8 : 2.1;
-            }
-            ctx.stroke();
+            // Single GPU blit for drop shadow + gender glow + clipped avatar + ombre border ring!
+            const sprInfo = getNodeSprite(n);
+            const scaleRatio = r / sprInfo.r;
+            const halfSize = (sprInfo.r + sprInfo.pad) * scaleRatio;
+            ctx.drawImage(sprInfo.canvas, n.x - halfSize, n.y - halfSize, halfSize * 2, halfSize * 2);
 
             if (!n.isCenter && (isLinkSnap || isHovered || isDragged)) {
               ctx.beginPath();
@@ -4298,15 +4507,10 @@
 
             // Only show floating first name below non-center friends (Noel has no name tag)
             if (!n.isCenter) {
-              const firstName = getFirstName(n.name);
+              const firstName = n._firstName || getFirstName(n.name);
               const labelY = n.y + r + 15;
-              ctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-
-              const textW = ctx.measureText(firstName).width;
-              const pillW = textW + 14;
               const pillH = 20;
+              const pillW = n._pillW || 46;
 
               ctx.fillStyle = "rgba(7, 11, 20, 0.74)";
               traceRoundedRect(n.x - pillW / 2, labelY - pillH / 2, pillW, pillH, 999);
@@ -4318,11 +4522,12 @@
                 ctx.stroke();
               }
 
+              ctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
               ctx.fillStyle = "#f4f7fb";
               ctx.fillText(firstName, n.x, labelY + 0.5);
             }
-
-            ctx.restore();
           }
         }
 
@@ -4331,16 +4536,25 @@
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, vw, vh);
 
+          const halfW = (vw * 0.5) / cam.zoom;
+          const halfH = (vh * 0.5) / cam.zoom;
+          const viewBounds = {
+            minX: cam.x - halfW,
+            maxX: cam.x + halfW,
+            minY: cam.y - halfH,
+            maxY: cam.y + halfH,
+          };
+
           ctx.save();
           ctx.translate(vw / 2, vh / 2);
           ctx.scale(cam.zoom, cam.zoom);
           ctx.translate(-cam.x, -cam.y);
 
-          drawAmbientMotes(timeSec);
-          drawCircleAuras(timeSec);
+          drawAmbientMotes(timeSec, viewBounds);
+          drawCircleAuras(timeSec, viewBounds);
           drawRipplesAndPings();
-          drawLinks(timeMs);
-          drawNodes();
+          drawLinks(timeMs, viewBounds);
+          drawNodes(viewBounds);
 
           if (marqueeRect) {
             const x = Math.min(marqueeRect.x1, marqueeRect.x2);
@@ -4903,31 +5117,47 @@
           }
 
           if (interactMode === "linking" && linkSourceId && pointers.size === 1) {
+            const pCur = pointers.get(e.pointerId);
             const snapSlop = e.pointerType === "touch" ? 22 / cam.zoom : 12 / cam.zoom;
             const target = hitTestNode(world.x, world.y, snapSlop);
             const srcId = linkSourceId;
-            if (chainMode && target && target.id !== srcId) {
-              const useType = quickLinkMode !== "ask" ? quickLinkMode : "friend";
-              const existing = findLinkBetween(srcId, target.id);
-              if (!existing) {
-                const newId = uid("l");
-                links.push({
-                  id: newId,
-                  a: srcId,
-                  b: target.id,
-                  type: useType,
-                  strength: 1,
-                  isAutoCenter: false,
-                });
-                triggerLinkDrawAnim(newId);
-                saveState();
-                showToast(`Chained ${getFirstName(nodes.find((x) => x.id === srcId)?.name)} → ${getFirstName(target.name)}`);
+            if (chainMode) {
+              if (pCur) pCur.chainHandled = true;
+              if (target && target.id !== srcId) {
+                const useType = quickLinkMode !== "ask" ? quickLinkMode : "friend";
+                const existing = findLinkBetween(srcId, target.id);
+                if (!existing) {
+                  const newId = uid("l");
+                  links.push({
+                    id: newId,
+                    a: srcId,
+                    b: target.id,
+                    type: useType,
+                    strength: 1,
+                    isAutoCenter: false,
+                  });
+                  triggerLinkDrawAnim(newId);
+                  saveState();
+                  showToast(`Chained ${getFirstName(nodes.find((x) => x.id === srcId)?.name)} → ${getFirstName(target.name)}`);
+                } else if (existing.type !== useType || existing.isAutoCenter) {
+                  existing.type = useType;
+                  existing.isAutoCenter = false;
+                  triggerLinkDrawAnim(existing.id);
+                  saveState();
+                  showToast(`Updated ${getFirstName(nodes.find((x) => x.id === srcId)?.name)} → ${getFirstName(target.name)} (${LINK_STYLES[useType].label})`);
+                } else {
+                  showToast(`Now chaining from ${getFirstName(target.name)}`);
+                }
+                linkSourceId = target.id;
+                linkDragWorldX = target.x;
+                linkDragWorldY = target.y;
+                linkTargetHoverId = null;
+                return;
               }
-              linkSourceId = target.id;
-              linkDragWorldX = target.x;
-              linkDragWorldY = target.y;
+              interactMode = "idle";
+              linkSourceId = null;
               linkTargetHoverId = null;
-              pointers.delete(e.pointerId);
+              customCursor.classList.remove("linking");
               return;
             }
             interactMode = "idle";
@@ -4991,12 +5221,13 @@
             }
 
             if (chainMode) {
+              const pCur = pointers.get(e.pointerId);
+              if (pCur) pCur.chainHandled = true;
               interactMode = "linking";
               linkSourceId = hitNode.id;
               linkDragWorldX = hitNode.x;
               linkDragWorldY = hitNode.y;
               customCursor.classList.add("linking");
-              pointers.delete(e.pointerId);
               showToast(`Click next person to chain from ${getFirstName(hitNode.name)}`);
               return;
             }
@@ -5217,6 +5448,22 @@
 
           if (!p) {
             interactMode = "idle";
+            return;
+          }
+
+          if (p.chainHandled) {
+            const dragDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
+            if (chainMode && interactMode === "linking" && dragDist > 14 && linkSourceId && linkTargetHoverId && linkTargetHoverId !== linkSourceId) {
+              const useType = quickLinkMode !== "ask" ? quickLinkMode : "friend";
+              applyInstantLink(linkSourceId, linkTargetHoverId, useType, 1);
+              linkSourceId = linkTargetHoverId;
+              const tgtNode = nodes.find((x) => x.id === linkTargetHoverId);
+              if (tgtNode) {
+                linkDragWorldX = tgtNode.x;
+                linkDragWorldY = tgtNode.y;
+              }
+              linkTargetHoverId = null;
+            }
             return;
           }
 
@@ -6679,7 +6926,7 @@
         // 16. Resize, Boot & Firebase Auth Listener
         // ============================================================
         function handleResize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
           vw = window.innerWidth;
           vh = window.innerHeight;
           canvas.width = Math.floor(vw * dpr);
@@ -6692,6 +6939,9 @@
 
         let lastTime = performance.now();
         let lastStatsTick = 0;
+        let fpsFrameCount = 0;
+        let fpsLastSample = performance.now();
+        let lastFpsRendered = -1;
 
         function tick(now) {
           const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
@@ -6708,7 +6958,21 @@
             customCursor.classList.add("visible");
           }
 
-          if (now - lastStatsTick > 350) {
+          fpsFrameCount++;
+          const fpsElapsed = now - fpsLastSample;
+          if (fpsElapsed >= 350) {
+            const fps = Math.min(144, Math.round((fpsFrameCount * 1000) / fpsElapsed));
+            fpsFrameCount = 0;
+            fpsLastSample = now;
+            if (fps !== lastFpsRendered) {
+              lastFpsRendered = fps;
+              fpsValue.textContent = `${fps} FPS`;
+              fpsPill.classList.toggle("fps-warn", fps >= 40 && fps < 54);
+              fpsPill.classList.toggle("fps-low", fps < 40);
+            }
+          }
+
+          if (now - lastStatsTick > 450) {
             lastStatsTick = now;
             updateStats();
           }
@@ -6721,6 +6985,7 @@
         initAmbientMotes();
         loadLocalState();
         ensureCenterLinks();
+        recomputeNodeTargets();
         computeCircles();
         updateStats();
         setupMagneticButtons();
