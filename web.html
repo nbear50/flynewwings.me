@@ -2347,6 +2347,18 @@
             </div>
           </div>
 
+          <div class="field-group" id="modalNoteGroup">
+            <label class="field-label" for="personNotesInput">Notes</label>
+            <textarea
+              class="text-input"
+              id="personNotesInput"
+              rows="3"
+              maxlength="400"
+              placeholder="How you met, inside jokes, details..."
+              style="resize: vertical; min-height: 68px; line-height: 1.45"
+            ></textarea>
+          </div>
+
           <div class="modal-connections" id="modalConnectionsSection" hidden>
             <label class="field-label">Connections (click type or strength 1–3)</label>
             <div class="conn-list" id="modalConnectionsList"></div>
@@ -2555,6 +2567,7 @@
         const modalGenderGroup = document.getElementById("modalGenderGroup");
         const modalGenderBoyBtn = document.getElementById("modalGenderBoyBtn");
         const modalGenderGirlBtn = document.getElementById("modalGenderGirlBtn");
+        const personNotesInput = document.getElementById("personNotesInput");
         const photoFileInput = document.getElementById("photoFileInput");
         const modalAvatarPreview = document.getElementById("modalAvatarPreview");
         const modalAvatarImg = document.getElementById("modalAvatarImg");
@@ -2658,6 +2671,16 @@
         let circlesDirty = true;
         let lastCircleComputeMs = 0;
         let enableAmbientWiggle = localStorage.getItem(WIGGLE_PREF_KEY) === "1";
+        let introAnim = {
+          active: false,
+          startMs: 0,
+          durationMs: 5500,
+          shocked: false,
+          bgAlpha: 1,
+          centerLinkAlpha: 1,
+          centerScaleX: 1,
+          centerScaleY: 1,
+        };
         const auraLayerCanvas = document.createElement("canvas");
         const auraLayerCtx = auraLayerCanvas.getContext("2d");
         let auraLayerDirty = true;
@@ -2813,6 +2836,8 @@
           const spr = getUnmetBubbleSprite();
           const img = spr.bitmap || spr.canvas;
           const baseRadius = Math.max(660, outerWebRadius);
+          const bgMult = introAnim.active ? introAnim.bgAlpha : 1;
+          if (bgMult <= 0.01) return;
 
           ctx.save();
           for (let i = 0; i < unmetBubbles.length; i++) {
@@ -2834,7 +2859,7 @@
               continue;
             }
 
-            ctx.globalAlpha = masterAlpha * b.opacityWeight;
+            ctx.globalAlpha = masterAlpha * b.opacityWeight * bgMult;
             ctx.drawImage(img, bx - half, by - half, drawSize, drawSize);
           }
           ctx.restore();
@@ -3054,13 +3079,14 @@
           };
         }
 
-        function createPersonNode({ id, name, photo = "", x = 0, y = 0, isCenter = false, gender = "boy" }) {
+        function createPersonNode({ id, name, photo = "", x = 0, y = 0, isCenter = false, gender = "boy", note = "" }) {
           return {
             id: id || uid("n"),
             name: (name || "").trim() || "Friend",
             photo,
             isCenter,
             gender: isCenter ? "" : gender === "girl" ? "girl" : "boy",
+            note: String(note || "").trim(),
             x,
             y,
             anchorX: x,
@@ -3148,6 +3174,7 @@
               photo: n.photo || "",
               isCenter: Boolean(n.isCenter),
               gender: n.isCenter ? "" : n.gender === "girl" ? "girl" : "boy",
+              note: n.note || "",
               x: Math.round(n.anchorX * 10) / 10,
               y: Math.round(n.anchorY * 10) / 10,
               paletteIdx: n.paletteIdx,
@@ -3186,6 +3213,7 @@
             photo: n.photo || "",
             isCenter: Boolean(n.isCenter),
             gender: n.isCenter ? "" : n.gender === "girl" ? "girl" : "boy",
+            note: String(n.note || ""),
             x: Number(n.x) || 0,
             y: Number(n.y) || 0,
             anchorX: Number(n.x) || 0,
@@ -3436,6 +3464,13 @@
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeGraphPayload(cloudTime)));
               } catch (_) {}
               computeCircles();
+              recomputeNodeTargets();
+              if (localIsFreshEmpty) {
+                fitCameraToWeb(true);
+                startIntroAnimation();
+              } else if (introAnim.active) {
+                startIntroAnimation();
+              }
               updateStats();
               setSyncPill("Synced", "saved");
               if (opts.showFeedback) showToast("Pulled latest web from Firebase");
@@ -3926,7 +3961,201 @@
           showToast("Rippled web outward");
         }
 
+        function fitCameraToWeb(instant = false) {
+          cam.vx = 0;
+          cam.vy = 0;
+          if (nodes.length <= 1) {
+            cam.targetX = 0;
+            cam.targetY = 0;
+            cam.targetZoom = isTouchPrimary ? 0.85 : 1;
+          } else {
+            let minX = Infinity;
+            let maxX = -Infinity;
+            let minY = Infinity;
+            let maxY = -Infinity;
+            for (const n of nodes) {
+              const pad = (n._targetRadius || n.displayRadius || BASE_RADIUS) + 56;
+              const px = n.anchorX !== undefined ? n.anchorX : n.x;
+              const py = n.anchorY !== undefined ? n.anchorY : n.y;
+              if (px - pad < minX) minX = px - pad;
+              if (px + pad > maxX) maxX = px + pad;
+              if (py - pad < minY) minY = py - pad;
+              if (py + pad + 18 > maxY) maxY = py + pad + 18;
+            }
+            const spanX = Math.max(240, maxX - minX);
+            const spanY = Math.max(240, maxY - minY);
+            const fitZoom = Math.min((vw * 0.84) / spanX, (vh * 0.76) / spanY);
+            cam.targetX = (minX + maxX) * 0.5;
+            cam.targetY = (minY + maxY) * 0.5;
+            cam.targetZoom = Math.max(0.10, Math.min(isTouchPrimary ? 1.0 : 1.15, fitZoom));
+          }
+          if (instant) {
+            cam.x = cam.targetX;
+            cam.y = cam.targetY;
+            cam.zoom = cam.targetZoom;
+          }
+        }
+
+        function startIntroAnimation() {
+          const friends = nodes.filter((n) => !n.isCenter);
+          let maxD = 200;
+          for (const f of friends) {
+            const d = Math.hypot(f.anchorX, f.anchorY);
+            if (d > maxD) maxD = d;
+          }
+          friends.forEach((f, idx) => {
+            const d = Math.hypot(f.anchorX, f.anchorY);
+            const frac = Math.min(1, d / maxD);
+            f._introDelay = 1280 + frac * 550 + (idx % 7) * 34;
+            f._introDur = 1100 + frac * 340;
+            f._introAlpha = 0;
+            f._introScale = 0.25;
+            f.x = 0;
+            f.y = 0;
+            f.vx = 0;
+            f.vy = 0;
+            f.displayRadius = getTargetRadius(f);
+          });
+
+          const peerLinks = links.filter((l) => l.a !== "noel_center" && l.b !== "noel_center");
+          const centerLinks = links.filter((l) => l.a === "noel_center" || l.b === "noel_center");
+          peerLinks.forEach((l, i) => {
+            const ratio = peerLinks.length > 1 ? i / (peerLinks.length - 1) : 0;
+            l._introStart = 2500 + ratio * 1500;
+            l._introDur = 850;
+          });
+          centerLinks.forEach((l, i) => {
+            const ratio = centerLinks.length > 1 ? i / (centerLinks.length - 1) : 0;
+            l._introStart = 3050 + ratio * 950;
+            l._introDur = 900;
+          });
+
+          const center = nodes.find((n) => n.isCenter);
+          if (center) {
+            center.x = 0;
+            center.y = 0;
+            center.displayRadius = getTargetRadius(center);
+          }
+
+          introAnim.active = true;
+          introAnim.startMs = performance.now();
+          introAnim.durationMs = 5500;
+          introAnim.shocked = false;
+          introAnim.bgAlpha = 0;
+          introAnim.centerLinkAlpha = 0;
+          introAnim.centerScaleX = 0.05;
+          introAnim.centerScaleY = 0.25;
+        }
+
+        function cancelIntroAnimation() {
+          if (!introAnim.active) return;
+          introAnim.active = false;
+          introAnim.bgAlpha = 1;
+          introAnim.centerLinkAlpha = 1;
+          introAnim.centerScaleX = 1;
+          introAnim.centerScaleY = 1;
+          for (const n of nodes) {
+            n.x = n.anchorX;
+            n.y = n.anchorY;
+            n.vx = 0;
+            n.vy = 0;
+            n._introAlpha = 1;
+            n._introScale = 1;
+          }
+        }
+
         function stepPhysics(dt, timeSec) {
+          if (introAnim.active) {
+            const elapsed = performance.now() - introAnim.startMs;
+
+            // Phase 1 (0 - 1.28s): Center Noel card flips into existence
+            const pFlip = Math.min(1, Math.max(0, elapsed / 1280));
+            const easeCubic = 1 - Math.pow(1 - pFlip, 3);
+            const flipAngle = (1 - easeCubic) * Math.PI * 4;
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            const popScale = pFlip >= 1 ? 1 : 0.22 + 0.78 * (1 + c3 * Math.pow(pFlip - 1, 3) + c1 * Math.pow(pFlip - 1, 2));
+            introAnim.centerScaleX = popScale * Math.cos(flipAngle);
+            introAnim.centerScaleY = popScale;
+
+            // Explosion shockwave ring right as friends erupt from beneath Noel
+            if (elapsed >= 1260 && !introAnim.shocked) {
+              introAnim.shocked = true;
+              ripples.push({
+                x: 0,
+                y: 0,
+                radius: 26,
+                maxRadius: 680,
+                alpha: 0.48,
+                color: "#65bdf1",
+                speed: 620,
+                impulseApplied: new Set(nodes.map((n) => n.id)),
+                strength: 0,
+              });
+            }
+
+            // Phase 2 (1.28s - 3.6s): Friends burst from under Noel and settle onto their anchors
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              if (n.isCenter) {
+                n.x = 0;
+                n.y = 0;
+                n._introAlpha = 1;
+                n._introScale = 1;
+                continue;
+              }
+              const lt = Math.min(1, Math.max(0, (elapsed - (n._introDelay || 1280)) / (n._introDur || 1150)));
+              if (lt <= 0) {
+                n.x = 0;
+                n.y = 0;
+                n._introAlpha = 0;
+                n._introScale = 0.25;
+              } else if (lt < 1) {
+                const easeOut = 1 - Math.pow(1 - lt, 3.4);
+                const settleWave = Math.sin(lt * Math.PI) * 0.045 * (1 - lt);
+                const kPos = easeOut + settleWave;
+                n.x = n.anchorX * kPos;
+                n.y = n.anchorY * kPos;
+                n._introAlpha = Math.min(1, lt * 3.0);
+                n._introScale = 0.35 + 0.65 * (1 - Math.pow(1 - lt, 2.5));
+              } else {
+                n.x = n.anchorX;
+                n.y = n.anchorY;
+                n._introAlpha = 1;
+                n._introScale = 1;
+              }
+            }
+
+            // Phase 3 & 4 (2.7s - 5.5s): Background auras and center web fade smoothly in
+            const bgT = Math.min(1, Math.max(0, (elapsed - 2700) / 2750));
+            introAnim.bgAlpha = bgT * bgT * (3 - 2 * bgT);
+            const clT = Math.min(1, Math.max(0, (elapsed - 3050) / 1800));
+            introAnim.centerLinkAlpha = clT * clT * (3 - 2 * clT);
+
+            for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
+              const rp = ripples[rIdx];
+              rp.radius += rp.speed * dt;
+              const progress = rp.radius / rp.maxRadius;
+              rp.alpha = Math.max(0, 0.48 * (1 - progress * progress));
+              if (rp.radius >= rp.maxRadius) ripples.splice(rIdx, 1);
+            }
+
+            const camLerpIntro = Math.min(1, dt * 16);
+            cam.x += (cam.targetX - cam.x) * camLerpIntro;
+            cam.y += (cam.targetY - cam.y) * camLerpIntro;
+            cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 14);
+            const zStr = `${Math.round(cam.zoom * 100)}%`;
+            if (zStr !== lastZoomText) {
+              lastZoomText = zStr;
+              zoomReadout.textContent = zStr;
+            }
+
+            if (elapsed >= introAnim.durationMs) {
+              cancelIntroAnimation();
+            }
+            return;
+          }
+
           let anyRadiusMoving = false;
           for (const n of nodes) {
             const tr = getTargetRadius(n);
@@ -4318,11 +4547,15 @@
           }
 
           // Single GPU screen-blit of the cached low-res aura canvas across the viewport!
-          ctx.save();
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          ctx.globalCompositeOperation = "screen";
-          ctx.drawImage(auraLayerCanvas, 0, 0, vw, vh);
-          ctx.restore();
+          const bgAlpha = introAnim.active ? introAnim.bgAlpha : 1;
+          if (bgAlpha > 0.01) {
+            ctx.save();
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.globalCompositeOperation = "screen";
+            ctx.globalAlpha = bgAlpha;
+            ctx.drawImage(auraLayerCanvas, 0, 0, vw, vh);
+            ctx.restore();
+          }
 
           // Eyedropper outlines & circle labels in normal composite mode
           for (const circle of activeCircles) {
@@ -4652,8 +4885,7 @@
 
             const isHighlighted =
               hoveredLinkId === l.id ||
-              hoveredNodeId === a.id ||
-              hoveredNodeId === b.id ||
+              (hoveredNodeId && hoveredNodeId !== "noel_center" && (hoveredNodeId === a.id || hoveredNodeId === b.id)) ||
               dragNodeId === a.id ||
               dragNodeId === b.id;
 
@@ -4665,7 +4897,13 @@
             const p0 = { x: curve.x1, y: curve.y1 };
             const cp = { x: curve.cx, y: curve.cy };
             const p2 = { x: curve.x2, y: curve.y2 };
-            const progress = getLinkAnimProgress(l.id, timeMs, b);
+            let progress = getLinkAnimProgress(l.id, timeMs, b);
+            if (introAnim.active) {
+              const elapsedIntro = timeMs - introAnim.startMs;
+              const it = Math.min(1, Math.max(0, (elapsedIntro - (l._introStart || 2600)) / (l._introDur || 850)));
+              progress *= 1 - Math.pow(1 - it, 3);
+              if (progress <= 0.01) continue;
+            }
 
             if (isDefaultCenterTether && !isHighlighted && progress >= 0.999) {
               batchedLowCenter.push(curve);
@@ -4690,18 +4928,21 @@
           }
 
           if (batchedLowCenter.length > 0) {
-            ctx.save();
-            ctx.beginPath();
-            for (let i = 0; i < batchedLowCenter.length; i++) {
-              const c = batchedLowCenter[i];
-              ctx.moveTo(c.x1, c.y1);
-              ctx.quadraticCurveTo(c.cx, c.cy, c.x2, c.y2);
+            const centerFade = introAnim.active ? introAnim.centerLinkAlpha : 1;
+            if (centerFade > 0.01) {
+              ctx.save();
+              ctx.beginPath();
+              for (let i = 0; i < batchedLowCenter.length; i++) {
+                const c = batchedLowCenter[i];
+                ctx.moveTo(c.x1, c.y1);
+                ctx.quadraticCurveTo(c.cx, c.cy, c.x2, c.y2);
+              }
+              ctx.strokeStyle = `rgba(101, 189, 241, ${(0.16 * centerFade).toFixed(3)})`;
+              ctx.lineWidth = 1.3;
+              ctx.lineCap = "round";
+              ctx.stroke();
+              ctx.restore();
             }
-            ctx.strokeStyle = "rgba(101, 189, 241, 0.16)";
-            ctx.lineWidth = 1.3;
-            ctx.lineCap = "round";
-            ctx.stroke();
-            ctx.restore();
           }
 
           if (interactMode === "linking" && linkSourceId) {
@@ -4948,12 +5189,15 @@
           const anyGroupDrag = interactMode === "dragging_node" && selectedIds.has(dragNodeId);
 
           for (const n of ordered) {
+            const introAlpha = introAnim.active ? (n.isCenter ? 1 : n._introAlpha ?? 0) : 1;
+            if (introAlpha <= 0.01) continue;
+            const introScale = introAnim.active && !n.isCenter ? n._introScale ?? 1 : 1;
             const isHovered = hoveredNodeId === n.id;
             const isDragged = dragNodeId === n.id || (anyGroupDrag && selectedIds.has(n.id));
             const isSelected = selectedIds.has(n.id);
             const isFocused = focusedNodeId === n.id && nowPerf < focusedUntil;
             const isLinkSnap = linkTargetHoverId === n.id || linkSourceId === n.id;
-            const scaleBoost = isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1;
+            const scaleBoost = (isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1) * introScale;
             const r = n.displayRadius * scaleBoost;
 
             if (
@@ -4965,13 +5209,25 @@
               continue;
             }
 
+            const needsAlphaOrTransform =
+              introAlpha < 0.999 || (introAnim.active && n.isCenter && (introAnim.centerScaleX !== 1 || introAnim.centerScaleY !== 1));
+            if (needsAlphaOrTransform) {
+              ctx.save();
+              ctx.globalAlpha = introAlpha;
+              if (introAnim.active && n.isCenter) {
+                ctx.translate(n.x, n.y);
+                ctx.scale(introAnim.centerScaleX, introAnim.centerScaleY);
+                ctx.translate(-n.x, -n.y);
+              }
+            }
+
             if (n.isCenter || isHovered || isLinkSnap || isSelected || isFocused) {
               const glowR = r * (n.isCenter ? 1.72 : isFocused ? 2.1 : 1.55);
               const glowHex = n.isCenter ? "#8a38f5" : isFocused ? "#ffffff" : "#65bdf1";
               const auraSpr = getAuraSprite(glowHex);
               ctx.save();
               ctx.globalCompositeOperation = "screen";
-              ctx.globalAlpha = n.isCenter ? 0.85 : isFocused ? 0.95 : 0.72;
+              ctx.globalAlpha = (n.isCenter ? 0.85 : isFocused ? 0.95 : 0.72) * introAlpha;
               ctx.drawImage(auraSpr.bitmap || auraSpr.canvas, n.x - glowR, n.y - glowR, glowR * 2, glowR * 2);
               ctx.restore();
             }
@@ -5016,6 +5272,10 @@
               ctx.strokeStyle = isLinkSnap ? "#65bdf1" : "rgba(255, 255, 255, 0.55)";
               ctx.lineWidth = isLinkSnap ? 2.1 : 1.2;
               ctx.stroke();
+            }
+
+            if (needsAlphaOrTransform) {
+              ctx.restore();
             }
           }
         }
@@ -5515,6 +5775,7 @@
           personModalTitle.textContent = "Add Person";
           savePersonBtn.textContent = "Add to Web";
           personNameInput.value = "";
+          personNotesInput.value = "";
           modalDupWarning.hidden = true;
           modalGenderGroup.hidden = false;
           syncModalGenderUI();
@@ -5540,6 +5801,7 @@
           personModalTitle.textContent = node.isCenter ? "Center Profile (You)" : `Edit ${node.name}`;
           savePersonBtn.textContent = "Save";
           personNameInput.value = node.name;
+          personNotesInput.value = node.note || "";
           modalDupWarning.hidden = true;
           modalGenderGroup.hidden = Boolean(node.isCenter);
           syncModalGenderUI();
@@ -5592,6 +5854,10 @@
           ) {
             closeAllPopovers();
             return;
+          }
+
+          if (introAnim.active && !mobileLocked) {
+            cancelIntroAnimation();
           }
 
           canvas.setPointerCapture?.(e.pointerId);
@@ -6125,33 +6391,7 @@
         });
 
         recenterBtn.addEventListener("click", () => {
-          cam.vx = 0;
-          cam.vy = 0;
-          if (nodes.length <= 1) {
-            cam.targetX = 0;
-            cam.targetY = 0;
-            cam.targetZoom = isTouchPrimary ? 0.85 : 1;
-            return;
-          }
-
-          let minX = Infinity;
-          let maxX = -Infinity;
-          let minY = Infinity;
-          let maxY = -Infinity;
-          for (const n of nodes) {
-            const pad = (n.displayRadius || BASE_RADIUS) + 56;
-            if (n.x - pad < minX) minX = n.x - pad;
-            if (n.x + pad > maxX) maxX = n.x + pad;
-            if (n.y - pad < minY) minY = n.y - pad;
-            if (n.y + pad + 18 > maxY) maxY = n.y + pad + 18;
-          }
-
-          const spanX = Math.max(240, maxX - minX);
-          const spanY = Math.max(240, maxY - minY);
-          const fitZoom = Math.min((vw * 0.84) / spanX, (vh * 0.76) / spanY);
-          cam.targetX = (minX + maxX) * 0.5;
-          cam.targetY = (minY + maxY) * 0.5;
-          cam.targetZoom = Math.max(0.10, Math.min(isTouchPrimary ? 1.0 : 1.15, fitZoom));
+          fitCameraToWeb(false);
         });
 
         zoomInBtn.addEventListener("click", () => {
@@ -7248,6 +7488,7 @@
               name,
               photo: modalContext.photoDataUrl || "",
               gender: modalContext.gender === "girl" ? "girl" : "boy",
+              note: personNotesInput.value.trim(),
               x,
               y,
             });
@@ -7261,6 +7502,7 @@
             if (node) {
               node.name = name;
               node.photo = modalContext.photoDataUrl || "";
+              node.note = personNotesInput.value.trim();
               if (!node.isCenter) {
                 node.gender = modalContext.gender === "girl" ? "girl" : "boy";
               }
@@ -7398,8 +7640,8 @@
           if (e.key === "Enter") {
             if (personModalBackdrop.classList.contains("open")) {
               const activeEl = document.activeElement;
-              const skipSaveIds = new Set(["igHandleInput", "igFetchBtn", "deletePersonBtn", "cancelPersonBtn", "closePersonModal"]);
-              if (!activeEl || !skipSaveIds.has(activeEl.id)) {
+              const skipSaveIds = new Set(["igHandleInput", "igFetchBtn", "deletePersonBtn", "cancelPersonBtn", "closePersonModal", "personNotesInput"]);
+              if ((activeEl === personNotesInput && (e.ctrlKey || e.metaKey)) || !activeEl || !skipSaveIds.has(activeEl.id)) {
                 e.preventDefault();
                 personForm.requestSubmit();
               }
@@ -7582,6 +7824,10 @@
         ensureCenterLinks();
         recomputeNodeTargets();
         computeCircles();
+        fitCameraToWeb(true);
+        if (nodes.length > 1) {
+          startIntroAnimation();
+        }
         updateStats();
         setupMagneticButtons();
         requestAnimationFrame(tick);
