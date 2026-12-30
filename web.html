@@ -1,0 +1,4880 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Web — Noel's Social Constellation</title>
+    <meta
+      name="description"
+      content="Interactive personal social web & friend constellation by Noel Wittenbach."
+    />
+    <link rel="canonical" href="https://flynewwings.me/web" />
+    <meta name="theme-color" content="#060912" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23070b14'/%3E%3Cpath d='M32 32L16 18M32 32L49 20M32 32L20 48M32 32L48 45M16 18L49 20' stroke='%2365bdf1' stroke-width='2.2' stroke-opacity='0.65'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%238a38f5' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='16' cy='18' r='4.5' fill='%2365bdf1'/%3E%3Ccircle cx='49' cy='20' r='4.5' fill='%2334d399'/%3E%3Ccircle cx='20' cy='48' r='4.5' fill='%23f43f5e'/%3E%3Ccircle cx='48' cy='45' r='4.5' fill='%23fbbf24'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg-deep: #060912;
+        --bg-mid: #0a101f;
+        --glass: rgba(12, 17, 30, 0.72);
+        --glass-strong: rgba(13, 19, 34, 0.9);
+        --border: rgba(255, 255, 255, 0.11);
+        --border-bright: rgba(255, 255, 255, 0.22);
+        --text: #f4f7fb;
+        --text-soft: #9aa7bd;
+        --text-dim: #5e6b82;
+        --accent-sky: #65bdf1;
+        --accent-violet: #8a38f5;
+        --friend-color: #65bdf1;
+        --family-color: #fbbf24;
+        --dating-color: #fb7185;
+        --saved: #34d399;
+        --warn: #fbbf24;
+        --danger: #f87171;
+        --spring-ease: cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: var(--bg-deep);
+        color: var(--text);
+        font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      /* Deep Atmospheric Stage */
+      .stage-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(circle at 50% 48%, rgba(16, 26, 52, 0.7) 0%, rgba(6, 9, 18, 0.98) 72%),
+          var(--bg-deep);
+        overflow: hidden;
+      }
+
+      /* Super Low-Opacity Floating Gradient Bubbles */
+      .ambient-bubble {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+        filter: blur(85px);
+        will-change: transform;
+        opacity: 0.065;
+      }
+
+      .ab-1 {
+        width: 580px;
+        height: 580px;
+        top: -14%;
+        left: 6%;
+        background: radial-gradient(circle, #65bdf1 0%, transparent 72%);
+        animation: floatBubble1 24s infinite ease-in-out;
+      }
+
+      .ab-2 {
+        width: 620px;
+        height: 620px;
+        top: 22%;
+        right: -10%;
+        background: radial-gradient(circle, #8a38f5 0%, transparent 72%);
+        opacity: 0.055;
+        animation: floatBubble2 29s infinite ease-in-out;
+      }
+
+      .ab-3 {
+        width: 500px;
+        height: 500px;
+        bottom: -14%;
+        left: 18%;
+        background: radial-gradient(circle, #38bdf8 0%, transparent 72%);
+        opacity: 0.05;
+        animation: floatBubble3 26s infinite ease-in-out;
+      }
+
+      .ab-4 {
+        width: 460px;
+        height: 460px;
+        bottom: 12%;
+        right: 22%;
+        background: radial-gradient(circle, #a855f7 0%, transparent 72%);
+        opacity: 0.048;
+        animation: floatBubble4 32s infinite ease-in-out;
+      }
+
+      .ab-5 {
+        width: 420px;
+        height: 420px;
+        top: 40%;
+        left: -8%;
+        background: radial-gradient(circle, #2dd4bf 0%, transparent 72%);
+        opacity: 0.04;
+        animation: floatBubble2 34s infinite reverse ease-in-out;
+      }
+
+      @keyframes floatBubble1 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        33% { transform: translate3d(90px, 50px, 0) scale(1.08); }
+        66% { transform: translate3d(-50px, 80px, 0) scale(0.94); }
+      }
+      @keyframes floatBubble2 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        35% { transform: translate3d(-85px, -60px, 0) scale(1.1); }
+        70% { transform: translate3d(45px, 75px, 0) scale(0.95); }
+      }
+      @keyframes floatBubble3 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(100px, -70px, 0) scale(1.07); }
+      }
+      @keyframes floatBubble4 {
+        0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+        50% { transform: translate3d(-90px, -55px, 0) scale(1.12); }
+      }
+
+      /* Interactive World Canvas */
+      #webCanvas {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+        display: block;
+        touch-action: none;
+        cursor: none;
+      }
+
+      @media (pointer: coarse) {
+        #webCanvas {
+          cursor: default;
+        }
+      }
+
+      /* World-Synced Scrolling Fine Noise Overlay */
+      .noise-layer {
+        position: fixed;
+        top: -256px;
+        left: -256px;
+        width: calc(100vw + 512px);
+        height: calc(100vh + 512px);
+        z-index: 2;
+        pointer-events: none;
+        opacity: 0.055;
+        mix-blend-mode: overlay;
+        background-repeat: repeat;
+        will-change: transform;
+      }
+
+      /* Custom Cursor-Following Micro-Motion Reticle (Desktop) */
+      .custom-cursor {
+        position: fixed;
+        top: 0;
+        left: 0;
+        z-index: 900;
+        pointer-events: none;
+        opacity: 0;
+        transform: translate3d(-100px, -100px, 0);
+        transition: opacity 0.2s ease;
+        will-change: transform, opacity;
+      }
+
+      .custom-cursor.visible {
+        opacity: 1;
+      }
+
+      .cursor-ring {
+        width: 28px;
+        height: 28px;
+        margin-left: -14px;
+        margin-top: -14px;
+        border-radius: 50%;
+        border: 1.5px solid rgba(255, 255, 255, 0.36);
+        background: rgba(255, 255, 255, 0.02);
+        box-shadow: 0 0 18px rgba(101, 189, 241, 0.14);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition:
+          transform 0.22s var(--spring-ease),
+          opacity 0.2s ease,
+          border-color 0.2s ease,
+          background-color 0.2s ease;
+        will-change: transform, opacity;
+      }
+
+      .cursor-dot {
+        width: 4.5px;
+        height: 4.5px;
+        border-radius: 50%;
+        background: #ffffff;
+        box-shadow: 0 0 8px rgba(255, 255, 255, 0.8);
+        transition: transform 0.18s var(--spring-ease), opacity 0.18s ease;
+      }
+
+      .cursor-plus {
+        position: absolute;
+        font-size: 13px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.85);
+        opacity: 0;
+        transform: scale(0.5);
+        transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .custom-cursor.over-node .cursor-ring {
+        transform: scale(1.45);
+        border-color: rgba(101, 189, 241, 0.7);
+        background: rgba(101, 189, 241, 0.08);
+      }
+
+      .custom-cursor.over-node .cursor-dot {
+        transform: scale(0.7);
+      }
+
+      .custom-cursor.over-blank .cursor-plus {
+        opacity: 0.75;
+        transform: scale(1);
+      }
+
+      .custom-cursor.over-blank .cursor-dot {
+        opacity: 0;
+      }
+
+      .custom-cursor.over-ui .cursor-ring {
+        transform: scale(0.55);
+        opacity: 0.35;
+      }
+
+      .custom-cursor.linking .cursor-ring {
+        transform: scale(1.3);
+        border-color: rgba(251, 113, 133, 0.85);
+        background: rgba(251, 113, 133, 0.1);
+      }
+
+      .custom-cursor.eyedropper .cursor-ring {
+        transform: scale(1.55);
+        border-style: dashed;
+        border-color: #ffffff;
+        background: rgba(255, 255, 255, 0.08);
+      }
+
+      .custom-cursor.panning .cursor-ring {
+        transform: scale(0.85);
+        border-color: rgba(255, 255, 255, 0.65);
+      }
+
+      @media (pointer: coarse) {
+        .custom-cursor {
+          display: none !important;
+        }
+      }
+
+      /* Floating HUD Layer */
+      .hud {
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+        pointer-events: none;
+        padding:
+          max(16px, env(safe-area-inset-top))
+          max(16px, env(safe-area-inset-right))
+          max(16px, env(safe-area-inset-bottom))
+          max(16px, env(safe-area-inset-left));
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .hud-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .hud-bottom {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      /* Glass Pills & Magnetic Buttons (transform + opacity GPU transitions only) */
+      .glass-pill {
+        pointer-events: auto;
+        background: var(--glass);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.28s var(--spring-ease),
+          opacity 0.24s ease;
+        will-change: transform, opacity;
+      }
+
+      .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 11px;
+        padding: 7px 14px 7px 8px;
+      }
+
+      .brand-home-link {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        background: rgba(255, 255, 255, 0.06);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        overflow: hidden;
+        text-decoration: none;
+        transition: transform 0.25s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .brand-home-link:hover {
+        transform: scale(1.08);
+      }
+
+      .brand-home-link img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
+
+      .brand-meta {
+        display: flex;
+        flex-direction: column;
+        gap: 1px;
+      }
+
+      .brand-title {
+        font-family: "Space Grotesk", "Plus Jakarta Sans", sans-serif;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        line-height: 1.1;
+      }
+
+      .brand-stats {
+        font-size: 11px;
+        font-weight: 500;
+        color: var(--text-soft);
+        letter-spacing: 0.01em;
+      }
+
+      .top-actions {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        pointer-events: auto;
+      }
+
+      .mag-btn {
+        pointer-events: auto;
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--glass);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        color: var(--text);
+        border-radius: 999px;
+        height: 40px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition:
+          transform 0.28s var(--spring-ease),
+          opacity 0.22s ease;
+        will-change: transform, opacity;
+      }
+
+      .mag-btn.icon-only {
+        width: 40px;
+        padding: 0;
+      }
+
+      .mag-btn:hover {
+        opacity: 1;
+      }
+
+      .mag-btn:active {
+        transform: scale(0.94) !important;
+      }
+
+      .mag-btn.active {
+        border-color: rgba(101, 189, 241, 0.65);
+        box-shadow: 0 0 24px rgba(101, 189, 241, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      }
+
+      .sync-dot {
+        width: 7.5px;
+        height: 7.5px;
+        border-radius: 50%;
+        background: var(--text-soft);
+        flex-shrink: 0;
+      }
+
+      .mag-btn.sync-saved .sync-dot {
+        background: var(--saved);
+        box-shadow: 0 0 8px rgba(52, 211, 153, 0.75);
+      }
+
+      .mag-btn.sync-warn .sync-dot {
+        background: var(--warn);
+        box-shadow: 0 0 8px rgba(251, 191, 36, 0.7);
+      }
+
+      .mag-btn.sync-busy .sync-dot {
+        background: var(--accent-sky);
+        box-shadow: 0 0 8px rgba(101, 189, 241, 0.8);
+      }
+
+      /* Bottom-left Mini Zoom / Recenter Pill */
+      .zoom-cluster {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px;
+      }
+
+      .mini-icon-btn {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--text-soft);
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        transition: transform 0.22s var(--spring-ease), opacity 0.2s ease, color 0.2s ease;
+        will-change: transform, opacity;
+      }
+
+      .mini-icon-btn:hover {
+        color: var(--text);
+        transform: scale(1.12);
+      }
+
+      .mini-icon-btn:active {
+        transform: scale(0.92);
+      }
+
+      .zoom-readout {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-soft);
+        padding: 0 6px;
+        min-width: 42px;
+        text-align: center;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Subtle Gesture Hint Pill */
+      .hint-pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        font-size: 11.5px;
+        color: var(--text-soft);
+        max-width: min(560px, calc(100vw - 150px));
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .hint-pill b {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .hint-close {
+        appearance: none;
+        border: 0;
+        background: rgba(255, 255, 255, 0.08);
+        color: var(--text-soft);
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        display: grid;
+        place-items: center;
+        font-size: 12px;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .hint-close:hover {
+        transform: scale(1.14);
+        color: var(--text);
+      }
+
+      .hint-pill.hidden {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0);
+        pointer-events: none;
+      }
+
+      /* Bottom-Right Corner Eyedropper Button */
+      .eyedropper-wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        pointer-events: auto;
+      }
+
+      .eyedropper-btn {
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        position: relative;
+      }
+
+      .eyedropper-dot {
+        position: absolute;
+        bottom: 6px;
+        right: 6px;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #65bdf1, #8a38f5, #fb7185);
+        border: 1.5px solid #090d18;
+      }
+
+      .eyedropper-banner {
+        position: fixed;
+        top: max(70px, calc(env(safe-area-inset-top) + 60px));
+        left: 50%;
+        transform: translate3d(-50%, -10px, 0);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 30;
+        padding: 8px 16px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: transform 0.28s var(--spring-ease), opacity 0.22s ease;
+      }
+
+      .eyedropper-banner.show {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0);
+        pointer-events: auto;
+      }
+
+      /* Floating Popovers (Link Chooser, Quick Menu, Circle Color Picker, Cloud Sync) */
+      .floating-popover {
+        position: fixed;
+        z-index: 60;
+        background: var(--glass-strong);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid var(--border-bright);
+        border-radius: 18px;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        padding: 12px;
+        opacity: 0;
+        transform: translate3d(0, 8px, 0) scale(0.92);
+        pointer-events: none;
+        transition:
+          transform 0.24s var(--spring-ease),
+          opacity 0.18s ease;
+        will-change: transform, opacity;
+      }
+
+      .floating-popover.open {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+      }
+
+      .link-chooser-grid {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .strength-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 9px;
+        padding-top: 9px;
+        border-top: 1px solid var(--border);
+      }
+
+      .strength-label {
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--text-soft);
+      }
+
+      .strength-pills {
+        display: inline-flex;
+        gap: 5px;
+      }
+
+      .strength-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text-soft);
+        border-radius: 9px;
+        padding: 5px 10px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: transform 0.2s var(--spring-ease), opacity 0.18s ease;
+      }
+
+      .strength-btn:hover {
+        transform: scale(1.06);
+        color: var(--text);
+      }
+
+      .strength-btn.active {
+        border-color: rgba(101, 189, 241, 0.72);
+        background: rgba(101, 189, 241, 0.18);
+        color: #ffffff;
+      }
+
+      .link-type-btn {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        border-radius: 12px;
+        padding: 8px 12px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.22s var(--spring-ease), opacity 0.18s ease;
+        will-change: transform, opacity;
+      }
+
+      .link-type-btn:hover {
+        transform: translate3d(0, -2px, 0) scale(1.03);
+      }
+
+      .link-type-btn:active {
+        transform: scale(0.95);
+      }
+
+      .link-type-btn.is-current {
+        border-color: rgba(255, 255, 255, 0.45);
+        background: rgba(255, 255, 255, 0.12);
+      }
+
+      .link-type-btn.danger {
+        color: var(--danger);
+        border-color: rgba(248, 113, 113, 0.24);
+      }
+
+      .swatch-dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        flex-shrink: 0;
+      }
+
+      /* Circle Color Popover */
+      .circle-popover {
+        width: 268px;
+        padding: 14px;
+      }
+
+      .cloud-popover {
+        width: 300px;
+        padding: 14px;
+      }
+
+      .popover-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 10px;
+      }
+
+      .popover-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 13.5px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .swatch-grid {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+
+      .color-swatch {
+        appearance: none;
+        width: 100%;
+        aspect-ratio: 1;
+        border-radius: 12px;
+        border: 2px solid rgba(255, 255, 255, 0.14);
+        cursor: pointer;
+        transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .color-swatch:hover {
+        transform: scale(1.1);
+      }
+
+      .color-swatch.selected {
+        border-color: #ffffff;
+        transform: scale(1.08);
+        box-shadow: 0 0 16px rgba(255, 255, 255, 0.32);
+      }
+
+      .custom-color-row {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+      }
+
+      .color-input-native {
+        width: 36px;
+        height: 34px;
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        background: transparent;
+        padding: 2px;
+        cursor: pointer;
+      }
+
+      /* Modals (Add / Edit Person) */
+      .modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 80;
+        background: rgba(3, 5, 12, 0.62);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 18px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+      }
+
+      .modal-backdrop.open {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .modal-card {
+        width: 100%;
+        max-width: 432px;
+        background: var(--glass-strong);
+        border: 1px solid var(--border-bright);
+        border-radius: 24px;
+        padding: 20px;
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        transform: translate3d(0, 18px, 0) scale(0.95);
+        opacity: 0;
+        transition: transform 0.28s var(--spring-ease), opacity 0.22s ease;
+        will-change: transform, opacity;
+        max-height: calc(100dvh - 36px);
+        overflow-y: auto;
+      }
+
+      .modal-backdrop.open .modal-card {
+        transform: translate3d(0, 0, 0) scale(1);
+        opacity: 1;
+      }
+
+      .modal-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+      }
+
+      .modal-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 17px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      .avatar-upload-zone {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+
+      .avatar-preview-circle {
+        width: 72px;
+        height: 72px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.22);
+        background: linear-gradient(135deg, rgba(101, 189, 241, 0.26), rgba(138, 56, 245, 0.28));
+        display: grid;
+        place-items: center;
+        overflow: hidden;
+        flex-shrink: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        color: #fff;
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      }
+
+      .avatar-preview-circle.has-photo {
+        background: #0c1222;
+      }
+
+      .avatar-preview-circle img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center center;
+        display: block;
+      }
+
+      .photo-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        flex: 1;
+        min-width: 0;
+      }
+
+      .photo-btn-row {
+        display: flex;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+
+      .chip-btn {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border-radius: 10px;
+        padding: 7px 11px;
+        font-family: inherit;
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .chip-btn:hover {
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .chip-btn:active {
+        transform: scale(0.95);
+      }
+
+      .chip-btn.active {
+        border-color: rgba(101, 189, 241, 0.65);
+        background: rgba(101, 189, 241, 0.14);
+      }
+
+      .ig-drawer {
+        background: rgba(255, 255, 255, 0.035);
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px;
+        margin-bottom: 14px;
+      }
+
+      .ig-row {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+
+      .ig-status {
+        margin-top: 7px;
+        font-size: 11.5px;
+        color: var(--text-soft);
+        line-height: 1.4;
+      }
+
+      .ig-status a {
+        color: var(--accent-sky);
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .ig-status a:hover {
+        text-decoration: underline;
+      }
+
+      .ig-results {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 8px;
+        max-height: 168px;
+        overflow-y: auto;
+      }
+
+      .ig-result-item {
+        appearance: none;
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(255, 255, 255, 0.04);
+        color: var(--text);
+        border-radius: 11px;
+        padding: 6px 9px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+        transition: transform 0.18s var(--spring-ease), opacity 0.18s ease;
+      }
+
+      .ig-result-item:hover {
+        transform: translate3d(2px, 0, 0);
+        background: rgba(255, 255, 255, 0.09);
+      }
+
+      .ig-result-item img {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        flex-shrink: 0;
+        background: #0e1526;
+      }
+
+      .ig-result-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .ig-result-name {
+        font-size: 12px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .ig-result-handle {
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .field-label {
+        display: block;
+        font-size: 11.5px;
+        font-weight: 600;
+        color: var(--text-soft);
+        margin-bottom: 6px;
+        letter-spacing: 0.02em;
+      }
+
+      .text-input {
+        width: 100%;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text);
+        border-radius: 13px;
+        padding: 10px 13px;
+        font-family: inherit;
+        font-size: 13.5px;
+        outline: none;
+        transition: border-color 0.2s ease, transform 0.2s var(--spring-ease);
+      }
+
+      .text-input:focus {
+        border-color: rgba(101, 189, 241, 0.7);
+      }
+
+      .field-group {
+        margin-bottom: 14px;
+      }
+
+      .modal-connections {
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .conn-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        max-height: 175px;
+        overflow-y: auto;
+      }
+
+      .conn-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 7px 10px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+        font-size: 12.5px;
+      }
+
+      .conn-name {
+        font-weight: 600;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .conn-controls {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        flex-shrink: 0;
+      }
+
+      .conn-type-pill {
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text);
+        border-radius: 8px;
+        padding: 4px 8px;
+        font-size: 11px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+
+      .modal-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .btn-primary {
+        appearance: none;
+        border: 0;
+        background: linear-gradient(135deg, #65bdf1 0%, #8a38f5 100%);
+        color: #ffffff;
+        border-radius: 13px;
+        padding: 10px 17px;
+        font-family: inherit;
+        font-size: 13.5px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 10px 26px rgba(101, 189, 241, 0.28);
+        transition: transform 0.24s var(--spring-ease), opacity 0.2s ease;
+        will-change: transform, opacity;
+      }
+
+      .btn-primary:hover {
+        transform: translate3d(0, -1px, 0) scale(1.02);
+      }
+
+      .btn-primary:active {
+        transform: scale(0.96);
+      }
+
+      .btn-ghost {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-soft);
+        border-radius: 13px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.22s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .btn-ghost:hover {
+        color: var(--text);
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .btn-danger {
+        appearance: none;
+        border: 1px solid rgba(248, 113, 113, 0.35);
+        background: rgba(248, 113, 113, 0.12);
+        color: #fca5a5;
+        border-radius: 13px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.22s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .btn-danger:hover {
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .google-btn {
+        width: 100%;
+        appearance: none;
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        background: rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+        border-radius: 12px;
+        padding: 9px 12px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        transition: transform 0.2s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .google-btn:hover {
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .rule-box {
+        margin-top: 9px;
+        padding: 8px;
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.35);
+        border: 1px solid rgba(251, 191, 36, 0.3);
+        font-size: 10.5px;
+        color: #fde68a;
+        line-height: 1.4;
+      }
+
+      .rule-box code {
+        display: block;
+        margin-top: 4px;
+        font-size: 10px;
+        color: #e2e8f0;
+        word-break: break-all;
+        user-select: all;
+        -webkit-user-select: all;
+      }
+
+      /* Menu / Tools Dropdown */
+      .tools-popover {
+        width: 262px;
+        padding: 10px;
+      }
+
+      .menu-item-btn {
+        width: 100%;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        border-radius: 11px;
+        padding: 9px 11px;
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        cursor: pointer;
+        text-align: left;
+        transition: transform 0.2s var(--spring-ease), opacity 0.18s ease, background-color 0.18s ease;
+      }
+
+      .menu-item-btn:hover {
+        background: rgba(255, 255, 255, 0.08);
+        transform: translate3d(2px, 0, 0);
+      }
+
+      .menu-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 6px 4px;
+      }
+
+      .menu-sub {
+        font-size: 11px;
+        color: var(--text-soft);
+        font-weight: 500;
+      }
+
+      /* Toast Feedback */
+      .toast {
+        position: fixed;
+        bottom: max(76px, calc(env(safe-area-inset-bottom) + 66px));
+        left: 50%;
+        transform: translate3d(-50%, 14px, 0) scale(0.95);
+        opacity: 0;
+        z-index: 95;
+        pointer-events: none;
+        background: var(--glass-strong);
+        border: 1px solid var(--border-bright);
+        border-radius: 999px;
+        padding: 8px 16px;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+        box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+        transition: transform 0.28s var(--spring-ease), opacity 0.22s ease;
+        white-space: nowrap;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+      }
+
+      @media (max-width: 680px) {
+        .hint-pill {
+          display: none;
+        }
+        .mag-btn .btn-label {
+          display: none;
+        }
+        .mag-btn.compact-mobile {
+          width: 40px;
+          padding: 0;
+        }
+        .sync-label {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Deep Dark Gradient Bubbles Backdrop -->
+    <div class="stage-bg" aria-hidden="true">
+      <div class="ambient-bubble ab-1"></div>
+      <div class="ambient-bubble ab-2"></div>
+      <div class="ambient-bubble ab-3"></div>
+      <div class="ambient-bubble ab-4"></div>
+      <div class="ambient-bubble ab-5"></div>
+    </div>
+
+    <!-- Main Physics & Graph Canvas -->
+    <canvas id="webCanvas"></canvas>
+
+    <!-- Scrolling Fine Grain Overlay -->
+    <div class="noise-layer" id="noiseLayer" aria-hidden="true"></div>
+
+    <!-- Custom Cursor Reticle (Desktop) -->
+    <div class="custom-cursor" id="customCursor" aria-hidden="true">
+      <div class="cursor-ring">
+        <span class="cursor-dot"></span>
+        <span class="cursor-plus">+</span>
+      </div>
+    </div>
+
+    <!-- Floating HUD -->
+    <div class="hud">
+      <div class="hud-top">
+        <div class="glass-pill brand-pill">
+          <a
+            href="./index.html"
+            class="brand-home-link"
+            title="Back to NEW Wings"
+            aria-label="Back to NEW Wings"
+          >
+            <img src="./public/NEWWingsTransparent-1@2x.png" alt="NEW Wings" />
+          </a>
+          <div class="brand-meta">
+            <span class="brand-title">The Web</span>
+            <span class="brand-stats" id="statsLabel">1 person · 0 links · 0 circles</span>
+          </div>
+        </div>
+
+        <div class="top-actions">
+          <button
+            type="button"
+            class="mag-btn"
+            id="syncBtn"
+            title="Firebase Cloud Sync"
+          >
+            <span class="sync-dot"></span>
+            <span class="sync-label" id="syncLabel">Syncing…</span>
+          </button>
+
+          <button
+            type="button"
+            class="mag-btn compact-mobile"
+            id="addQuickBtn"
+            title="Add a person"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
+            </svg>
+            <span class="btn-label">Add</span>
+          </button>
+
+          <button
+            type="button"
+            class="mag-btn icon-only"
+            id="recenterBtn"
+            title="Center on Noel"
+            aria-label="Center on Noel"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="3.5" stroke="currentColor" stroke-width="2" />
+              <path d="M12 3v3M12 18v3M3 12h3M18 12h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="mag-btn icon-only"
+            id="menuBtn"
+            title="Web Tools & Backup"
+            aria-label="Web Tools & Backup"
+          >
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="6" cy="12" r="1.7" fill="currentColor" />
+              <circle cx="12" cy="12" r="1.7" fill="currentColor" />
+              <circle cx="18" cy="12" r="1.7" fill="currentColor" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="hud-bottom">
+        <div class="glass-pill zoom-cluster">
+          <button type="button" class="mini-icon-btn" id="zoomOutBtn" title="Zoom Out" aria-label="Zoom Out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+          <span class="zoom-readout" id="zoomReadout">100%</span>
+          <button type="button" class="mini-icon-btn" id="zoomInBtn" title="Zoom In" aria-label="Zoom In">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
+              <path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" />
+            </svg>
+          </button>
+        </div>
+
+        <div class="glass-pill hint-pill" id="hintPill">
+          <span id="hintText">
+            <b>Click</b> empty space to add · <b>Drag</b> to move · <b>Right-drag</b> person to web · Group 3+ for a circle
+          </span>
+          <button type="button" class="hint-close" id="hintClose" aria-label="Dismiss tip">×</button>
+        </div>
+
+        <div class="eyedropper-wrap">
+          <button
+            type="button"
+            class="mag-btn eyedropper-btn"
+            id="eyedropperBtn"
+            title="Circle Color Eyedropper"
+            aria-label="Circle Color Eyedropper"
+          >
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M19.5 4.5a2.12 2.12 0 0 0-3 0l-2.3 2.3-1.4-1.4-1.4 1.4 1.4 1.4L5.5 15.5a2 2 0 0 0-.55 1.05L4.3 20.1l3.55-.65a2 2 0 0 0 1.05-.55l7.3-7.3 1.4 1.4 1.4-1.4-1.4-1.4 2.3-2.3a2.12 2.12 0 0 0 0-3Z"
+                stroke="currentColor"
+                stroke-width="1.85"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+            <span class="eyedropper-dot"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Eyedropper Active Mode Banner -->
+    <div class="glass-pill eyedropper-banner" id="eyedropperBanner">
+      <span>Tap any circle aura or friend inside it to recolor</span>
+      <button type="button" class="hint-close" id="eyedropperCancel" aria-label="Exit Eyedropper">×</button>
+    </div>
+
+    <!-- Link Type & Strength Chooser Popover -->
+    <div class="floating-popover" id="linkChooserPopover" role="dialog" aria-label="Choose link type and strength">
+      <div class="link-chooser-grid" id="linkChooserGrid">
+        <button type="button" class="link-type-btn" data-type="friend">
+          <span class="swatch-dot" style="background: #65bdf1; box-shadow: 0 0 8px #65bdf1"></span>
+          Friend
+        </button>
+        <button type="button" class="link-type-btn" data-type="family">
+          <span class="swatch-dot" style="background: #fbbf24; box-shadow: 0 0 8px #fbbf24"></span>
+          Family
+        </button>
+        <button type="button" class="link-type-btn" data-type="dating">
+          <span class="swatch-dot" style="background: #fb7185; box-shadow: 0 0 8px #fb7185"></span>
+          Dating ⛓
+        </button>
+        <button type="button" class="link-type-btn danger" id="removeLinkBtn" hidden>
+          Unlink
+        </button>
+      </div>
+      <div class="strength-row">
+        <span class="strength-label">Friend Strength</span>
+        <div class="strength-pills" id="strengthPills">
+          <button type="button" class="strength-btn" data-strength="1">1</button>
+          <button type="button" class="strength-btn" data-strength="2">2</button>
+          <button type="button" class="strength-btn" data-strength="3">3</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Node Context Menu (Right-click tap) -->
+    <div class="floating-popover" id="nodeContextPopover" role="menu">
+      <button type="button" class="menu-item-btn" id="ctxStartLink">
+        <span>Web / Connect</span>
+        <span class="menu-sub">Link</span>
+      </button>
+      <button type="button" class="menu-item-btn" id="ctxEditNode">
+        <span>Edit Person</span>
+        <span class="menu-sub">Details</span>
+      </button>
+      <button type="button" class="menu-item-btn" id="ctxDeleteNode" style="color: #fca5a5">
+        <span>Remove</span>
+        <span class="menu-sub">Delete</span>
+      </button>
+    </div>
+
+    <!-- Circle Color Picker Popover -->
+    <div class="floating-popover circle-popover" id="circleColorPopover" role="dialog" aria-label="Customize circle color">
+      <div class="popover-head">
+        <span class="popover-title" id="circlePopoverTitle">Circle Aura</span>
+        <button type="button" class="hint-close" id="closeCirclePopover" aria-label="Close">×</button>
+      </div>
+
+      <div class="field-group" style="margin-bottom: 10px">
+        <input
+          type="text"
+          class="text-input"
+          id="circleLabelInput"
+          placeholder="Optional circle name (e.g. College)"
+          maxlength="28"
+          style="padding: 8px 10px; font-size: 12.5px"
+        />
+      </div>
+
+      <div class="swatch-grid" id="circleSwatchGrid"></div>
+
+      <div class="custom-color-row">
+        <input type="color" class="color-input-native" id="circleCustomColor" value="#3b82f6" />
+        <span style="font-size: 12px; color: var(--text-soft); flex: 1">Custom color</span>
+        <button type="button" class="chip-btn" id="circleAutoColorBtn">Auto</button>
+      </div>
+    </div>
+
+    <!-- Firebase Cloud Sync Popover -->
+    <div class="floating-popover cloud-popover" id="cloudPopover" role="dialog" aria-label="Firebase Cloud Sync">
+      <div class="popover-head">
+        <span class="popover-title">Firebase Cloud Sync</span>
+        <button type="button" class="hint-close" id="closeCloudPopover" aria-label="Close">×</button>
+      </div>
+
+      <div class="field-group" style="margin-bottom: 10px">
+        <label class="field-label" for="cloudChannelInput">Sync Channel</label>
+        <div class="ig-row">
+          <input
+            type="text"
+            class="text-input"
+            id="cloudChannelInput"
+            placeholder="noel_web"
+            maxlength="40"
+            style="padding: 8px 10px; font-size: 12.5px"
+          />
+          <button type="button" class="chip-btn" id="cloudApplyChannelBtn">Use</button>
+        </div>
+      </div>
+
+      <div class="field-group" style="margin-bottom: 10px">
+        <button type="button" class="google-btn" id="googleAuthBtn">
+          <svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#EA4335" d="M12 10.2v3.9h5.5c-.24 1.25-.96 2.31-2.05 3.02l3.31 2.57c1.93-1.78 3.04-4.4 3.04-7.5 0-.72-.06-1.41-.19-2.09H12Z"/>
+            <path fill="#34A853" d="M12 22c2.75 0 5.06-.91 6.75-2.47l-3.31-2.57c-.91.61-2.08.98-3.44.98-2.64 0-4.88-1.78-5.68-4.18H2.9v2.64A10.2 10.2 0 0 0 12 22Z"/>
+            <path fill="#4A90E2" d="M6.32 13.76a6.12 6.12 0 0 1 0-3.92V7.2H2.9a10.2 10.2 0 0 0 0 9.2l3.42-2.64Z"/>
+            <path fill="#FBBC05" d="M12 5.86c1.5 0 2.84.52 3.9 1.53l2.92-2.92C17.05 2.82 14.74 1.8 12 1.8A10.2 10.2 0 0 0 2.9 7.2l3.42 2.64C7.12 7.64 9.36 5.86 12 5.86Z"/>
+          </svg>
+          <span id="googleAuthBtnText">Sign in with Google</span>
+        </button>
+        <div id="googleUserNote" style="font-size: 11px; color: var(--text-soft); margin-top: 6px" hidden></div>
+      </div>
+
+      <div style="display: flex; gap: 8px">
+        <button type="button" class="chip-btn" id="cloudPushBtn" style="flex: 1; justify-content: center">Push Now</button>
+        <button type="button" class="chip-btn" id="cloudPullBtn" style="flex: 1; justify-content: center">Pull Latest</button>
+      </div>
+
+      <div class="rule-box" id="cloudRuleTip" hidden>
+        Firebase rules blocked <code>/friend_web</code>. Add this rule in Firebase Console to keep your web private to your Google sign-in:
+        <code>{"friend_web":{"$ch":{".read":"auth != null",".write":"auth != null"}}}</code>
+      </div>
+    </div>
+
+    <!-- Tools / Backup Popover -->
+    <div class="floating-popover tools-popover" id="toolsPopover" role="menu">
+      <button type="button" class="menu-item-btn" id="toolCenterWebToggle">
+        <span>Center Tethers</span>
+        <span class="menu-sub" id="toolCenterWebStatus">Low Opacity</span>
+      </button>
+      <button type="button" class="menu-item-btn" id="toolDemoBtn">
+        <span>Load Sample Web</span>
+        <span class="menu-sub">Preview</span>
+      </button>
+      <button type="button" class="menu-item-btn" id="toolSpreadBtn">
+        <span>Space Out Nodes</span>
+        <span class="menu-sub">Ripple</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item-btn" id="toolExportBtn">
+        <span>Export Backup (.json)</span>
+        <span class="menu-sub">Save</span>
+      </button>
+      <button type="button" class="menu-item-btn" id="toolImportBtn">
+        <span>Import Backup</span>
+        <span class="menu-sub">Load</span>
+      </button>
+      <div class="menu-divider"></div>
+      <button type="button" class="menu-item-btn" id="toolResetBtn" style="color: #fca5a5">
+        <span>Reset to Center Only</span>
+        <span class="menu-sub">Clear</span>
+      </button>
+    </div>
+
+    <!-- Add / Edit Person Modal -->
+    <div class="modal-backdrop" id="personModalBackdrop">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="personModalTitle">
+        <div class="modal-header">
+          <h2 class="modal-title" id="personModalTitle">Add Person</h2>
+          <button type="button" class="hint-close" id="closePersonModal" aria-label="Close">×</button>
+        </div>
+
+        <form id="personForm">
+          <div class="avatar-upload-zone">
+            <div class="avatar-preview-circle" id="modalAvatarPreview">
+              <span id="modalAvatarInitials">?</span>
+              <img id="modalAvatarImg" alt="" hidden />
+            </div>
+
+            <div class="photo-actions">
+              <div class="photo-btn-row">
+                <label class="chip-btn" for="photoFileInput">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 16V4m0 0-4 4m4-4 4 4M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                  Upload
+                </label>
+                <button type="button" class="chip-btn" id="igToggleBtn">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="2" />
+                    <circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="2" />
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" />
+                  </svg>
+                  IG Pic
+                </button>
+                <button type="button" class="chip-btn" id="clearPhotoBtn" hidden>Remove</button>
+              </div>
+              <span style="font-size: 11px; color: var(--text-soft)">
+                Or paste any screenshot/image here (<code style="color: var(--text)">Ctrl+V</code>)
+              </span>
+              <input type="file" id="photoFileInput" accept="image/*" hidden />
+            </div>
+          </div>
+
+          <div class="ig-drawer" id="igDrawer" hidden>
+            <div class="ig-row">
+              <input
+                type="text"
+                class="text-input"
+                id="igHandleInput"
+                placeholder="Search name, @username, or image URL"
+                style="padding: 8px 10px; font-size: 12.5px"
+              />
+              <button type="button" class="chip-btn" id="igFetchBtn">Fetch</button>
+            </div>
+            <div class="ig-status" id="igStatus">
+              Enter an Instagram handle (e.g. <b>@noel</b>) or direct image URL.
+            </div>
+            <div class="ig-results" id="igResults" hidden></div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="personNameInput">Name (first name shown on web)</label>
+            <input
+              type="text"
+              class="text-input"
+              id="personNameInput"
+              placeholder="e.g. Alex Rivera"
+              maxlength="40"
+              required
+            />
+          </div>
+
+          <div class="modal-connections" id="modalConnectionsSection" hidden>
+            <label class="field-label">Connections (click type or strength 1–3)</label>
+            <div class="conn-list" id="modalConnectionsList"></div>
+          </div>
+
+          <div class="modal-footer">
+            <div style="display: flex; gap: 8px">
+              <button type="button" class="btn-danger" id="deletePersonBtn" hidden>Delete</button>
+              <button type="button" class="btn-ghost" id="startWebFromModalBtn" hidden>Web</button>
+            </div>
+            <div style="display: flex; gap: 8px; margin-left: auto">
+              <button type="button" class="btn-ghost" id="cancelPersonBtn">Cancel</button>
+              <button type="submit" class="btn-primary" id="savePersonBtn">Add to Web</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <input type="file" id="importJsonInput" accept="application/json,.json" hidden />
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (() => {
+        "use strict";
+
+        // ============================================================
+        // 1. Constants, Firebase Config & Storage Keys
+        // ============================================================
+        const FIREBASE_BASE = "https://new-wings-58f46-default-rtdb.firebaseio.com";
+        const FIREBASE_CONFIG = {
+          apiKey: "AIzaSyCMQ9hihQS4Byc3jVuEFKE2Vhm37P8Zk3k",
+          authDomain: "new-wings-58f46.firebaseapp.com",
+          databaseURL: FIREBASE_BASE,
+          projectId: "new-wings-58f46",
+          storageBucket: "new-wings-58f46.firebasestorage.app",
+          messagingSenderId: "131523608218",
+          appId: "1:131523608218:web:b0b82d1b8b292cb35aa923",
+          measurementId: "G-N8F5LWDGDZ",
+        };
+        window.WEB_FIREBASE_CONFIG = FIREBASE_CONFIG;
+
+        const STORAGE_KEY = "newwings_friend_web_v1";
+        const CHANNEL_STORAGE_KEY = "newwings_friend_web_channel_v1";
+        const HINT_DISMISSED_KEY = "newwings_friend_web_hint_v1";
+
+        const BASE_RADIUS = 30;
+        const CENTER_MULTIPLIER = 1.45; // Noel sits larger in the center without a name tag
+        const CLUSTER_EPS = 215;
+        const CLUSTER_MIN_SIZE = 3;
+
+        const CIRCLE_PALETTE = [
+          "#3b82f6", // Electric Blue
+          "#10b981", // Emerald Green
+          "#ef4444", // Crimson Red
+          "#f8fafc", // Pearlescent White
+          "#a855f7", // Amethyst Violet
+          "#f59e0b", // Amber Gold
+          "#f43f5e", // Rose Pink
+          "#06b6d4", // Cyan Teal
+          "#6366f1", // Deep Indigo
+          "#84cc16", // Neon Lime
+        ];
+
+        const LINK_STYLES = {
+          friend: {
+            label: "Friend",
+            color: "#65bdf1",
+            glow: "rgba(101, 189, 241, 0.48)",
+          },
+          family: {
+            label: "Family",
+            color: "#fbbf24",
+            glow: "rgba(251, 191, 36, 0.5)",
+          },
+          dating: {
+            label: "Dating",
+            color: "#fb7185",
+            glow: "rgba(251, 113, 133, 0.55)",
+          },
+        };
+
+        const AVATAR_GRADIENTS = [
+          ["#3b82f6", "#8a38f5"],
+          ["#10b981", "#0ea5e9"],
+          ["#f43f5e", "#f59e0b"],
+          ["#8b5cf6", "#ec4899"],
+          ["#06b6d4", "#3b82f6"],
+          ["#f59e0b", "#ef4444"],
+          ["#14b8a6", "#6366f1"],
+        ];
+
+        // ============================================================
+        // 2. DOM References
+        // ============================================================
+        const canvas = document.getElementById("webCanvas");
+        const ctx = canvas.getContext("2d");
+        const noiseLayer = document.getElementById("noiseLayer");
+        const customCursor = document.getElementById("customCursor");
+        const statsLabel = document.getElementById("statsLabel");
+        const zoomReadout = document.getElementById("zoomReadout");
+        const hintPill = document.getElementById("hintPill");
+        const hintText = document.getElementById("hintText");
+        const hintClose = document.getElementById("hintClose");
+        const toastEl = document.getElementById("toast");
+
+        const syncBtn = document.getElementById("syncBtn");
+        const syncLabel = document.getElementById("syncLabel");
+        const addQuickBtn = document.getElementById("addQuickBtn");
+        const recenterBtn = document.getElementById("recenterBtn");
+        const menuBtn = document.getElementById("menuBtn");
+        const zoomInBtn = document.getElementById("zoomInBtn");
+        const zoomOutBtn = document.getElementById("zoomOutBtn");
+        const eyedropperBtn = document.getElementById("eyedropperBtn");
+        const eyedropperBanner = document.getElementById("eyedropperBanner");
+        const eyedropperCancel = document.getElementById("eyedropperCancel");
+
+        const linkChooserPopover = document.getElementById("linkChooserPopover");
+        const linkChooserGrid = document.getElementById("linkChooserGrid");
+        const removeLinkBtn = document.getElementById("removeLinkBtn");
+        const strengthPills = document.getElementById("strengthPills");
+
+        const nodeContextPopover = document.getElementById("nodeContextPopover");
+        const ctxStartLink = document.getElementById("ctxStartLink");
+        const ctxEditNode = document.getElementById("ctxEditNode");
+        const ctxDeleteNode = document.getElementById("ctxDeleteNode");
+
+        const circleColorPopover = document.getElementById("circleColorPopover");
+        const circlePopoverTitle = document.getElementById("circlePopoverTitle");
+        const circleLabelInput = document.getElementById("circleLabelInput");
+        const circleSwatchGrid = document.getElementById("circleSwatchGrid");
+        const circleCustomColor = document.getElementById("circleCustomColor");
+        const circleAutoColorBtn = document.getElementById("circleAutoColorBtn");
+        const closeCirclePopover = document.getElementById("closeCirclePopover");
+
+        const cloudPopover = document.getElementById("cloudPopover");
+        const closeCloudPopover = document.getElementById("closeCloudPopover");
+        const cloudChannelInput = document.getElementById("cloudChannelInput");
+        const cloudApplyChannelBtn = document.getElementById("cloudApplyChannelBtn");
+        const googleAuthBtn = document.getElementById("googleAuthBtn");
+        const googleAuthBtnText = document.getElementById("googleAuthBtnText");
+        const googleUserNote = document.getElementById("googleUserNote");
+        const cloudPushBtn = document.getElementById("cloudPushBtn");
+        const cloudPullBtn = document.getElementById("cloudPullBtn");
+        const cloudRuleTip = document.getElementById("cloudRuleTip");
+
+        const toolsPopover = document.getElementById("toolsPopover");
+        const toolCenterWebToggle = document.getElementById("toolCenterWebToggle");
+        const toolCenterWebStatus = document.getElementById("toolCenterWebStatus");
+        const toolDemoBtn = document.getElementById("toolDemoBtn");
+        const toolSpreadBtn = document.getElementById("toolSpreadBtn");
+        const toolExportBtn = document.getElementById("toolExportBtn");
+        const toolImportBtn = document.getElementById("toolImportBtn");
+        const toolResetBtn = document.getElementById("toolResetBtn");
+        const importJsonInput = document.getElementById("importJsonInput");
+
+        const personModalBackdrop = document.getElementById("personModalBackdrop");
+        const personModalTitle = document.getElementById("personModalTitle");
+        const personForm = document.getElementById("personForm");
+        const personNameInput = document.getElementById("personNameInput");
+        const photoFileInput = document.getElementById("photoFileInput");
+        const modalAvatarPreview = document.getElementById("modalAvatarPreview");
+        const modalAvatarImg = document.getElementById("modalAvatarImg");
+        const modalAvatarInitials = document.getElementById("modalAvatarInitials");
+        const clearPhotoBtn = document.getElementById("clearPhotoBtn");
+        const igToggleBtn = document.getElementById("igToggleBtn");
+        const igDrawer = document.getElementById("igDrawer");
+        const igHandleInput = document.getElementById("igHandleInput");
+        const igFetchBtn = document.getElementById("igFetchBtn");
+        const igStatus = document.getElementById("igStatus");
+        const igResults = document.getElementById("igResults");
+        const modalConnectionsSection = document.getElementById("modalConnectionsSection");
+        const modalConnectionsList = document.getElementById("modalConnectionsList");
+        const deletePersonBtn = document.getElementById("deletePersonBtn");
+        const startWebFromModalBtn = document.getElementById("startWebFromModalBtn");
+        const cancelPersonBtn = document.getElementById("cancelPersonBtn");
+        const closePersonModal = document.getElementById("closePersonModal");
+        const savePersonBtn = document.getElementById("savePersonBtn");
+
+        // ============================================================
+        // 3. State
+        // ============================================================
+        let dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+        let vw = window.innerWidth;
+        let vh = window.innerHeight;
+        const isTouchPrimary = window.matchMedia("(pointer: coarse)").matches;
+
+        const cam = {
+          x: 0,
+          y: 0,
+          zoom: isTouchPrimary ? 0.85 : 1,
+          targetX: 0,
+          targetY: 0,
+          targetZoom: isTouchPrimary ? 0.85 : 1,
+          vx: 0,
+          vy: 0,
+        };
+
+        let nodes = [];
+        let links = [];
+        let circleConfigs = {};
+        let activeCircles = [];
+        let showDefaultCenterLinks = true;
+        let stateUpdatedAt = 0;
+
+        let cloudChannel =
+          localStorage.getItem(CHANNEL_STORAGE_KEY) || "noel_web";
+        let currentAuthUser = null;
+        let cloudSyncTimer = null;
+        let hasUnsyncedChanges = false;
+        let isSyncingNow = false;
+
+        const ripples = [];
+        const tapPings = [];
+        const imageCache = new Map(); // src -> { img, loaded, error, crop, croppedUrl }
+
+        const pointers = new Map();
+        let interactMode = "idle";
+        let dragNodeId = null;
+        let dragOffsetX = 0;
+        let dragOffsetY = 0;
+        let linkSourceId = null;
+        let linkTargetHoverId = null;
+        let linkDragWorldX = 0;
+        let linkDragWorldY = 0;
+        let longPressTimer = null;
+        let longPressRing = null;
+        let lastBlankTap = null;
+        let pinchInit = null;
+
+        let hoveredNodeId = null;
+        let hoveredLinkId = null;
+        let eyedropperMode = false;
+
+        let pendingLinkPair = null; // { a, b, existingLinkId, strength }
+        let activeContextNodeId = null;
+        let activeCircleKey = null;
+        let modalContext = null;
+
+        const cursorState = {
+          x: -200,
+          y: -200,
+          tx: -200,
+          ty: -200,
+          visible: false,
+          overUI: false,
+        };
+
+        // ============================================================
+        // 4. Fine Film Grain Generator (World-Scrolling Surface)
+        // ============================================================
+        function initNoiseTexture() {
+          const tile = document.createElement("canvas");
+          const size = 256;
+          tile.width = size;
+          tile.height = size;
+          const tctx = tile.getContext("2d");
+          const img = tctx.createImageData(size, size);
+          const data = img.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const v = Math.random() > 0.5 ? 235 : 22;
+            const a = Math.random() * 115;
+            data[i] = v;
+            data[i + 1] = v;
+            data[i + 2] = v;
+            data[i + 3] = a;
+          }
+          tctx.putImageData(img, 0, 0);
+          noiseLayer.style.backgroundImage = `url(${tile.toDataURL("image/png")})`;
+          noiseLayer.style.backgroundSize = `${size}px ${size}px`;
+        }
+
+        function updateNoiseScroll() {
+          const rawX = -cam.x * cam.zoom;
+          const rawY = -cam.y * cam.zoom;
+          const modX = ((rawX % 256) + 256) % 256;
+          const modY = ((rawY % 256) + 256) % 256;
+          noiseLayer.style.transform = `translate3d(${modX.toFixed(2)}px, ${modY.toFixed(2)}px, 0)`;
+        }
+
+        // ============================================================
+        // 5. Image Loading, Exact PFP Auto-Center Crop & Compression
+        // ============================================================
+        function computeNonWhiteSquareCrop(img) {
+          const w = img.naturalWidth;
+          const h = img.naturalHeight;
+          const sampleScale = Math.min(1, 200 / Math.max(w, h));
+          const sw = Math.max(20, Math.round(w * sampleScale));
+          const sh = Math.max(20, Math.round(h * sampleScale));
+
+          const c = document.createElement("canvas");
+          c.width = sw;
+          c.height = sh;
+          const cctx = c.getContext("2d", { willReadFrequently: true });
+          cctx.drawImage(img, 0, 0, sw, sh);
+          const px = cctx.getImageData(0, 0, sw, sh).data;
+
+          let minX = sw;
+          let minY = sh;
+          let maxX = -1;
+          let maxY = -1;
+          for (let y = 0; y < sh; y++) {
+            for (let x = 0; x < sw; x++) {
+              const i = (y * sw + x) * 4;
+              const r = px[i];
+              const g = px[i + 1];
+              const b = px[i + 2];
+              const a = px[i + 3];
+              if (a > 20 && (r < 240 || g < 240 || b < 240)) {
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+
+          if (maxX <= minX || maxY <= minY) return null;
+
+          // Convert back to natural coords and inset slightly so anti-aliased white border disappears
+          const bx = minX / sampleScale;
+          const by = minY / sampleScale;
+          const bw = (maxX - minX + 1) / sampleScale;
+          const bh = (maxY - minY + 1) / sampleScale;
+          const side = Math.min(bw, bh) * 0.94;
+          const cx = bx + bw / 2;
+          const cy = by + bh / 2;
+          const crop = {
+            sx: Math.max(0, cx - side / 2),
+            sy: Math.max(0, cy - side / 2),
+            sw: side,
+            sh: side,
+          };
+
+          // Generate a centered square preview data URL for the modal UI
+          const prev = document.createElement("canvas");
+          prev.width = 200;
+          prev.height = 200;
+          prev.getContext("2d").drawImage(img, crop.sx, crop.sy, crop.sw, crop.sh, 0, 0, 200, 200);
+          const croppedUrl = prev.toDataURL("image/webp", 0.9);
+          return { crop, croppedUrl };
+        }
+
+        function getCachedImage(src, onReady) {
+          if (!src) return null;
+          let entry = imageCache.get(src);
+          if (entry) {
+            if (entry.loaded && onReady) onReady(entry);
+            return entry;
+          }
+
+          const img = new Image();
+          img.crossOrigin = "anonymous";
+          entry = { img, loaded: false, error: false, crop: null, croppedUrl: null };
+          imageCache.set(src, entry);
+
+          img.onload = () => {
+            entry.loaded = true;
+            if (src.includes("PFP.webp")) {
+              try {
+                const res = computeNonWhiteSquareCrop(img);
+                if (res) {
+                  entry.crop = res.crop;
+                  entry.croppedUrl = res.croppedUrl;
+                }
+              } catch (_) {}
+            }
+            if (onReady) onReady(entry);
+          };
+          img.onerror = () => {
+            entry.error = true;
+          };
+          img.src = src;
+          return entry;
+        }
+
+        function compressDrawableToSquare(drawable, width, height) {
+          const targetSize = 220;
+          const c = document.createElement("canvas");
+          c.width = targetSize;
+          c.height = targetSize;
+          const cctx = c.getContext("2d");
+          const minDim = Math.min(width, height);
+          const sx = (width - minDim) / 2;
+          const sy = (height - minDim) / 2;
+          cctx.drawImage(drawable, sx, sy, minDim, minDim, 0, 0, targetSize, targetSize);
+          const webp = c.toDataURL("image/webp", 0.84);
+          return webp.startsWith("data:image/webp") ? webp : c.toDataURL("image/jpeg", 0.84);
+        }
+
+        async function compressUploadedImage(file) {
+          const bmp = await createImageBitmap(file);
+          const out = compressDrawableToSquare(bmp, bmp.width, bmp.height);
+          bmp.close?.();
+          return out;
+        }
+
+        function loadExternalImageAsDataUrl(url) {
+          return new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = "anonymous";
+            const timer = setTimeout(() => reject(new Error("Timed out")), 8500);
+            img.onload = () => {
+              clearTimeout(timer);
+              try {
+                const dataUrl = compressDrawableToSquare(img, img.naturalWidth, img.naturalHeight);
+                resolve(dataUrl);
+              } catch (err) {
+                reject(err);
+              }
+            };
+            img.onerror = () => {
+              clearTimeout(timer);
+              reject(new Error("Blocked or not found"));
+            };
+            img.src = url;
+          });
+        }
+
+        // ============================================================
+        // 6. Data Helpers, Center Links & Persistence
+        // ============================================================
+        function uid(prefix = "p") {
+          return `${prefix}_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 7)}`;
+        }
+
+        function getFirstName(fullName) {
+          const clean = String(fullName || "").trim();
+          if (!clean) return "Friend";
+          return clean.split(/\s+/)[0];
+        }
+
+        function clampStrength(val) {
+          const n = Number(val);
+          if (n >= 3) return 3;
+          if (n === 2) return 2;
+          return 1;
+        }
+
+        function createCenterNode() {
+          return {
+            id: "noel_center",
+            name: "Noel",
+            photo: "./public/PFP.webp",
+            isCenter: true,
+            x: 0,
+            y: 0,
+            anchorX: 0,
+            anchorY: 0,
+            vx: 0,
+            vy: 0,
+            displayRadius: BASE_RADIUS * CENTER_MULTIPLIER,
+            paletteIdx: 0,
+            phase: 0,
+          };
+        }
+
+        function createPersonNode({ id, name, photo = "", x = 0, y = 0, isCenter = false }) {
+          return {
+            id: id || uid("n"),
+            name: (name || "").trim() || "Friend",
+            photo,
+            isCenter,
+            x,
+            y,
+            anchorX: x,
+            anchorY: y,
+            vx: 0,
+            vy: 0,
+            displayRadius: isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS * 0.65,
+            paletteIdx: Math.floor(Math.random() * AVATAR_GRADIENTS.length),
+            phase: Math.random() * Math.PI * 2,
+          };
+        }
+
+        function ensureCenterLinks() {
+          const center = nodes.find((n) => n.isCenter);
+          if (!center) return;
+          for (const n of nodes) {
+            if (n.id === center.id) continue;
+            const existing = findLinkBetween(center.id, n.id);
+            if (!existing) {
+              links.push({
+                id: uid("l"),
+                a: center.id,
+                b: n.id,
+                type: "friend",
+                strength: 1,
+                isAutoCenter: true,
+              });
+            } else {
+              existing.strength = clampStrength(existing.strength);
+            }
+          }
+        }
+
+        function getWeightedLinkScore(nodeId) {
+          let score = 0;
+          for (const l of links) {
+            if (l.a === nodeId || l.b === nodeId) {
+              const s = clampStrength(l.strength);
+              // Default strength-1 center tether adds gentle base; explicit/stronger links grow more
+              score += l.isAutoCenter && s === 1 && l.type === "friend" ? 0.45 : 0.65 + s * 0.25;
+            }
+          }
+          return score;
+        }
+
+        function getTargetRadius(node) {
+          const score = getWeightedLinkScore(node.id);
+          const growth = 1 + Math.min(0.62, score * 0.062);
+          const base = node.isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS;
+          return base * growth;
+        }
+
+        function findLinkBetween(aId, bId) {
+          return links.find(
+            (l) => (l.a === aId && l.b === bId) || (l.a === bId && l.b === aId)
+          );
+        }
+
+        function serializeGraphPayload(updatedAt = stateUpdatedAt || Date.now()) {
+          return {
+            version: 2,
+            updatedAt,
+            showDefaultCenterLinks,
+            nodes: nodes.map((n) => ({
+              id: n.id,
+              name: n.name,
+              photo: n.photo || "",
+              isCenter: Boolean(n.isCenter),
+              x: Math.round(n.anchorX * 10) / 10,
+              y: Math.round(n.anchorY * 10) / 10,
+              paletteIdx: n.paletteIdx,
+            })),
+            links: links.map((l) => ({
+              id: l.id,
+              a: l.a,
+              b: l.b,
+              type: l.type,
+              strength: clampStrength(l.strength),
+              isAutoCenter: Boolean(l.isAutoCenter),
+            })),
+            circleConfigs,
+          };
+        }
+
+        function applyGraphPayload(parsed) {
+          if (!parsed || !Array.isArray(parsed.nodes) || parsed.nodes.length === 0) {
+            nodes = [createCenterNode()];
+            links = [];
+            circleConfigs = {};
+            showDefaultCenterLinks = true;
+            stateUpdatedAt = Date.now();
+            return;
+          }
+          showDefaultCenterLinks =
+            parsed.showDefaultCenterLinks !== undefined ? Boolean(parsed.showDefaultCenterLinks) : true;
+          stateUpdatedAt = Number(parsed.updatedAt) || Date.now();
+
+          nodes = parsed.nodes.map((n) => ({
+            id: n.id,
+            name: n.name || "Friend",
+            photo: n.photo || "",
+            isCenter: Boolean(n.isCenter),
+            x: Number(n.x) || 0,
+            y: Number(n.y) || 0,
+            anchorX: Number(n.x) || 0,
+            anchorY: Number(n.y) || 0,
+            vx: 0,
+            vy: 0,
+            displayRadius: n.isCenter ? BASE_RADIUS * CENTER_MULTIPLIER : BASE_RADIUS,
+            paletteIdx: Number.isFinite(n.paletteIdx) ? n.paletteIdx : 0,
+            phase: Math.random() * Math.PI * 2,
+          }));
+
+          if (!nodes.some((n) => n.isCenter)) {
+            nodes.unshift(createCenterNode());
+          }
+          const idSet = new Set(nodes.map((n) => n.id));
+          links = Array.isArray(parsed.links)
+            ? parsed.links
+                .filter((l) => idSet.has(l.a) && idSet.has(l.b) && l.a !== l.b && LINK_STYLES[l.type])
+                .map((l) => ({
+                  id: l.id || uid("l"),
+                  a: l.a,
+                  b: l.b,
+                  type: l.type,
+                  strength: clampStrength(l.strength),
+                  isAutoCenter: Boolean(l.isAutoCenter),
+                }))
+            : [];
+          circleConfigs =
+            parsed.circleConfigs && typeof parsed.circleConfigs === "object"
+              ? parsed.circleConfigs
+              : {};
+          ensureCenterLinks();
+        }
+
+        function saveState(opts = {}) {
+          ensureCenterLinks();
+          stateUpdatedAt = Date.now();
+          const payload = serializeGraphPayload(stateUpdatedAt);
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+          } catch (err) {
+            console.warn("Could not save to localStorage:", err);
+            showToast("Local storage full — rely on Firebase sync or export JSON");
+          }
+          updateStats();
+          if (!opts.skipCloud) {
+            scheduleCloudPush();
+          }
+        }
+
+        function loadLocalState() {
+          try {
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) {
+              nodes = [createCenterNode()];
+              links = [];
+              circleConfigs = {};
+              showDefaultCenterLinks = true;
+              stateUpdatedAt = 0;
+              return;
+            }
+            applyGraphPayload(JSON.parse(raw));
+          } catch (err) {
+            console.warn("Resetting corrupt web state:", err);
+            nodes = [createCenterNode()];
+            links = [];
+            circleConfigs = {};
+            stateUpdatedAt = 0;
+          }
+        }
+
+        function updateStats() {
+          const pCount = nodes.length;
+          const peerLinks = links.filter((l) => !(l.isAutoCenter && l.type === "friend" && l.strength === 1)).length;
+          const cCount = activeCircles.filter((c) => c.alpha > 0.15).length;
+          statsLabel.textContent = `${pCount} ${pCount === 1 ? "person" : "people"} · ${peerLinks} ${
+            peerLinks === 1 ? "link" : "links"
+          } · ${cCount} ${cCount === 1 ? "circle" : "circles"}`;
+          toolCenterWebStatus.textContent = showDefaultCenterLinks ? "Low Opacity" : "Hidden";
+        }
+
+        // ============================================================
+        // 7. Firebase Realtime Database Sync (Dedicated Channel + Fallback)
+        // ============================================================
+        function setSyncPill(text, state) {
+          syncLabel.textContent = text;
+          syncBtn.classList.remove("sync-saved", "sync-warn", "sync-busy");
+          if (state === "saved") syncBtn.classList.add("sync-saved");
+          else if (state === "warn") syncBtn.classList.add("sync-warn");
+          else if (state === "busy") syncBtn.classList.add("sync-busy");
+        }
+
+        async function getAuthSuffix() {
+          if (window.WebFirebaseAuth && typeof window.WebFirebaseAuth.getIdToken === "function") {
+            try {
+              const tok = await window.WebFirebaseAuth.getIdToken();
+              if (tok) return `?auth=${encodeURIComponent(tok)}`;
+            } catch (_) {}
+          }
+          return "";
+        }
+
+        function sanitizeChannel(raw) {
+          const cleaned = String(raw || "noel_web")
+            .trim()
+            .toLowerCase()
+            .replace(/[^a-z0-9_-]+/g, "_")
+            .replace(/^_+|_+$/g, "");
+          return cleaned || "noel_web";
+        }
+
+        async function firebaseReadChannel() {
+          const authSuffix = await getAuthSuffix();
+          const ch = encodeURIComponent(cloudChannel);
+          const endpoints = [
+            `${FIREBASE_BASE}/friend_web/${ch}.json${authSuffix}`,
+            `${FIREBASE_BASE}/traveler_profiles/__friend_web_${ch}.json${authSuffix}`,
+          ];
+          let permissionDeniedPrimary = false;
+
+          for (let i = 0; i < endpoints.length; i++) {
+            try {
+              const res = await fetch(endpoints[i]);
+              if (res.status === 401 || res.status === 403) {
+                if (i === 0) permissionDeniedPrimary = true;
+                continue;
+              }
+              if (!res.ok) continue;
+              const data = await res.json();
+              cloudRuleTip.hidden = !permissionDeniedPrimary;
+              if (data && typeof data === "object" && Array.isArray(data.nodes)) {
+                return { data, endpointIdx: i };
+              }
+            } catch (_) {}
+          }
+          cloudRuleTip.hidden = !permissionDeniedPrimary;
+          return { data: null, endpointIdx: -1 };
+        }
+
+        async function firebaseWriteChannel(payload) {
+          const authSuffix = await getAuthSuffix();
+          const ch = encodeURIComponent(cloudChannel);
+          const endpoints = [
+            `${FIREBASE_BASE}/friend_web/${ch}.json${authSuffix}`,
+            `${FIREBASE_BASE}/traveler_profiles/__friend_web_${ch}.json${authSuffix}`,
+          ];
+          let permissionDeniedPrimary = false;
+
+          for (let i = 0; i < endpoints.length; i++) {
+            try {
+              const res = await fetch(endpoints[i], {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload),
+              });
+              if (res.status === 401 || res.status === 403) {
+                if (i === 0) permissionDeniedPrimary = true;
+                continue;
+              }
+              if (res.ok) {
+                cloudRuleTip.hidden = !permissionDeniedPrimary;
+                return true;
+              }
+            } catch (_) {}
+          }
+          cloudRuleTip.hidden = !permissionDeniedPrimary;
+          return false;
+        }
+
+        async function pushToFirebase(showFeedback = false) {
+          if (isSyncingNow) return;
+          isSyncingNow = true;
+          hasUnsyncedChanges = false;
+          setSyncPill("Syncing…", "busy");
+
+          const payload = serializeGraphPayload(stateUpdatedAt || Date.now());
+          const ok = await firebaseWriteChannel(payload);
+          isSyncingNow = false;
+
+          if (ok) {
+            setSyncPill("Synced", "saved");
+            if (showFeedback) showToast(`Synced to Firebase (${cloudChannel})`);
+          } else {
+            hasUnsyncedChanges = true;
+            setSyncPill("Local only", "warn");
+            if (showFeedback) showToast("Firebase write blocked — check Cloud Sync settings");
+          }
+        }
+
+        async function pullFromFirebase(opts = {}) {
+          if (isSyncingNow) return;
+          isSyncingNow = true;
+          setSyncPill("Syncing…", "busy");
+          const { data } = await firebaseReadChannel();
+          isSyncingNow = false;
+
+          if (data) {
+            const cloudTime = Number(data.updatedAt) || 0;
+            const localIsFreshEmpty = nodes.length <= 1 && links.length === 0 && !localStorage.getItem(STORAGE_KEY);
+            if (opts.force || localIsFreshEmpty || cloudTime > stateUpdatedAt) {
+              applyGraphPayload(data);
+              try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeGraphPayload(cloudTime)));
+              } catch (_) {}
+              computeCircles();
+              updateStats();
+              setSyncPill("Synced", "saved");
+              if (opts.showFeedback) showToast("Pulled latest web from Firebase");
+              return;
+            }
+            // Local is newer -> push local up
+            if (stateUpdatedAt > cloudTime && nodes.length > 0) {
+              await pushToFirebase(false);
+              return;
+            }
+            setSyncPill("Synced", "saved");
+            if (opts.showFeedback) showToast("Already up to date");
+          } else {
+            // No cloud record yet -> seed cloud if we have local data
+            if (nodes.length > 1 || localStorage.getItem(STORAGE_KEY)) {
+              await pushToFirebase(false);
+            } else {
+              setSyncPill("Ready", "saved");
+            }
+          }
+        }
+
+        function scheduleCloudPush() {
+          hasUnsyncedChanges = true;
+          setSyncPill("Saving…", "busy");
+          clearTimeout(cloudSyncTimer);
+          cloudSyncTimer = setTimeout(() => {
+            pushToFirebase(false);
+          }, 650);
+        }
+
+        window.addEventListener("pagehide", () => {
+          if (hasUnsyncedChanges) {
+            pushToFirebase(false);
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && !hasUnsyncedChanges) {
+            pullFromFirebase({ force: false, showFeedback: false });
+          }
+        });
+
+        // ============================================================
+        // 8. Cluster ("Circles") Detection & Stable Color Mapping
+        // ============================================================
+        function hashString(str) {
+          let h = 2166136261;
+          for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+          }
+          return Math.abs(h);
+        }
+
+        function hexToRgb(hex) {
+          const clean = (hex || "#3b82f6").replace("#", "");
+          const full =
+            clean.length === 3
+              ? clean
+                  .split("")
+                  .map((c) => c + c)
+                  .join("")
+              : clean;
+          const num = parseInt(full, 16);
+          if (Number.isNaN(num)) return { r: 59, g: 130, b: 246 };
+          return {
+            r: (num >> 16) & 255,
+            g: (num >> 8) & 255,
+            b: num & 255,
+          };
+        }
+
+        function matchCircleConfigKey(memberIds) {
+          const memberSet = new Set(memberIds);
+          let bestKey = null;
+          let bestScore = 0;
+
+          for (const [key, cfg] of Object.entries(circleConfigs)) {
+            if (!cfg || !Array.isArray(cfg.members)) continue;
+            let intersect = 0;
+            for (const m of cfg.members) {
+              if (memberSet.has(m)) intersect++;
+            }
+            const union = new Set([...cfg.members, ...memberIds]).size;
+            const jaccard = union > 0 ? intersect / union : 0;
+            if (jaccard >= 0.48 && jaccard > bestScore) {
+              bestScore = jaccard;
+              bestKey = key;
+            }
+          }
+
+          if (bestKey) {
+            circleConfigs[bestKey].members = [...memberIds];
+            return bestKey;
+          }
+
+          const newKey = `c_${hashString(memberIds.slice().sort().join("|")).toString(36)}`;
+          if (!circleConfigs[newKey]) {
+            circleConfigs[newKey] = {
+              members: [...memberIds],
+            };
+          }
+          return newKey;
+        }
+
+        function computeCircles() {
+          const candidates = nodes.filter((n) => !n.isCenter);
+          const visited = new Set();
+          const detected = [];
+
+          for (let i = 0; i < candidates.length; i++) {
+            const start = candidates[i];
+            if (visited.has(start.id)) continue;
+
+            const queue = [start];
+            const comp = [];
+            visited.add(start.id);
+
+            while (queue.length > 0) {
+              const curr = queue.shift();
+              comp.push(curr);
+              for (let j = 0; j < candidates.length; j++) {
+                const other = candidates[j];
+                if (visited.has(other.id)) continue;
+                const dist = Math.hypot(curr.x - other.x, curr.y - other.y);
+                if (dist <= CLUSTER_EPS) {
+                  visited.add(other.id);
+                  queue.push(other);
+                }
+              }
+            }
+
+            if (comp.length >= CLUSTER_MIN_SIZE) {
+              const memberIds = comp.map((n) => n.id).sort();
+              const key = matchCircleConfigKey(memberIds);
+              const cfg = circleConfigs[key] || {};
+
+              const usedAutoColors = new Set(detected.map((d) => d.autoColor));
+              let colorIdx = hashString(key) % CIRCLE_PALETTE.length;
+              let attempts = 0;
+              while (usedAutoColors.has(CIRCLE_PALETTE[colorIdx]) && attempts < CIRCLE_PALETTE.length) {
+                colorIdx = (colorIdx + 1) % CIRCLE_PALETTE.length;
+                attempts++;
+              }
+              const autoColor = CIRCLE_PALETTE[colorIdx];
+              const finalColor = cfg.color || autoColor;
+
+              let cx = 0;
+              let cy = 0;
+              for (const m of comp) {
+                cx += m.x;
+                cy += m.y;
+              }
+              cx /= comp.length;
+              cy /= comp.length;
+
+              let maxDist = 0;
+              for (const m of comp) {
+                const d = Math.hypot(m.x - cx, m.y - cy) + m.displayRadius;
+                if (d > maxDist) maxDist = d;
+              }
+
+              detected.push({
+                key,
+                members: comp,
+                memberIds,
+                cx,
+                cy,
+                radius: Math.max(120, maxDist + 78),
+                autoColor,
+                color: finalColor,
+                label: cfg.label || "",
+              });
+            }
+          }
+
+          const prevMap = new Map(activeCircles.map((c) => [c.key, c]));
+          const next = [];
+          const seen = new Set();
+
+          for (const d of detected) {
+            seen.add(d.key);
+            const prev = prevMap.get(d.key);
+            next.push({
+              ...d,
+              alpha: prev ? prev.alpha : 0.02,
+              targetAlpha: 1,
+            });
+          }
+
+          for (const prev of activeCircles) {
+            if (!seen.has(prev.key) && prev.alpha > 0.02) {
+              next.push({
+                ...prev,
+                targetAlpha: 0,
+              });
+            }
+          }
+
+          activeCircles = next;
+        }
+
+        // ============================================================
+        // 9. Physics, Gentle Ripples (50% reduced) & Coordinates
+        // ============================================================
+        function screenToWorld(sx, sy) {
+          return {
+            x: (sx - vw / 2) / cam.zoom + cam.x,
+            y: (sy - vh / 2) / cam.zoom + cam.y,
+          };
+        }
+
+        function triggerDropRipple(originNode, forceEvenIfSolo = false) {
+          let nearbyCount = 0;
+          for (const n of nodes) {
+            if (n.id === originNode.id) continue;
+            if (Math.hypot(n.x - originNode.x, n.y - originNode.y) < 225) {
+              nearbyCount++;
+            }
+          }
+          if (!forceEvenIfSolo && nearbyCount < 2) return;
+
+          const rippleColor =
+            activeCircles.find((c) => c.memberIds.includes(originNode.id))?.color || "#65bdf1";
+
+          // Lowered ~50% compared to initial impulse for subtle, tidy spacing
+          ripples.push({
+            x: originNode.x,
+            y: originNode.y,
+            radius: originNode.displayRadius,
+            maxRadius: Math.min(340, 175 + nearbyCount * 28),
+            alpha: 0.42,
+            color: rippleColor,
+            speed: 380,
+            impulseApplied: new Set([originNode.id]),
+            strength: Math.min(1.1, 0.58 + nearbyCount * 0.09),
+          });
+        }
+
+        function triggerGlobalSpaceOutRipple() {
+          const center = nodes.find((n) => n.isCenter) || { x: 0, y: 0, displayRadius: 42 };
+          ripples.push({
+            x: center.x,
+            y: center.y,
+            radius: 20,
+            maxRadius: 760,
+            alpha: 0.45,
+            color: "#65bdf1",
+            speed: 540,
+            impulseApplied: new Set([center.id]),
+            strength: 0.95,
+          });
+          showToast("Rippled web outward");
+        }
+
+        function stepPhysics(dt, timeSec) {
+          for (const n of nodes) {
+            const tr = getTargetRadius(n);
+            n.displayRadius += (tr - n.displayRadius) * Math.min(1, dt * 10);
+          }
+
+          // Gentle kinetic ripples (~50% softer push & anchor shift)
+          for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
+            const rp = ripples[rIdx];
+            rp.radius += rp.speed * dt;
+            const progress = rp.radius / rp.maxRadius;
+            rp.alpha = Math.max(0, 0.42 * (1 - progress * progress));
+
+            for (const n of nodes) {
+              if (n.isCenter || n.id === dragNodeId || rp.impulseApplied.has(n.id)) continue;
+              const dx = n.x - rp.x;
+              const dy = n.y - rp.y;
+              const dist = Math.hypot(dx, dy);
+              if (dist <= rp.radius && dist > 1) {
+                rp.impulseApplied.add(n.id);
+                const falloff = Math.max(0.16, 1 - dist / (rp.maxRadius * 1.15));
+                const push = 80 * rp.strength * falloff;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                n.vx += nx * push * 1.15;
+                n.vy += ny * push * 1.15;
+                n.anchorX += nx * push * 0.21;
+                n.anchorY += ny * push * 0.21;
+              }
+            }
+
+            if (rp.radius >= rp.maxRadius) {
+              ripples.splice(rIdx, 1);
+            }
+          }
+
+          // Pairwise clean spacing repulsion
+          for (let i = 0; i < nodes.length; i++) {
+            const a = nodes[i];
+            for (let j = i + 1; j < nodes.length; j++) {
+              const b = nodes[j];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              let dist = Math.hypot(dx, dy);
+              if (dist < 0.01) dist = 0.01;
+
+              const minDist = a.displayRadius + b.displayRadius + 46;
+              if (dist < minDist) {
+                const overlap = minDist - dist;
+                const nx = dx / dist;
+                const ny = dy / dist;
+                const force = overlap * 15;
+
+                if (!a.isCenter && a.id !== dragNodeId) {
+                  a.vx -= nx * force * dt * 8.2;
+                  a.vy -= ny * force * dt * 8.2;
+                  a.anchorX -= nx * overlap * 0.15 * dt * 10;
+                  a.anchorY -= ny * overlap * 0.15 * dt * 10;
+                }
+                if (!b.isCenter && b.id !== dragNodeId) {
+                  b.vx += nx * force * dt * 8.2;
+                  b.vy += ny * force * dt * 8.2;
+                  b.anchorX += nx * overlap * 0.15 * dt * 10;
+                  b.anchorY += ny * overlap * 0.15 * dt * 10;
+                }
+              }
+            }
+          }
+
+          // Elastic link pull when dragging (scaled by strength 1-3)
+          if (dragNodeId) {
+            for (const l of links) {
+              let dragged = null;
+              let other = null;
+              if (l.a === dragNodeId) {
+                dragged = nodes.find((n) => n.id === l.a);
+                other = nodes.find((n) => n.id === l.b);
+              } else if (l.b === dragNodeId) {
+                dragged = nodes.find((n) => n.id === l.b);
+                other = nodes.find((n) => n.id === l.a);
+              }
+              if (dragged && other && !other.isCenter) {
+                const dx = dragged.x - other.x;
+                const dy = dragged.y - other.y;
+                const dist = Math.hypot(dx, dy);
+                if (dist > 145) {
+                  const sMult = 0.7 + clampStrength(l.strength) * 0.25;
+                  const pull = Math.min(185, (dist - 145) * 0.45 * sMult);
+                  other.vx += (dx / dist) * pull * dt * 3.5;
+                  other.vy += (dy / dist) * pull * dt * 3.5;
+                }
+              }
+            }
+          }
+
+          // Anchor spring & damping
+          for (const n of nodes) {
+            if (n.isCenter) {
+              n.anchorX = 0;
+              n.anchorY = 0;
+              n.x += (0 - n.x) * Math.min(1, dt * 14);
+              n.y += (0 - n.y) * Math.min(1, dt * 14);
+              n.vx = 0;
+              n.vy = 0;
+              continue;
+            }
+
+            if (n.id === dragNodeId) {
+              n.vx *= 0.6;
+              n.vy *= 0.6;
+              continue;
+            }
+
+            const floatX = Math.sin(timeSec * 0.9 + n.phase) * 1.4;
+            const floatY = Math.cos(timeSec * 0.75 + n.phase * 1.3) * 1.4;
+            const ax = n.anchorX + floatX;
+            const ay = n.anchorY + floatY;
+
+            const k = 15.5;
+            n.vx += (ax - n.x) * k * dt;
+            n.vy += (ay - n.y) * k * dt;
+
+            const damping = Math.pow(0.018, dt);
+            n.vx *= damping;
+            n.vy *= damping;
+
+            n.x += n.vx * dt;
+            n.y += n.vy * dt;
+          }
+
+          computeCircles();
+          for (const c of activeCircles) {
+            c.alpha += (c.targetAlpha - c.alpha) * Math.min(1, dt * 5.5);
+          }
+
+          for (let i = tapPings.length - 1; i >= 0; i--) {
+            const tp = tapPings[i];
+            tp.radius += 110 * dt;
+            tp.alpha -= 1.8 * dt;
+            if (tp.alpha <= 0) tapPings.splice(i, 1);
+          }
+
+          if (interactMode !== "panning" && interactMode !== "pinch") {
+            cam.targetX += cam.vx * dt;
+            cam.targetY += cam.vy * dt;
+            const camDamp = Math.pow(0.008, dt);
+            cam.vx *= camDamp;
+            cam.vy *= camDamp;
+            if (Math.hypot(cam.vx, cam.vy) < 1) {
+              cam.vx = 0;
+              cam.vy = 0;
+            }
+          }
+
+          const camLerp = Math.min(1, dt * 16);
+          cam.x += (cam.targetX - cam.x) * camLerp;
+          cam.y += (cam.targetY - cam.y) * camLerp;
+          cam.zoom += (cam.targetZoom - cam.zoom) * Math.min(1, dt * 14);
+          zoomReadout.textContent = `${Math.round(cam.zoom * 100)}%`;
+        }
+
+        // ============================================================
+        // 10. Rendering (Circles, Ripples, Links/Chains, Nodes)
+        // ============================================================
+        function getLinkCurvePoints(a, b) {
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dist = Math.hypot(dx, dy) || 1;
+          const nx = -dy / dist;
+          const ny = dx / dist;
+          const sign = a.id < b.id ? 1 : -1;
+          const curveAmp = Math.min(26, dist * 0.072) * sign;
+          const mx = (a.x + b.x) * 0.5 + nx * curveAmp;
+          const my = (a.y + b.y) * 0.5 + ny * curveAmp;
+          return { x1: a.x, y1: a.y, cx: mx, cy: my, x2: b.x, y2: b.y, dist };
+        }
+
+        function traceRoundedRect(x, y, w, h, r) {
+          const rad = Math.min(r, w / 2, h / 2);
+          ctx.beginPath();
+          if (typeof ctx.roundRect === "function") {
+            ctx.roundRect(x, y, w, h, rad);
+          } else {
+            ctx.moveTo(x + rad, y);
+            ctx.arcTo(x + w, y, x + w, y + h, rad);
+            ctx.arcTo(x + w, y + h, x, y + h, rad);
+            ctx.arcTo(x, y + h, x, y, rad);
+            ctx.arcTo(x, y, x + w, y, rad);
+            ctx.closePath();
+          }
+        }
+
+        function evalQuadBezier(p0, p1, p2, t) {
+          const mt = 1 - t;
+          return {
+            x: mt * mt * p0.x + 2 * mt * t * p1.x + t * t * p2.x,
+            y: mt * mt * p0.y + 2 * mt * t * p1.y + t * t * p2.y,
+          };
+        }
+
+        function drawCircleAuras(timeSec) {
+          for (const circle of activeCircles) {
+            if (circle.alpha <= 0.01) continue;
+            const { r, g, b } = hexToRgb(circle.color);
+            const alpha = circle.alpha;
+
+            ctx.save();
+            const pulse = 1 + Math.sin(timeSec * 0.9 + circle.cx * 0.01) * 0.025;
+            const outerR = circle.radius * pulse;
+            const bigGrad = ctx.createRadialGradient(
+              circle.cx,
+              circle.cy,
+              outerR * 0.1,
+              circle.cx,
+              circle.cy,
+              outerR
+            );
+            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.24 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.12 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+            ctx.fillStyle = bigGrad;
+            ctx.beginPath();
+            ctx.arc(circle.cx, circle.cy, outerR, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (const m of circle.members) {
+              const mr = m.displayRadius + 108;
+              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.4, m.x, m.y, mr);
+              mg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.22 * alpha).toFixed(3)})`);
+              mg.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.08 * alpha).toFixed(3)})`);
+              mg.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+              ctx.fillStyle = mg;
+              ctx.beginPath();
+              ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (eyedropperMode) {
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.65 * alpha).toFixed(3)})`;
+              ctx.lineWidth = 2 / cam.zoom;
+              ctx.setLineDash([8 / cam.zoom, 6 / cam.zoom]);
+              ctx.beginPath();
+              ctx.arc(circle.cx, circle.cy, circle.radius * 0.84, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.setLineDash([]);
+            }
+
+            if (circle.label) {
+              ctx.font = `700 12px "Space Grotesk", "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "bottom";
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.88 * alpha).toFixed(3)})`;
+              ctx.fillText(circle.label.toUpperCase(), circle.cx, circle.cy - circle.radius * 0.72);
+            }
+            ctx.restore();
+          }
+        }
+
+        function drawDatingChain(p0, cp, p2, aRadius, bRadius, strength, isHighlighted, timeSec) {
+          const totalLen = Math.hypot(p2.x - p0.x, p2.y - p0.y);
+          if (totalLen < aRadius + bRadius + 10) return;
+
+          const tStart = Math.min(0.45, (aRadius + 4) / totalLen);
+          const tEnd = Math.max(0.55, 1 - (bRadius + 4) / totalLen);
+          const usableLen = totalLen * (tEnd - tStart);
+          const linkStep = strength === 3 ? 12 : strength === 2 ? 14 : 16;
+          const count = Math.max(2, Math.floor(usableLen / linkStep));
+          const scale = 0.85 + strength * 0.14;
+
+          ctx.save();
+          ctx.strokeStyle = isHighlighted
+            ? "rgba(251, 113, 133, 0.5)"
+            : `rgba(251, 113, 133, ${(0.12 + strength * 0.08).toFixed(2)})`;
+          ctx.lineWidth = isHighlighted ? 8 : 3 + strength * 1.4;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+          ctx.stroke();
+
+          for (let i = 0; i <= count; i++) {
+            const t = tStart + ((tEnd - tStart) * i) / count;
+            const pt = evalQuadBezier(p0, cp, p2, t);
+            const ptNext = evalQuadBezier(p0, cp, p2, Math.min(1, t + 0.02));
+            const angle = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x);
+
+            ctx.save();
+            ctx.translate(pt.x, pt.y);
+            ctx.rotate(angle);
+            ctx.scale(scale, scale);
+
+            if (i % 2 === 0) {
+              traceRoundedRect(-7.5, -3.6, 15, 7.2, 3.6);
+              ctx.strokeStyle = isHighlighted ? "#fda4af" : "#fb7185";
+              ctx.lineWidth = 2.2;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(-4, -2.5);
+              ctx.lineTo(4, -2.5);
+              ctx.strokeStyle = "rgba(255, 235, 240, 0.72)";
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            } else {
+              traceRoundedRect(-6.5, -1.6, 13, 3.2, 1.6);
+              ctx.fillStyle = isHighlighted ? "#ffe4e6" : "#fda4af";
+              ctx.fill();
+              ctx.strokeStyle = "#be123c";
+              ctx.lineWidth = 0.8;
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+
+          const mid = evalQuadBezier(p0, cp, p2, 0.5);
+          const pulse = 1 + Math.sin(timeSec * 3.2) * 0.12;
+          ctx.save();
+          ctx.translate(mid.x, mid.y);
+          ctx.scale(pulse, pulse);
+          ctx.fillStyle = "#fb7185";
+          ctx.shadowColor = "rgba(251, 113, 133, 0.85)";
+          ctx.shadowBlur = 8 + strength * 3;
+          ctx.beginPath();
+          ctx.arc(0, 0, isHighlighted ? 5.5 : 3.2 + strength * 0.7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.restore();
+        }
+
+        function drawStandardLink(p0, cp, p2, link, isHighlighted, timeSec) {
+          const style = LINK_STYLES[link.type] || LINK_STYLES.friend;
+          const s = clampStrength(link.strength);
+          const isLowCenter =
+            (link.a === "noel_center" || link.b === "noel_center") &&
+            link.type === "friend" &&
+            s === 1;
+
+          const baseAlpha = isLowCenter
+            ? 0.16
+            : s === 1
+            ? 0.48
+            : s === 2
+            ? 0.75
+            : 0.96;
+
+          const baseWidth = isLowCenter
+            ? 1.4
+            : s === 1
+            ? 1.7
+            : s === 2
+            ? 2.7
+            : 3.9;
+
+          ctx.save();
+
+          // Glow halo
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+          ctx.strokeStyle = style.glow;
+          ctx.lineWidth = isHighlighted ? baseWidth + 6 : baseWidth + (s === 3 ? 4.5 : 2.5);
+          ctx.globalAlpha = isHighlighted ? 0.58 : isLowCenter ? 0.08 : 0.14 + s * 0.08;
+          ctx.stroke();
+
+          // Core strand
+          ctx.globalAlpha = isHighlighted ? 0.98 : baseAlpha;
+          ctx.strokeStyle = style.color;
+          ctx.lineWidth = isHighlighted ? baseWidth + 1 : baseWidth;
+
+          if (link.type === "family") {
+            ctx.stroke();
+            ctx.setLineDash([4, 6]);
+            ctx.lineDashOffset = -timeSec * (10 + s * 4);
+            ctx.strokeStyle = "rgba(255, 248, 220, 0.78)";
+            ctx.lineWidth = 0.9 + s * 0.25;
+            ctx.stroke();
+            ctx.setLineDash([]);
+          } else {
+            ctx.stroke();
+          }
+
+          // Traveling energy pulse on strength 3 or highlighted links
+          if (isHighlighted || (!isLowCenter && s === 3)) {
+            const t = (timeSec * (s === 3 ? 0.55 : 0.65)) % 1;
+            const pt = evalQuadBezier(p0, cp, p2, t);
+            ctx.globalAlpha = isHighlighted ? 1 : 0.78;
+            ctx.beginPath();
+            ctx.arc(pt.x, pt.y, isHighlighted ? 3.5 : 2.7, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+          }
+
+          ctx.restore();
+        }
+
+        function drawLinks(timeSec) {
+          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+
+          for (const l of links) {
+            const a = nodeMap.get(l.a);
+            const b = nodeMap.get(l.b);
+            if (!a || !b) continue;
+
+            const isDefaultCenterTether =
+              (l.a === "noel_center" || l.b === "noel_center") &&
+              l.type === "friend" &&
+              clampStrength(l.strength) === 1;
+
+            const isHighlighted =
+              hoveredLinkId === l.id ||
+              hoveredNodeId === a.id ||
+              hoveredNodeId === b.id ||
+              dragNodeId === a.id ||
+              dragNodeId === b.id;
+
+            if (isDefaultCenterTether && !showDefaultCenterLinks && !isHighlighted) {
+              continue;
+            }
+
+            const curve = getLinkCurvePoints(a, b);
+            const p0 = { x: curve.x1, y: curve.y1 };
+            const cp = { x: curve.cx, y: curve.cy };
+            const p2 = { x: curve.x2, y: curve.y2 };
+
+            if (l.type === "dating") {
+              drawDatingChain(
+                p0,
+                cp,
+                p2,
+                a.displayRadius,
+                b.displayRadius,
+                clampStrength(l.strength),
+                isHighlighted,
+                timeSec
+              );
+            } else {
+              drawStandardLink(p0, cp, p2, l, isHighlighted, timeSec);
+            }
+          }
+
+          if (interactMode === "linking" && linkSourceId) {
+            const src = nodeMap.get(linkSourceId);
+            if (src) {
+              const target = linkTargetHoverId ? nodeMap.get(linkTargetHoverId) : null;
+              const tx = target ? target.x : linkDragWorldX;
+              const ty = target ? target.y : linkDragWorldY;
+
+              ctx.save();
+              ctx.beginPath();
+              ctx.moveTo(src.x, src.y);
+              const mx = (src.x + tx) * 0.5;
+              const my = (src.y + ty) * 0.5 - 18;
+              ctx.quadraticCurveTo(mx, my, tx, ty);
+
+              ctx.strokeStyle = target ? "#65bdf1" : "rgba(255, 255, 255, 0.7)";
+              ctx.lineWidth = target ? 3.2 : 2.2;
+              ctx.setLineDash([7, 6]);
+              ctx.lineDashOffset = -timeSec * 36;
+              ctx.stroke();
+              ctx.setLineDash([]);
+
+              if (!target) {
+                ctx.beginPath();
+                ctx.arc(tx, ty, 5.5, 0, Math.PI * 2);
+                ctx.fillStyle = "#ffffff";
+                ctx.fill();
+              }
+              ctx.restore();
+            }
+          }
+        }
+
+        function drawRipplesAndPings() {
+          for (const rp of ripples) {
+            const { r, g, b } = hexToRgb(rp.color);
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(rp.x, rp.y, rp.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${rp.alpha.toFixed(3)})`;
+            ctx.lineWidth = 2.0 / Math.max(0.5, cam.zoom);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          for (const tp of tapPings) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(tp.x, tp.y, tp.radius, 0, Math.PI * 2);
+            ctx.strokeStyle = `rgba(101, 189, 241, ${tp.alpha.toFixed(3)})`;
+            ctx.lineWidth = 1.8;
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+
+        function drawNodes() {
+          const ordered = nodes.slice().sort((a, b) => {
+            if (a.id === dragNodeId) return 1;
+            if (b.id === dragNodeId) return -1;
+            if (a.isCenter) return 1;
+            if (b.isCenter) return -1;
+            return 0;
+          });
+
+          for (const n of ordered) {
+            const isHovered = hoveredNodeId === n.id;
+            const isDragged = dragNodeId === n.id;
+            const isLinkSnap = linkTargetHoverId === n.id || linkSourceId === n.id;
+            const scaleBoost = isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1;
+            const r = n.displayRadius * scaleBoost;
+
+            ctx.save();
+
+            if (n.isCenter || isHovered || isLinkSnap) {
+              const glowR = r * (n.isCenter ? 1.72 : 1.55);
+              const grad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, glowR);
+              if (n.isCenter) {
+                grad.addColorStop(0, "rgba(138, 56, 245, 0.38)");
+                grad.addColorStop(0.55, "rgba(101, 189, 241, 0.16)");
+                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
+              } else {
+                grad.addColorStop(0, "rgba(101, 189, 241, 0.32)");
+                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
+              }
+              ctx.fillStyle = grad;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            if (longPressRing && longPressRing.nodeId === n.id) {
+              const progress = Math.min(
+                1,
+                (performance.now() - longPressRing.startTime) / longPressRing.duration
+              );
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, r + 7, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+              ctx.strokeStyle = "#fb7185";
+              ctx.lineWidth = 3;
+              ctx.lineCap = "round";
+              ctx.stroke();
+            }
+
+            ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+            ctx.shadowBlur = isDragged ? 24 : 14;
+            ctx.shadowOffsetY = isDragged ? 10 : 5;
+
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+            ctx.fillStyle = "#0e1526";
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r - 1.5, 0, Math.PI * 2);
+            ctx.clip();
+
+            const cached = n.photo ? getCachedImage(n.photo) : null;
+            if (cached && cached.loaded && !cached.error) {
+              const img = cached.img;
+              if (cached.crop) {
+                const c = cached.crop;
+                ctx.drawImage(img, c.sx, c.sy, c.sw, c.sh, n.x - r, n.y - r, r * 2, r * 2);
+              } else {
+                const minSide = Math.min(img.naturalWidth, img.naturalHeight);
+                const sx = (img.naturalWidth - minSide) / 2;
+                const sy = (img.naturalHeight - minSide) / 2;
+                ctx.drawImage(img, sx, sy, minSide, minSide, n.x - r, n.y - r, r * 2, r * 2);
+              }
+            } else {
+              const pair = AVATAR_GRADIENTS[n.paletteIdx % AVATAR_GRADIENTS.length];
+              const g = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
+              g.addColorStop(0, pair[0]);
+              g.addColorStop(1, pair[1]);
+              ctx.fillStyle = g;
+              ctx.fillRect(n.x - r, n.y - r, r * 2, r * 2);
+
+              const initials =
+                n.name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0].toUpperCase())
+                  .join("") || "?";
+
+              ctx.fillStyle = "#ffffff";
+              ctx.font = `700 ${Math.round(r * 0.72)}px "Space Grotesk", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(initials, n.x, n.y + 1);
+            }
+            ctx.restore();
+
+            // Outer Ring Border
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+            if (n.isCenter) {
+              const ringGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
+              ringGrad.addColorStop(0, "#fb923c");
+              ringGrad.addColorStop(0.5, "#f43f5e");
+              ringGrad.addColorStop(1, "#65bdf1");
+              ctx.strokeStyle = ringGrad;
+              ctx.lineWidth = 3.5;
+            } else if (isLinkSnap) {
+              ctx.strokeStyle = "#65bdf1";
+              ctx.lineWidth = 2.8;
+            } else if (isHovered || isDragged) {
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
+              ctx.lineWidth = 2.4;
+            } else {
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
+              ctx.lineWidth = 1.6;
+            }
+            ctx.stroke();
+
+            // Only show floating first name below non-center friends (Noel has no name tag)
+            if (!n.isCenter) {
+              const firstName = getFirstName(n.name);
+              const labelY = n.y + r + 15;
+              ctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+
+              const textW = ctx.measureText(firstName).width;
+              const pillW = textW + 14;
+              const pillH = 20;
+
+              ctx.fillStyle = "rgba(7, 11, 20, 0.74)";
+              traceRoundedRect(n.x - pillW / 2, labelY - pillH / 2, pillW, pillH, 999);
+              ctx.fill();
+
+              if (isHovered) {
+                ctx.strokeStyle = "rgba(101, 189, 241, 0.35)";
+                ctx.lineWidth = 1;
+                ctx.stroke();
+              }
+
+              ctx.fillStyle = "#f4f7fb";
+              ctx.fillText(firstName, n.x, labelY + 0.5);
+            }
+
+            ctx.restore();
+          }
+        }
+
+        function render(timeMs) {
+          const timeSec = timeMs * 0.001;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.clearRect(0, 0, vw, vh);
+
+          ctx.save();
+          ctx.translate(vw / 2, vh / 2);
+          ctx.scale(cam.zoom, cam.zoom);
+          ctx.translate(-cam.x, -cam.y);
+
+          drawCircleAuras(timeSec);
+          drawRipplesAndPings();
+          drawLinks(timeSec);
+          drawNodes();
+
+          ctx.restore();
+        }
+
+        // ============================================================
+        // 11. Hit Testing
+        // ============================================================
+        function hitTestNode(wx, wy, extraSlop = 0) {
+          for (let i = nodes.length - 1; i >= 0; i--) {
+            const n = nodes[i];
+            const dist = Math.hypot(wx - n.x, wy - n.y);
+            if (dist <= n.displayRadius + extraSlop) {
+              return n;
+            }
+          }
+          return null;
+        }
+
+        function hitTestLink(wx, wy) {
+          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          const maxDistWorld = 14 / cam.zoom;
+          let best = null;
+          let bestDist = maxDistWorld;
+
+          for (const l of links) {
+            const isDefaultCenterTether =
+              (l.a === "noel_center" || l.b === "noel_center") &&
+              l.type === "friend" &&
+              clampStrength(l.strength) === 1;
+            if (isDefaultCenterTether && !showDefaultCenterLinks) continue;
+
+            const a = nodeMap.get(l.a);
+            const b = nodeMap.get(l.b);
+            if (!a || !b) continue;
+            const c = getLinkCurvePoints(a, b);
+            const p0 = { x: c.x1, y: c.y1 };
+            const cp = { x: c.cx, y: c.cy };
+            const p2 = { x: c.x2, y: c.y2 };
+
+            for (let s = 1; s < 16; s++) {
+              const pt = evalQuadBezier(p0, cp, p2, s / 16);
+              const d = Math.hypot(wx - pt.x, wy - pt.y);
+              if (d < bestDist) {
+                bestDist = d;
+                best = l;
+              }
+            }
+          }
+          return best;
+        }
+
+        function hitTestCircle(wx, wy) {
+          const hitNode = hitTestNode(wx, wy, 10 / cam.zoom);
+          if (hitNode) {
+            const c = activeCircles.find((circle) => circle.memberIds.includes(hitNode.id));
+            if (c) return c;
+          }
+          let best = null;
+          let bestD = Infinity;
+          for (const c of activeCircles) {
+            if (c.alpha < 0.15) continue;
+            const d = Math.hypot(wx - c.cx, wy - c.cy);
+            if (d <= c.radius * 0.9 && d < bestD) {
+              bestD = d;
+              best = c;
+            }
+          }
+          return best;
+        }
+
+        // ============================================================
+        // 12. Popovers, Modals & Magnetic Micro-Motion
+        // ============================================================
+        function closeAllPopovers() {
+          linkChooserPopover.classList.remove("open");
+          nodeContextPopover.classList.remove("open");
+          circleColorPopover.classList.remove("open");
+          cloudPopover.classList.remove("open");
+          toolsPopover.classList.remove("open");
+          pendingLinkPair = null;
+          activeContextNodeId = null;
+          activeCircleKey = null;
+        }
+
+        function positionPopover(el, sx, sy) {
+          const rect = el.getBoundingClientRect();
+          const w = rect.width || 240;
+          const h = rect.height || 140;
+          const pad = 14;
+          const left = Math.max(pad, Math.min(vw - w - pad, sx - w / 2));
+          const top = Math.max(pad, Math.min(vh - h - pad, sy - h - 18 < pad ? sy + 18 : sy - h - 18));
+          el.style.left = `${Math.round(left)}px`;
+          el.style.top = `${Math.round(top)}px`;
+        }
+
+        function refreshStrengthButtons() {
+          const s = pendingLinkPair ? pendingLinkPair.strength : 2;
+          strengthPills.querySelectorAll("[data-strength]").forEach((btn) => {
+            btn.classList.toggle("active", Number(btn.dataset.strength) === s);
+          });
+        }
+
+        function openLinkChooser(aId, bId, sx, sy) {
+          closeAllPopovers();
+          const existing = findLinkBetween(aId, bId);
+          const isCenterPair = aId === "noel_center" || bId === "noel_center";
+          pendingLinkPair = {
+            a: aId,
+            b: bId,
+            existingLinkId: existing ? existing.id : null,
+            strength: existing ? clampStrength(existing.strength) : 2,
+            isCenterPair,
+          };
+
+          linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
+            btn.classList.toggle("is-current", existing && existing.type === btn.dataset.type);
+          });
+          removeLinkBtn.hidden = !existing;
+          removeLinkBtn.textContent = isCenterPair ? "Reset Default" : "Unlink";
+          refreshStrengthButtons();
+
+          linkChooserPopover.classList.add("open");
+          requestAnimationFrame(() => positionPopover(linkChooserPopover, sx, sy));
+        }
+
+        function openNodeContextMenu(node, sx, sy) {
+          closeAllPopovers();
+          activeContextNodeId = node.id;
+          ctxDeleteNode.hidden = Boolean(node.isCenter);
+          nodeContextPopover.classList.add("open");
+          requestAnimationFrame(() => positionPopover(nodeContextPopover, sx, sy));
+        }
+
+        function openCircleColorPopover(circle, sx, sy) {
+          closeAllPopovers();
+          activeCircleKey = circle.key;
+          circlePopoverTitle.textContent = `Circle (${circle.members.length} friends)`;
+          circleLabelInput.value = circle.label || "";
+          circleCustomColor.value = circle.color;
+
+          circleSwatchGrid.innerHTML = "";
+          CIRCLE_PALETTE.forEach((hex) => {
+            const sw = document.createElement("button");
+            sw.type = "button";
+            sw.className = "color-swatch" + (circle.color.toLowerCase() === hex.toLowerCase() ? " selected" : "");
+            sw.style.background = hex;
+            sw.title = hex;
+            sw.addEventListener("click", () => {
+              applyCircleColor(circle.key, hex);
+            });
+            circleSwatchGrid.appendChild(sw);
+          });
+
+          circleColorPopover.classList.add("open");
+          requestAnimationFrame(() => positionPopover(circleColorPopover, sx, sy));
+        }
+
+        function applyCircleColor(key, hexColor) {
+          if (!circleConfigs[key]) circleConfigs[key] = { members: [] };
+          circleConfigs[key].color = hexColor;
+          circleCustomColor.value = hexColor;
+          circleSwatchGrid.querySelectorAll(".color-swatch").forEach((el) => {
+            el.classList.toggle(
+              "selected",
+              el.title.toLowerCase() === hexColor.toLowerCase()
+            );
+          });
+          computeCircles();
+          saveState();
+        }
+
+        function setEyedropperMode(on) {
+          eyedropperMode = on;
+          eyedropperBtn.classList.toggle("active", on);
+          eyedropperBanner.classList.toggle("show", on);
+          customCursor.classList.toggle("eyedropper", on);
+          if (on) {
+            closeAllPopovers();
+            if (activeCircles.length === 0) {
+              showToast("Group 3+ people together to form a Circle, then pick its color!");
+            }
+          }
+        }
+
+        function updateModalPreview(name, photo) {
+          if (photo) {
+            modalAvatarPreview.classList.add("has-photo");
+            modalAvatarInitials.hidden = true;
+            clearPhotoBtn.hidden = false;
+            modalAvatarImg.hidden = false;
+
+            const cached = getCachedImage(photo, (entry) => {
+              if (modalContext && modalContext.photoDataUrl === photo) {
+                modalAvatarImg.src = entry.croppedUrl || photo;
+              }
+            });
+            modalAvatarImg.src = (cached && cached.croppedUrl) || photo;
+          } else {
+            modalAvatarPreview.classList.remove("has-photo");
+            modalAvatarImg.hidden = true;
+            modalAvatarImg.removeAttribute("src");
+            modalAvatarInitials.hidden = false;
+            const initials =
+              (name || "")
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean)
+                .slice(0, 2)
+                .map((w) => w[0].toUpperCase())
+                .join("") || "?";
+            modalAvatarInitials.textContent = initials;
+            clearPhotoBtn.hidden = true;
+          }
+        }
+
+        function renderModalConnections(node) {
+          const myLinks = links.filter((l) => l.a === node.id || l.b === node.id);
+          modalConnectionsSection.hidden = myLinks.length === 0;
+          modalConnectionsList.innerHTML = "";
+
+          for (const l of myLinks) {
+            const otherId = l.a === node.id ? l.b : l.a;
+            const other = nodes.find((n) => n.id === otherId);
+            if (!other) continue;
+
+            const row = document.createElement("div");
+            row.className = "conn-row";
+
+            const nameSpan = document.createElement("span");
+            nameSpan.className = "conn-name";
+            nameSpan.textContent = other.name;
+
+            const controls = document.createElement("div");
+            controls.className = "conn-controls";
+
+            const typeBtn = document.createElement("button");
+            typeBtn.type = "button";
+            typeBtn.className = "conn-type-pill";
+            typeBtn.textContent = LINK_STYLES[l.type].label;
+            typeBtn.style.color = LINK_STYLES[l.type].color;
+            typeBtn.title = "Click to cycle link type";
+            typeBtn.addEventListener("click", () => {
+              const order = ["friend", "family", "dating"];
+              l.type = order[(order.indexOf(l.type) + 1) % order.length];
+              l.isAutoCenter = false;
+              saveState();
+              renderModalConnections(node);
+            });
+
+            const strBtn = document.createElement("button");
+            strBtn.type = "button";
+            strBtn.className = "conn-type-pill";
+            strBtn.textContent = `S${clampStrength(l.strength)}`;
+            strBtn.title = "Friend Strength (click to cycle 1-3)";
+            strBtn.addEventListener("click", () => {
+              const nextS = (clampStrength(l.strength) % 3) + 1;
+              l.strength = nextS;
+              if (nextS > 1) l.isAutoCenter = false;
+              saveState();
+              renderModalConnections(node);
+            });
+
+            controls.append(typeBtn, strBtn);
+
+            if (otherId !== "noel_center" && node.id !== "noel_center") {
+              const delBtn = document.createElement("button");
+              delBtn.type = "button";
+              delBtn.className = "hint-close";
+              delBtn.textContent = "×";
+              delBtn.title = "Remove link";
+              delBtn.addEventListener("click", () => {
+                links = links.filter((x) => x.id !== l.id);
+                saveState();
+                renderModalConnections(node);
+              });
+              controls.append(delBtn);
+            }
+
+            row.append(nameSpan, controls);
+            modalConnectionsList.appendChild(row);
+          }
+        }
+
+        function resetIgDrawer(defaultHandle = "") {
+          igDrawer.hidden = true;
+          igToggleBtn.classList.remove("active");
+          igHandleInput.value = defaultHandle;
+          igResults.hidden = true;
+          igResults.innerHTML = "";
+          igStatus.innerHTML = `Enter a name, <b>@username</b>, or image URL.`;
+        }
+
+        function openAddPersonModal(wx, wy) {
+          closeAllPopovers();
+          modalContext = {
+            mode: "add",
+            wx,
+            wy,
+            photoDataUrl: "",
+          };
+          personModalTitle.textContent = "Add Person";
+          savePersonBtn.textContent = "Add to Web";
+          personNameInput.value = "";
+          deletePersonBtn.hidden = true;
+          startWebFromModalBtn.hidden = true;
+          modalConnectionsSection.hidden = true;
+          resetIgDrawer("");
+          updateModalPreview("", "");
+          personModalBackdrop.classList.add("open");
+          setTimeout(() => personNameInput.focus(), 60);
+        }
+
+        function openEditPersonModal(node) {
+          closeAllPopovers();
+          modalContext = {
+            mode: "edit",
+            nodeId: node.id,
+            photoDataUrl: node.photo || "",
+          };
+          personModalTitle.textContent = node.isCenter ? "Center Profile (You)" : `Edit ${node.name}`;
+          savePersonBtn.textContent = "Save";
+          personNameInput.value = node.name;
+          deletePersonBtn.hidden = Boolean(node.isCenter);
+          startWebFromModalBtn.hidden = false;
+          resetIgDrawer(node.name ? node.name.toLowerCase().replace(/\s+/g, "") : "");
+          updateModalPreview(node.name, node.photo);
+          renderModalConnections(node);
+          personModalBackdrop.classList.add("open");
+          setTimeout(() => personNameInput.focus(), 60);
+        }
+
+        function closePersonModalFn() {
+          personModalBackdrop.classList.remove("open");
+          modalContext = null;
+          photoFileInput.value = "";
+        }
+
+        let toastTimer = null;
+        function showToast(msg) {
+          toastEl.textContent = msg;
+          toastEl.classList.add("show");
+          clearTimeout(toastTimer);
+          toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2700);
+        }
+
+        // ============================================================
+        // 13. Pointer / Touch / Wheel / Keyboard Events
+        // ============================================================
+        canvas.addEventListener("contextmenu", (e) => e.preventDefault());
+
+        function clearLongPress() {
+          if (longPressTimer) {
+            clearTimeout(longPressTimer);
+            longPressTimer = null;
+          }
+          longPressRing = null;
+        }
+
+        canvas.addEventListener("pointerdown", (e) => {
+          if (
+            linkChooserPopover.classList.contains("open") ||
+            nodeContextPopover.classList.contains("open") ||
+            circleColorPopover.classList.contains("open") ||
+            cloudPopover.classList.contains("open") ||
+            toolsPopover.classList.contains("open")
+          ) {
+            closeAllPopovers();
+            return;
+          }
+
+          canvas.setPointerCapture?.(e.pointerId);
+          const world = screenToWorld(e.clientX, e.clientY);
+
+          pointers.set(e.pointerId, {
+            id: e.pointerId,
+            type: e.pointerType,
+            button: e.button,
+            startX: e.clientX,
+            startY: e.clientY,
+            x: e.clientX,
+            y: e.clientY,
+            time: performance.now(),
+          });
+
+          if (eyedropperMode && pointers.size === 1) {
+            const hitCircle = hitTestCircle(world.x, world.y);
+            if (hitCircle) {
+              setEyedropperMode(false);
+              openCircleColorPopover(hitCircle, e.clientX, e.clientY);
+            } else {
+              showToast("Tap inside a colored Circle aura (or group 3+ friends first)");
+            }
+            pointers.delete(e.pointerId);
+            return;
+          }
+
+          if (interactMode === "linking" && linkSourceId && pointers.size === 1) {
+            const snapSlop = e.pointerType === "touch" ? 22 / cam.zoom : 12 / cam.zoom;
+            const target = hitTestNode(world.x, world.y, snapSlop);
+            const srcId = linkSourceId;
+            interactMode = "idle";
+            linkSourceId = null;
+            linkTargetHoverId = null;
+            customCursor.classList.remove("linking");
+            pointers.delete(e.pointerId);
+            if (target && target.id !== srcId) {
+              openLinkChooser(srcId, target.id, e.clientX, e.clientY);
+            }
+            return;
+          }
+
+          if (pointers.size === 2) {
+            clearLongPress();
+            dragNodeId = null;
+            linkSourceId = null;
+            linkTargetHoverId = null;
+            interactMode = "pinch";
+            const [p1, p2] = Array.from(pointers.values());
+            pinchInit = {
+              dist: Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y)),
+              midX: (p1.x + p2.x) / 2,
+              midY: (p1.y + p2.y) / 2,
+              camX: cam.targetX,
+              camY: cam.targetY,
+              zoom: cam.targetZoom,
+            };
+            return;
+          }
+
+          if (pointers.size > 2) return;
+
+          cam.vx = 0;
+          cam.vy = 0;
+
+          const touchSlop = e.pointerType === "touch" ? 12 / cam.zoom : 4 / cam.zoom;
+          const hitNode = hitTestNode(world.x, world.y, touchSlop);
+
+          if (hitNode) {
+            if (e.pointerType !== "touch" && e.button === 2) {
+              interactMode = "linking";
+              linkSourceId = hitNode.id;
+              linkDragWorldX = world.x;
+              linkDragWorldY = world.y;
+              customCursor.classList.add("linking");
+              return;
+            }
+
+            interactMode = "node_pending";
+            dragNodeId = hitNode.id;
+            dragOffsetX = hitNode.x - world.x;
+            dragOffsetY = hitNode.y - world.y;
+
+            if (e.pointerType === "touch") {
+              longPressRing = {
+                nodeId: hitNode.id,
+                startTime: performance.now(),
+                duration: 330,
+              };
+              longPressTimer = setTimeout(() => {
+                const p = pointers.get(e.pointerId);
+                if (!p || interactMode !== "node_pending") return;
+                interactMode = "linking";
+                linkSourceId = hitNode.id;
+                dragNodeId = null;
+                longPressRing = null;
+                const w = screenToWorld(p.x, p.y);
+                linkDragWorldX = w.x;
+                linkDragWorldY = w.y;
+                navigator.vibrate?.(18);
+                showToast(`Drag onto someone to link with ${getFirstName(hitNode.name)}`);
+              }, 330);
+            }
+            return;
+          }
+
+          const hitLink = hitTestLink(world.x, world.y);
+          if (hitLink && (e.pointerType === "touch" || e.button === 0)) {
+            interactMode = "link_tap";
+            hoveredLinkId = hitLink.id;
+            return;
+          }
+
+          interactMode = "blank_pending";
+        });
+
+        canvas.addEventListener("pointermove", (e) => {
+          const world = screenToWorld(e.clientX, e.clientY);
+
+          if (e.pointerType !== "touch") {
+            cursorState.tx = e.clientX;
+            cursorState.ty = e.clientY;
+            cursorState.visible = true;
+
+            const hNode = hitTestNode(world.x, world.y, 4 / cam.zoom);
+            hoveredNodeId = hNode ? hNode.id : null;
+            hoveredLinkId = !hNode ? hitTestLink(world.x, world.y)?.id || null : null;
+
+            customCursor.classList.toggle("over-node", Boolean(hNode) && interactMode !== "linking");
+            customCursor.classList.toggle(
+              "over-blank",
+              !hNode && !hoveredLinkId && interactMode === "idle" && !eyedropperMode
+            );
+          }
+
+          if (interactMode === "linking" && linkSourceId && !pointers.has(e.pointerId)) {
+            linkDragWorldX = world.x;
+            linkDragWorldY = world.y;
+            const snapSlop = e.pointerType === "touch" ? 22 / cam.zoom : 12 / cam.zoom;
+            const target = hitTestNode(world.x, world.y, snapSlop);
+            linkTargetHoverId = target && target.id !== linkSourceId ? target.id : null;
+          }
+
+          const p = pointers.get(e.pointerId);
+          if (!p) return;
+
+          const dx = e.clientX - p.x;
+          const dy = e.clientY - p.y;
+          p.x = e.clientX;
+          p.y = e.clientY;
+
+          if (interactMode === "pinch" && pointers.size >= 2 && pinchInit) {
+            const [p1, p2] = Array.from(pointers.values());
+            const curDist = Math.max(10, Math.hypot(p2.x - p1.x, p2.y - p1.y));
+            const curMidX = (p1.x + p2.x) / 2;
+            const curMidY = (p1.y + p2.y) / 2;
+
+            const nextZoom = Math.max(0.24, Math.min(2.6, pinchInit.zoom * (curDist / pinchInit.dist)));
+            const initWorldAtMidX = (pinchInit.midX - vw / 2) / pinchInit.zoom + pinchInit.camX;
+            const initWorldAtMidY = (pinchInit.midY - vh / 2) / pinchInit.zoom + pinchInit.camY;
+
+            cam.targetZoom = nextZoom;
+            cam.targetX = initWorldAtMidX - (curMidX - vw / 2) / nextZoom;
+            cam.targetY = initWorldAtMidY - (curMidY - vh / 2) / nextZoom;
+            return;
+          }
+
+          const moveDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
+
+          if (interactMode === "blank_pending" && moveDist > 6) {
+            interactMode = "panning";
+            customCursor.classList.add("panning");
+          } else if (interactMode === "link_tap" && moveDist > 6) {
+            interactMode = "panning";
+            hoveredLinkId = null;
+          } else if (interactMode === "node_pending" && moveDist > 7) {
+            clearLongPress();
+            const node = nodes.find((n) => n.id === dragNodeId);
+            if (node && node.isCenter) {
+              dragNodeId = null;
+              interactMode = "panning";
+              customCursor.classList.add("panning");
+            } else {
+              interactMode = "dragging_node";
+            }
+          }
+
+          if (interactMode === "panning") {
+            const wxDelta = dx / cam.zoom;
+            const wyDelta = dy / cam.zoom;
+            cam.targetX -= wxDelta;
+            cam.targetY -= wyDelta;
+            cam.x = cam.targetX;
+            cam.y = cam.targetY;
+            cam.vx = Math.max(-1800, Math.min(1800, -wxDelta * 45));
+            cam.vy = Math.max(-1800, Math.min(1800, -wyDelta * 45));
+          } else if (interactMode === "dragging_node" && dragNodeId) {
+            const node = nodes.find((n) => n.id === dragNodeId);
+            if (node && !node.isCenter) {
+              node.x = world.x + dragOffsetX;
+              node.y = world.y + dragOffsetY;
+              node.anchorX = node.x;
+              node.anchorY = node.y;
+            }
+          } else if (interactMode === "linking" && linkSourceId) {
+            linkDragWorldX = world.x;
+            linkDragWorldY = world.y;
+            const snapSlop = e.pointerType === "touch" ? 22 / cam.zoom : 12 / cam.zoom;
+            const target = hitTestNode(world.x, world.y, snapSlop);
+            linkTargetHoverId = target && target.id !== linkSourceId ? target.id : null;
+          }
+        });
+
+        function handlePointerEnd(e) {
+          clearLongPress();
+          const p = pointers.get(e.pointerId);
+          pointers.delete(e.pointerId);
+
+          if (interactMode === "pinch") {
+            if (pointers.size < 2) {
+              pinchInit = null;
+              interactMode = "idle";
+            }
+            return;
+          }
+
+          if (!p) {
+            interactMode = "idle";
+            return;
+          }
+
+          const world = screenToWorld(e.clientX, e.clientY);
+          const moveDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
+
+          if (interactMode === "blank_pending" && moveDist <= 6) {
+            if (e.pointerType !== "touch" && p.button === 0) {
+              openAddPersonModal(world.x, world.y);
+            } else if (e.pointerType === "touch") {
+              const now = performance.now();
+              if (
+                lastBlankTap &&
+                now - lastBlankTap.time < 360 &&
+                Math.hypot(e.clientX - lastBlankTap.sx, e.clientY - lastBlankTap.sy) < 42
+              ) {
+                lastBlankTap = null;
+                openAddPersonModal(world.x, world.y);
+              } else {
+                lastBlankTap = { time: now, sx: e.clientX, sy: e.clientY };
+                tapPings.push({ x: world.x, y: world.y, radius: 4, alpha: 0.7 });
+              }
+            }
+          } else if (interactMode === "node_pending") {
+            const node = nodes.find((n) => n.id === dragNodeId);
+            if (node) {
+              if (e.pointerType !== "touch" && p.button === 2) {
+                openNodeContextMenu(node, e.clientX, e.clientY);
+              } else {
+                openEditPersonModal(node);
+              }
+            }
+          } else if (interactMode === "dragging_node") {
+            const node = nodes.find((n) => n.id === dragNodeId);
+            if (node) {
+              triggerDropRipple(node);
+              saveState();
+            }
+          } else if (interactMode === "linking") {
+            if (linkSourceId && linkTargetHoverId && linkTargetHoverId !== linkSourceId) {
+              openLinkChooser(linkSourceId, linkTargetHoverId, e.clientX, e.clientY);
+            }
+          } else if (interactMode === "link_tap") {
+            const hitLink = hitTestLink(world.x, world.y);
+            if (hitLink) {
+              openLinkChooser(hitLink.a, hitLink.b, e.clientX, e.clientY);
+            }
+          }
+
+          dragNodeId = null;
+          linkSourceId = null;
+          linkTargetHoverId = null;
+          interactMode = "idle";
+          customCursor.classList.remove("panning", "linking");
+        }
+
+        canvas.addEventListener("pointerup", handlePointerEnd);
+        canvas.addEventListener("pointercancel", handlePointerEnd);
+
+        canvas.addEventListener(
+          "wheel",
+          (e) => {
+            e.preventDefault();
+            const factor = Math.exp(-e.deltaY * 0.0014);
+            const nextZoom = Math.max(0.24, Math.min(2.6, cam.targetZoom * factor));
+            const wxBefore = (e.clientX - vw / 2) / cam.targetZoom + cam.targetX;
+            const wyBefore = (e.clientY - vh / 2) / cam.targetZoom + cam.targetY;
+
+            cam.targetZoom = nextZoom;
+            cam.targetX = wxBefore - (e.clientX - vw / 2) / nextZoom;
+            cam.targetY = wyBefore - (e.clientY - vh / 2) / nextZoom;
+          },
+          { passive: false }
+        );
+
+        // ============================================================
+        // 14. HUD, Sync, IG Fetch, Popovers & Modals
+        // ============================================================
+        function setupMagneticButtons() {
+          if (isTouchPrimary) return;
+          document.querySelectorAll(".mag-btn").forEach((btn) => {
+            btn.addEventListener("pointermove", (e) => {
+              const r = btn.getBoundingClientRect();
+              const dx = e.clientX - (r.left + r.width / 2);
+              const dy = e.clientY - (r.top + r.height / 2);
+              btn.style.transform = `translate3d(${(dx * 0.22).toFixed(1)}px, ${(dy * 0.22).toFixed(1)}px, 0) scale(1.04)`;
+            });
+            btn.addEventListener("pointerleave", () => {
+              btn.style.transform = "";
+            });
+          });
+        }
+
+        document.addEventListener("pointermove", (e) => {
+          if (e.pointerType === "touch") return;
+          cursorState.tx = e.clientX;
+          cursorState.ty = e.clientY;
+          cursorState.visible = true;
+          const overUI = Boolean(e.target.closest(".hud, .floating-popover, .modal-card"));
+          cursorState.overUI = overUI;
+          customCursor.classList.toggle("over-ui", overUI);
+        });
+
+        document.addEventListener("pointerleave", () => {
+          cursorState.visible = false;
+          customCursor.classList.remove("visible");
+        });
+
+        addQuickBtn.addEventListener("click", () => {
+          const angle = Math.random() * Math.PI * 2;
+          const wx = cam.x + Math.cos(angle) * 125;
+          const wy = cam.y + Math.sin(angle) * 125;
+          openAddPersonModal(wx, wy);
+        });
+
+        recenterBtn.addEventListener("click", () => {
+          cam.vx = 0;
+          cam.vy = 0;
+          cam.targetX = 0;
+          cam.targetY = 0;
+          cam.targetZoom = isTouchPrimary ? 0.85 : 1;
+        });
+
+        zoomInBtn.addEventListener("click", () => {
+          cam.targetZoom = Math.min(2.6, cam.targetZoom * 1.24);
+        });
+
+        zoomOutBtn.addEventListener("click", () => {
+          cam.targetZoom = Math.max(0.24, cam.targetZoom / 1.24);
+        });
+
+        eyedropperBtn.addEventListener("click", () => {
+          setEyedropperMode(!eyedropperMode);
+        });
+
+        eyedropperCancel.addEventListener("click", () => setEyedropperMode(false));
+
+        // Cloud Sync Popover
+        syncBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = cloudPopover.classList.contains("open");
+          closeAllPopovers();
+          if (!wasOpen) {
+            cloudChannelInput.value = cloudChannel;
+            const r = syncBtn.getBoundingClientRect();
+            cloudPopover.classList.add("open");
+            cloudPopover.style.left = `${Math.max(12, Math.min(vw - 312, Math.round(r.right - 300)))}px`;
+            cloudPopover.style.top = `${Math.round(r.bottom + 10)}px`;
+          }
+        });
+
+        closeCloudPopover.addEventListener("click", closeAllPopovers);
+
+        cloudApplyChannelBtn.addEventListener("click", async () => {
+          const next = sanitizeChannel(cloudChannelInput.value);
+          cloudChannel = next;
+          cloudChannelInput.value = next;
+          localStorage.setItem(CHANNEL_STORAGE_KEY, next);
+          await pullFromFirebase({ force: true, showFeedback: true });
+        });
+
+        cloudPushBtn.addEventListener("click", () => pushToFirebase(true));
+        cloudPullBtn.addEventListener("click", () => pullFromFirebase({ force: true, showFeedback: true }));
+
+        googleAuthBtn.addEventListener("click", async () => {
+          if (!window.WebFirebaseAuth) {
+            showToast("Firebase Auth still loading…");
+            return;
+          }
+          try {
+            if (currentAuthUser) {
+              await window.WebFirebaseAuth.signOutUser();
+              currentAuthUser = null;
+              updateAuthUI();
+              showToast("Signed out");
+            } else {
+              const user = await window.WebFirebaseAuth.signInWithGoogle();
+              if (user) {
+                currentAuthUser = user;
+                updateAuthUI();
+                showToast(`Signed in as ${user.displayName || user.email}`);
+                pullFromFirebase({ force: false, showFeedback: false });
+              }
+            }
+          } catch (err) {
+            showToast(err?.message || "Google sign-in failed");
+          }
+        });
+
+        function updateAuthUI() {
+          if (currentAuthUser) {
+            googleAuthBtnText.textContent = "Sign out";
+            googleUserNote.hidden = false;
+            googleUserNote.textContent = `Signed in as ${currentAuthUser.displayName || currentAuthUser.email}`;
+          } else {
+            googleAuthBtnText.textContent = "Sign in with Google";
+            googleUserNote.hidden = true;
+            googleUserNote.textContent = "";
+          }
+        }
+
+        // Tools Popover
+        menuBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = toolsPopover.classList.contains("open");
+          closeAllPopovers();
+          if (!wasOpen) {
+            const r = menuBtn.getBoundingClientRect();
+            toolsPopover.classList.add("open");
+            toolsPopover.style.left = `${Math.round(r.right - 262)}px`;
+            toolsPopover.style.top = `${Math.round(r.bottom + 10)}px`;
+          }
+        });
+
+        toolCenterWebToggle.addEventListener("click", () => {
+          showDefaultCenterLinks = !showDefaultCenterLinks;
+          saveState();
+          showToast(showDefaultCenterLinks ? "Default center web shown (low opacity)" : "Default center web hidden");
+        });
+
+        // Strength selector inside Link Chooser
+        strengthPills.querySelectorAll("[data-strength]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!pendingLinkPair) return;
+            const s = clampStrength(btn.dataset.strength);
+            pendingLinkPair.strength = s;
+            refreshStrengthButtons();
+            if (pendingLinkPair.existingLinkId) {
+              const found = links.find((l) => l.id === pendingLinkPair.existingLinkId);
+              if (found) {
+                found.strength = s;
+                if (s > 1) found.isAutoCenter = false;
+                saveState();
+                showToast(`Strength set to ${s}`);
+              }
+            }
+          });
+        });
+
+        linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            if (!pendingLinkPair) return;
+            const { a, b, existingLinkId, strength } = pendingLinkPair;
+            const type = btn.dataset.type;
+
+            if (existingLinkId) {
+              const found = links.find((l) => l.id === existingLinkId);
+              if (found) {
+                found.type = type;
+                found.strength = strength;
+                found.isAutoCenter = false;
+              }
+              showToast(`Updated: ${LINK_STYLES[type].label} (Strength ${strength})`);
+            } else {
+              links.push({
+                id: uid("l"),
+                a,
+                b,
+                type,
+                strength,
+                isAutoCenter: false,
+              });
+              const na = nodes.find((n) => n.id === a);
+              const nb = nodes.find((n) => n.id === b);
+              if (na && nb) {
+                ripples.push({
+                  x: (na.x + nb.x) / 2,
+                  y: (na.y + nb.y) / 2,
+                  radius: 8,
+                  maxRadius: 90,
+                  alpha: 0.42,
+                  color: LINK_STYLES[type].color,
+                  speed: 280,
+                  impulseApplied: new Set(nodes.map((n) => n.id)),
+                  strength: 0,
+                });
+              }
+              showToast(`Linked: ${LINK_STYLES[type].label} (Strength ${strength})`);
+            }
+            saveState();
+            closeAllPopovers();
+          });
+        });
+
+        removeLinkBtn.addEventListener("click", () => {
+          if (!pendingLinkPair?.existingLinkId) return;
+          if (pendingLinkPair.isCenterPair) {
+            const found = links.find((l) => l.id === pendingLinkPair.existingLinkId);
+            if (found) {
+              found.type = "friend";
+              found.strength = 1;
+              found.isAutoCenter = true;
+            }
+            saveState();
+            closeAllPopovers();
+            showToast("Reset center link to low-opacity default");
+            return;
+          }
+          links = links.filter((l) => l.id !== pendingLinkPair.existingLinkId);
+          saveState();
+          closeAllPopovers();
+          showToast("Link removed");
+        });
+
+        // Node Context Menu
+        ctxStartLink.addEventListener("click", () => {
+          const node = nodes.find((n) => n.id === activeContextNodeId);
+          closeAllPopovers();
+          if (!node) return;
+          interactMode = "linking";
+          linkSourceId = node.id;
+          linkDragWorldX = node.x + 60;
+          linkDragWorldY = node.y;
+          customCursor.classList.add("linking");
+          showToast(`Click someone to link with ${getFirstName(node.name)}`);
+        });
+
+        ctxEditNode.addEventListener("click", () => {
+          const node = nodes.find((n) => n.id === activeContextNodeId);
+          closeAllPopovers();
+          if (node) openEditPersonModal(node);
+        });
+
+        ctxDeleteNode.addEventListener("click", () => {
+          const id = activeContextNodeId;
+          closeAllPopovers();
+          if (!id) return;
+          nodes = nodes.filter((n) => n.id !== id || n.isCenter);
+          links = links.filter((l) => l.a !== id && l.b !== id);
+          saveState();
+          showToast("Person removed");
+        });
+
+        // Circle Color Popover
+        closeCirclePopover.addEventListener("click", closeAllPopovers);
+
+        circleCustomColor.addEventListener("input", (e) => {
+          if (!activeCircleKey) return;
+          applyCircleColor(activeCircleKey, e.target.value);
+        });
+
+        circleLabelInput.addEventListener("input", (e) => {
+          if (!activeCircleKey) return;
+          if (!circleConfigs[activeCircleKey]) circleConfigs[activeCircleKey] = { members: [] };
+          circleConfigs[activeCircleKey].label = e.target.value.trim();
+          computeCircles();
+          saveState();
+        });
+
+        circleAutoColorBtn.addEventListener("click", () => {
+          if (!activeCircleKey) return;
+          if (circleConfigs[activeCircleKey]) {
+            delete circleConfigs[activeCircleKey].color;
+          }
+          computeCircles();
+          const refreshed = activeCircles.find((c) => c.key === activeCircleKey);
+          if (refreshed) {
+            circleCustomColor.value = refreshed.color;
+            circleSwatchGrid.querySelectorAll(".color-swatch").forEach((el) => {
+              el.classList.toggle(
+                "selected",
+                el.title.toLowerCase() === refreshed.color.toLowerCase()
+              );
+            });
+          }
+          saveState();
+          showToast("Reset to auto circle color");
+        });
+
+        // Person Modal + IG Fetch
+        personNameInput.addEventListener("input", () => {
+          if (modalContext) {
+            updateModalPreview(personNameInput.value, modalContext.photoDataUrl);
+          }
+        });
+
+        photoFileInput.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file || !modalContext) return;
+          try {
+            const dataUrl = await compressUploadedImage(file);
+            modalContext.photoDataUrl = dataUrl;
+            updateModalPreview(personNameInput.value, dataUrl);
+          } catch {
+            showToast("Could not load that image");
+          }
+        });
+
+        document.addEventListener("paste", async (e) => {
+          if (!personModalBackdrop.classList.contains("open") || !modalContext) return;
+          const items = e.clipboardData?.items;
+          if (!items) return;
+          for (const item of items) {
+            if (item.type.startsWith("image/")) {
+              const file = item.getAsFile();
+              if (file) {
+                const dataUrl = await compressUploadedImage(file);
+                modalContext.photoDataUrl = dataUrl;
+                updateModalPreview(personNameInput.value, dataUrl);
+                showToast("Photo pasted");
+              }
+              break;
+            }
+          }
+        });
+
+        clearPhotoBtn.addEventListener("click", () => {
+          if (!modalContext) return;
+          modalContext.photoDataUrl = "";
+          photoFileInput.value = "";
+          updateModalPreview(personNameInput.value, "");
+        });
+
+        igToggleBtn.addEventListener("click", () => {
+          const show = igDrawer.hidden;
+          igDrawer.hidden = !show;
+          igToggleBtn.classList.toggle("active", show);
+          if (show) igHandleInput.focus();
+        });
+
+        function extractIgHandle(raw) {
+          const trimmed = String(raw || "").trim();
+          if (/^https?:\/\/.+\.(jpg|jpeg|png|webp|gif)(\?.*)?$/i.test(trimmed)) {
+            return { type: "direct_url", value: trimmed };
+          }
+          const igUrlMatch = trimmed.match(/instagram\.com\/([a-zA-Z0-9._]+)/i);
+          if (igUrlMatch) {
+            return { type: "handle", value: igUrlMatch[1].replace(/\/$/, "") };
+          }
+          if (trimmed.includes(" ") && !trimmed.startsWith("@")) {
+            return { type: "search", value: trimmed };
+          }
+          const handle = trimmed.replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
+          return { type: "handle", value: handle };
+        }
+
+        async function applyCompressedDataUrl(rawUrl, suggestedName = "") {
+          const compressed = await loadExternalImageAsDataUrl(rawUrl);
+          if (compressed && modalContext) {
+            modalContext.photoDataUrl = compressed;
+            if (suggestedName && !personNameInput.value.trim()) {
+              personNameInput.value = suggestedName;
+            }
+            updateModalPreview(personNameInput.value, compressed);
+            return true;
+          }
+          return false;
+        }
+
+        async function tryLocalIgHelper(path) {
+          const ctrl = new AbortController();
+          const timer = setTimeout(() => ctrl.abort(), 5000);
+          try {
+            const res = await fetch(`http://127.0.0.1:8765${path}`, { signal: ctrl.signal });
+            if (!res.ok) return null;
+            return await res.json();
+          } catch {
+            return null;
+          } finally {
+            clearTimeout(timer);
+          }
+        }
+
+        async function fetchInstagramPfp() {
+          const parsed = extractIgHandle(igHandleInput.value);
+          igResults.hidden = true;
+          igResults.innerHTML = "";
+
+          if (!parsed.value) {
+            igStatus.textContent = "Enter a name, Instagram @username, or direct image URL.";
+            return;
+          }
+
+          igFetchBtn.disabled = true;
+          igFetchBtn.textContent = "Fetching…";
+          igStatus.textContent =
+            parsed.type === "direct_url"
+              ? "Loading image URL…"
+              : parsed.type === "search"
+              ? `Searching Instagram for "${parsed.value}"…`
+              : `Looking up @${parsed.value}…`;
+
+          // 1. Check local Instaloader helper (python ig_helper.py) first
+          if (parsed.type === "search") {
+            const sRes = await tryLocalIgHelper(`/search?q=${encodeURIComponent(parsed.value)}`);
+            if (sRes && sRes.ok && Array.isArray(sRes.users) && sRes.users.length > 0) {
+              igFetchBtn.disabled = false;
+              igFetchBtn.textContent = "Fetch";
+              igStatus.textContent = `Select a profile (${sRes.users.length} matches):`;
+              igResults.hidden = false;
+              sRes.users.forEach((u) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = "ig-result-item";
+                btn.innerHTML = `
+                  ${u.data_url ? `<img src="${u.data_url}" alt="" />` : `<div style="width:30px;height:30px;border-radius:50%;background:#1e293b;flex-shrink:0"></div>`}
+                  <div class="ig-result-meta">
+                    <div class="ig-result-name"></div>
+                    <div class="ig-result-handle"></div>
+                  </div>
+                `;
+                btn.querySelector(".ig-result-name").textContent = u.full_name || u.username;
+                btn.querySelector(".ig-result-handle").textContent = `@${u.username}`;
+                btn.addEventListener("click", async () => {
+                  igStatus.textContent = `Fetching HD photo for @${u.username}…`;
+                  const hd = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(u.username)}`);
+                  const srcUrl = (hd && hd.ok && hd.data_url) || u.data_url;
+                  if (srcUrl && (await applyCompressedDataUrl(srcUrl, u.full_name || u.username))) {
+                    igResults.hidden = true;
+                    igStatus.textContent = `Imported @${u.username}!`;
+                    showToast(`Imported @${u.username}`);
+                  }
+                });
+                igResults.appendChild(btn);
+              });
+              return;
+            }
+          } else if (parsed.type === "handle") {
+            const localRes = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(parsed.value)}`);
+            if (localRes && localRes.ok && localRes.data_url) {
+              try {
+                if (await applyCompressedDataUrl(localRes.data_url, localRes.full_name)) {
+                  igFetchBtn.disabled = false;
+                  igFetchBtn.textContent = "Fetch";
+                  igStatus.textContent = `Imported HD PFP for @${localRes.username}!`;
+                  showToast(`Imported @${localRes.username}`);
+                  return;
+                }
+              } catch (_) {}
+            }
+          }
+
+          // 2. Fallback to direct image / public CORS endpoints
+          const candidates =
+            parsed.type === "direct_url"
+              ? [parsed.value, `https://wsrv.nl/?url=${encodeURIComponent(parsed.value)}&w=240&h=240&fit=cover`]
+              : parsed.type === "handle"
+              ? [
+                  `https://unavatar.io/instagram/${encodeURIComponent(parsed.value)}?fallback=false`,
+                  `https://wsrv.nl/?url=${encodeURIComponent(`unavatar.io/instagram/${parsed.value}`)}&w=240&h=240&fit=cover`,
+                ]
+              : [];
+
+          let loaded = false;
+          for (const url of candidates) {
+            try {
+              if (await applyCompressedDataUrl(url)) {
+                loaded = true;
+                break;
+              }
+            } catch (_) {}
+          }
+
+          igFetchBtn.disabled = false;
+          igFetchBtn.textContent = "Fetch";
+
+          if (loaded) {
+            igStatus.textContent = "Imported & cropped cleanly!";
+            showToast("Profile pic imported");
+          } else {
+            const handleGuess = parsed.value.replace(/\s+/g, "");
+            const profileUrl = `https://www.instagram.com/${encodeURIComponent(handleGuess)}/`;
+            igStatus.innerHTML = `Instagram blocks browser scraping without the local helper. Run <code>python ig_helper.py</code> on your PC, or <a href="${profileUrl}" target="_blank" rel="noopener noreferrer">open @${handleGuess}</a>, Copy Image &amp; press <b>Ctrl+V</b> here.`;
+          }
+        }
+
+        igFetchBtn.addEventListener("click", fetchInstagramPfp);
+        igHandleInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            fetchInstagramPfp();
+          }
+        });
+
+        personForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!modalContext) return;
+          const name = personNameInput.value.trim();
+          if (!name) return;
+
+          if (modalContext.mode === "add") {
+            let x = modalContext.wx;
+            let y = modalContext.wy;
+            const center = nodes.find((n) => n.isCenter);
+            if (center) {
+              const dx = x - center.x;
+              const dy = y - center.y;
+              const d = Math.hypot(dx, dy);
+              if (d < 105) {
+                const angle = d > 0.1 ? Math.atan2(dy, dx) : Math.random() * Math.PI * 2;
+                x = center.x + Math.cos(angle) * 120;
+                y = center.y + Math.sin(angle) * 120;
+              }
+            }
+
+            const newNode = createPersonNode({
+              name,
+              photo: modalContext.photoDataUrl || "",
+              x,
+              y,
+            });
+            nodes.push(newNode);
+            ensureCenterLinks();
+            triggerDropRipple(newNode);
+            saveState();
+            closePersonModalFn();
+          } else if (modalContext.mode === "edit") {
+            const node = nodes.find((n) => n.id === modalContext.nodeId);
+            if (node) {
+              node.name = name;
+              node.photo = modalContext.photoDataUrl || "";
+              saveState();
+            }
+            closePersonModalFn();
+          }
+        });
+
+        deletePersonBtn.addEventListener("click", () => {
+          if (!modalContext || modalContext.mode !== "edit") return;
+          const id = modalContext.nodeId;
+          nodes = nodes.filter((n) => n.id !== id || n.isCenter);
+          links = links.filter((l) => l.a !== id && l.b !== id);
+          saveState();
+          closePersonModalFn();
+          showToast("Removed from web");
+        });
+
+        startWebFromModalBtn.addEventListener("click", () => {
+          if (!modalContext || modalContext.mode !== "edit") return;
+          const node = nodes.find((n) => n.id === modalContext.nodeId);
+          closePersonModalFn();
+          if (!node) return;
+          interactMode = "linking";
+          linkSourceId = node.id;
+          linkDragWorldX = node.x + 65;
+          linkDragWorldY = node.y;
+          customCursor.classList.add("linking");
+          showToast(`Click or tap someone to link with ${getFirstName(node.name)}`);
+        });
+
+        cancelPersonBtn.addEventListener("click", closePersonModalFn);
+        closePersonModal.addEventListener("click", closePersonModalFn);
+        personModalBackdrop.addEventListener("click", (e) => {
+          if (e.target === personModalBackdrop) closePersonModalFn();
+        });
+
+        // Tools Menu
+        toolSpreadBtn.addEventListener("click", () => {
+          closeAllPopovers();
+          triggerGlobalSpaceOutRipple();
+          saveState();
+        });
+
+        toolDemoBtn.addEventListener("click", () => {
+          closeAllPopovers();
+          loadSampleWeb();
+        });
+
+        toolExportBtn.addEventListener("click", () => {
+          closeAllPopovers();
+          saveState({ skipCloud: true });
+          const data = localStorage.getItem(STORAGE_KEY) || "{}";
+          const blob = new Blob([data], { type: "application/json" });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = `noel-friend-web-${new Date().toISOString().slice(0, 10)}.json`;
+          a.click();
+          URL.revokeObjectURL(url);
+          showToast("Backup exported");
+        });
+
+        toolImportBtn.addEventListener("click", () => {
+          closeAllPopovers();
+          importJsonInput.click();
+        });
+
+        importJsonInput.addEventListener("change", async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const text = await file.text();
+            applyGraphPayload(JSON.parse(text));
+            saveState();
+            showToast("Web backup imported");
+          } catch {
+            showToast("Invalid backup JSON file");
+          } finally {
+            importJsonInput.value = "";
+          }
+        });
+
+        toolResetBtn.addEventListener("click", () => {
+          closeAllPopovers();
+          if (nodes.length > 1 && !confirm("Clear all friends and start fresh with just Noel?")) {
+            return;
+          }
+          nodes = [createCenterNode()];
+          links = [];
+          circleConfigs = {};
+          activeCircles = [];
+          saveState();
+          recenterBtn.click();
+          showToast("Web reset to center");
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (personModalBackdrop.classList.contains("open")) {
+              closePersonModalFn();
+            } else if (eyedropperMode) {
+              setEyedropperMode(false);
+            } else if (interactMode === "linking") {
+              interactMode = "idle";
+              linkSourceId = null;
+              linkTargetHoverId = null;
+              customCursor.classList.remove("linking");
+            } else {
+              closeAllPopovers();
+            }
+          }
+        });
+
+        if (isTouchPrimary) {
+          hintText.innerHTML =
+            "<b>Double-tap</b> space to add · <b>Drag</b> to move · <b>Hold &amp; drag</b> person to web";
+        }
+        if (localStorage.getItem(HINT_DISMISSED_KEY) === "1") {
+          hintPill.classList.add("hidden");
+        }
+        hintClose.addEventListener("click", () => {
+          hintPill.classList.add("hidden");
+          localStorage.setItem(HINT_DISMISSED_KEY, "1");
+        });
+
+        // ============================================================
+        // 15. Sample Demo Web
+        // ============================================================
+        function loadSampleWeb() {
+          const center = nodes.find((n) => n.isCenter) || createCenterNode();
+          center.x = 0;
+          center.y = 0;
+          center.anchorX = 0;
+          center.anchorY = 0;
+
+          const sampleNodes = [
+            center,
+            createPersonNode({ id: "s_1", name: "Liam Carter", x: -245, y: -155 }),
+            createPersonNode({ id: "s_2", name: "Maya Patel", x: -345, y: -65 }),
+            createPersonNode({ id: "s_3", name: "Carter Brooks", x: -210, y: -25 }),
+            createPersonNode({ id: "s_4", name: "Chloe Kim", x: -365, y: -205 }),
+            createPersonNode({ id: "s_5", name: "Hannah Reed", x: 225, y: 150 }),
+            createPersonNode({ id: "s_6", name: "Ethan Cole", x: 335, y: 105 }),
+            createPersonNode({ id: "s_7", name: "Grace Hayes", x: 270, y: 245 }),
+            createPersonNode({ id: "s_8", name: "Jordan Ellis", x: 235, y: -145 }),
+            createPersonNode({ id: "s_9", name: "Sienna Vance", x: 345, y: -115 }),
+            createPersonNode({ id: "s_10", name: "Devon Shaw", x: 295, y: -245 }),
+          ];
+
+          nodes = sampleNodes;
+          links = [
+            { id: uid("l"), a: center.id, b: "s_1", type: "friend", strength: 3 },
+            { id: uid("l"), a: center.id, b: "s_5", type: "family", strength: 3 },
+            { id: uid("l"), a: center.id, b: "s_6", type: "family", strength: 2 },
+            { id: uid("l"), a: "s_1", b: "s_2", type: "friend", strength: 2 },
+            { id: uid("l"), a: "s_1", b: "s_4", type: "friend", strength: 2 },
+            { id: uid("l"), a: "s_2", b: "s_3", type: "friend", strength: 1 },
+            { id: uid("l"), a: "s_3", b: "s_4", type: "dating", strength: 3 },
+            { id: uid("l"), a: "s_5", b: "s_6", type: "family", strength: 3 },
+            { id: uid("l"), a: "s_5", b: "s_7", type: "family", strength: 2 },
+            { id: uid("l"), a: "s_6", b: "s_7", type: "family", strength: 2 },
+            { id: uid("l"), a: "s_8", b: "s_9", type: "dating", strength: 2 },
+            { id: uid("l"), a: "s_8", b: "s_10", type: "friend", strength: 2 },
+            { id: uid("l"), a: "s_9", b: "s_10", type: "friend", strength: 1 },
+          ];
+          circleConfigs = {};
+          ensureCenterLinks();
+          computeCircles();
+          saveState();
+          triggerGlobalSpaceOutRipple();
+          showToast("Sample web loaded");
+        }
+
+        // ============================================================
+        // 16. Resize, Boot & Firebase Auth Listener
+        // ============================================================
+        function handleResize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2.5);
+          vw = window.innerWidth;
+          vh = window.innerHeight;
+          canvas.width = Math.floor(vw * dpr);
+          canvas.height = Math.floor(vh * dpr);
+          canvas.style.width = `${vw}px`;
+          canvas.style.height = `${vh}px`;
+        }
+
+        window.addEventListener("resize", handleResize);
+
+        let lastTime = performance.now();
+        let lastStatsTick = 0;
+
+        function tick(now) {
+          const dt = Math.min(0.033, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+
+          stepPhysics(dt, now * 0.001);
+          render(now);
+          updateNoiseScroll();
+
+          if (cursorState.visible) {
+            cursorState.x += (cursorState.tx - cursorState.x) * Math.min(1, dt * 26);
+            cursorState.y += (cursorState.ty - cursorState.y) * Math.min(1, dt * 26);
+            customCursor.style.transform = `translate3d(${cursorState.x.toFixed(1)}px, ${cursorState.y.toFixed(1)}px, 0)`;
+            customCursor.classList.add("visible");
+          }
+
+          if (now - lastStatsTick > 350) {
+            lastStatsTick = now;
+            updateStats();
+          }
+
+          requestAnimationFrame(tick);
+        }
+
+        handleResize();
+        initNoiseTexture();
+        loadLocalState();
+        ensureCenterLinks();
+        computeCircles();
+        updateStats();
+        setupMagneticButtons();
+        requestAnimationFrame(tick);
+
+        // Initialize Firebase Auth check + initial Cloud Pull (with offline fallback timer)
+        let authBootFired = false;
+        const bootCloudSync = async () => {
+          if (authBootFired) return;
+          authBootFired = true;
+          if (window.WebFirebaseAuth) {
+            try {
+              currentAuthUser = await window.WebFirebaseAuth.getCurrentUser();
+              updateAuthUI();
+            } catch (_) {}
+          }
+          pullFromFirebase({ force: false, showFeedback: false });
+        };
+        window.addEventListener("web-firebase-auth-ready", bootCloudSync);
+        setTimeout(bootCloudSync, 2500);
+      })();
+    </script>
+
+    <!-- Firebase Auth (Google Sign-In) Integration -->
+    <script type="module">
+      const cfg = window.WEB_FIREBASE_CONFIG || {};
+      let authInstance = null;
+      let GoogleProviderClass = null;
+
+      async function ensureAuth() {
+        if (!cfg.apiKey) return null;
+        if (authInstance) return authInstance;
+        const [{ initializeApp }, authMod] = await Promise.all([
+          import("https://www.gstatic.com/firebasejs/11.6.0/firebase-app.js"),
+          import("https://www.gstatic.com/firebasejs/11.6.0/firebase-auth.js"),
+        ]);
+        const app = initializeApp(cfg);
+        authInstance = authMod.getAuth(app);
+        GoogleProviderClass = authMod.GoogleAuthProvider;
+        authInstance._signInWithPopup = authMod.signInWithPopup;
+        authInstance._signInWithRedirect = authMod.signInWithRedirect;
+        authInstance._getRedirectResult = authMod.getRedirectResult;
+        authInstance._onAuthStateChanged = authMod.onAuthStateChanged;
+        authInstance._signOut = authMod.signOut;
+        return authInstance;
+      }
+
+      function mapUser(u) {
+        return u
+          ? { uid: u.uid, displayName: u.displayName || "", email: u.email || "" }
+          : null;
+      }
+
+      window.WebFirebaseAuth = {
+        async getCurrentUser() {
+          const auth = await ensureAuth();
+          if (!auth) return null;
+          if (auth.currentUser) return mapUser(auth.currentUser);
+          return new Promise((resolve) => {
+            const unsub = auth._onAuthStateChanged(auth, (u) => {
+              unsub();
+              resolve(mapUser(u));
+            });
+          });
+        },
+        async signInWithGoogle() {
+          const auth = await ensureAuth();
+          if (!auth) throw new Error("Firebase not configured.");
+          const provider = new GoogleProviderClass();
+          provider.setCustomParameters({ prompt: "select_account" });
+          try {
+            const cred = await auth._signInWithPopup(auth, provider);
+            return mapUser(cred && cred.user);
+          } catch (err) {
+            if (err && err.code === "auth/popup-blocked") {
+              await auth._signInWithRedirect(auth, provider);
+              return null;
+            }
+            throw err;
+          }
+        },
+        async getIdToken() {
+          const auth = await ensureAuth();
+          if (!auth || !auth.currentUser) return "";
+          return auth.currentUser.getIdToken();
+        },
+        async signOutUser() {
+          const auth = await ensureAuth();
+          if (auth && auth._signOut) await auth._signOut(auth);
+        },
+      };
+
+      window.dispatchEvent(new Event("web-firebase-auth-ready"));
+    </script>
+  </body>
+</html>
