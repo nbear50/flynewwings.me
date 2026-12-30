@@ -500,10 +500,52 @@
         }
       }
 
-      body.mobile-locked .top-actions > :not(#menuBtn),
+      body.mobile-locked:not(.view-only) .top-actions > :not(#menuBtn),
       body.mobile-locked .quick-link-pill,
       body.mobile-locked .eyedropper-banner,
       body.mobile-locked .selection-bar {
+        display: none !important;
+      }
+
+      .view-only-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 36px;
+        padding: 0 11px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.01em;
+        color: #c4b5fd;
+        border: 1px solid rgba(167, 139, 250, 0.34);
+        background: rgba(139, 92, 246, 0.14);
+        user-select: none;
+        white-space: nowrap;
+      }
+
+      @media (max-width: 680px) {
+        .view-only-pill {
+          height: 34px;
+          padding: 0 9px;
+          font-size: 11px;
+        }
+      }
+
+      body.view-only #syncBtn,
+      body.view-only #selectModeBtn,
+      body.view-only #addQuickBtn,
+      body.view-only #eyedropperBtn,
+      body.view-only #undoBtn,
+      body.view-only .mobile-lock-btn,
+      body.view-only .quick-link-pill,
+      body.view-only .eyedropper-banner,
+      body.view-only .selection-bar,
+      body.view-only #toolSpreadBtn,
+      body.view-only #toolExportBtn,
+      body.view-only #toolImportBtn,
+      body.view-only #toolResetBtn,
+      body.view-only #toolsPopover .menu-divider {
         display: none !important;
       }
 
@@ -2134,6 +2176,8 @@
             </svg>
           </button>
 
+          <div class="glass-pill view-only-pill" id="viewOnlyBadge" hidden>View Only</div>
+
           <button
             type="button"
             class="mag-btn icon-only"
@@ -2575,6 +2619,7 @@
         const THEME_PREF_KEY = "newwings_friend_web_theme_v1";
         const PIN_AUTH_KEY = "newwings_web_pin_auth_v1";
         const WEB_PIN = "4865";
+        const VIEW_ONLY_PIN = "1234";
 
         const STAGE_THEMES = {
           midnight: { label: "Midnight", swatch: "linear-gradient(135deg, #0b1328, #65bdf1)" },
@@ -2648,6 +2693,7 @@
         const pinForm = document.getElementById("pinForm");
         const pinInput = document.getElementById("pinInput");
         const pinError = document.getElementById("pinError");
+        const viewOnlyBadge = document.getElementById("viewOnlyBadge");
 
         const syncBtn = document.getElementById("syncBtn");
         const syncLabel = document.getElementById("syncLabel");
@@ -2836,7 +2882,15 @@
         let cutCount = 0;
 
         let selectMode = false;
-        let pinUnlocked = sessionStorage.getItem(PIN_AUTH_KEY) === "1";
+        const storedPinAuth = sessionStorage.getItem(PIN_AUTH_KEY);
+        let pinRole =
+          storedPinAuth === "viewer"
+            ? "viewer"
+            : storedPinAuth === "admin" || storedPinAuth === "1"
+            ? "admin"
+            : "";
+        let pinUnlocked = Boolean(pinRole);
+        let isViewOnly = pinRole === "viewer";
         let mobileLocked = isTouchPrimary || window.innerWidth <= 680;
         let quickLinkMode = "ask"; // ask | friend | family | dating
         let chainMode = false;
@@ -3480,7 +3534,7 @@
         }
 
         function performUndo() {
-          if (undoStack.length === 0) return;
+          if (isViewOnly || undoStack.length === 0) return;
           const prevJson = undoStack.pop();
           try {
             applyGraphPayload(JSON.parse(prevJson));
@@ -3500,6 +3554,12 @@
         }
 
         function saveState(opts = {}) {
+          if (isViewOnly) {
+            recomputeNodeTargets();
+            staticFrameDirty = true;
+            updateStats();
+            return;
+          }
           ensureCenterLinks();
           recomputeNodeTargets();
           circlesDirty = true;
@@ -3656,6 +3716,7 @@
         }
 
         async function pushToFirebase(showFeedback = false) {
+          if (isViewOnly) return;
           if (isSyncingNow) return;
           isSyncingNow = true;
           hasUnsyncedChanges = false;
@@ -3726,6 +3787,7 @@
         }
 
         function scheduleCloudPush() {
+          if (isViewOnly) return;
           hasUnsyncedChanges = true;
           setSyncPill("Saving…", "busy");
           clearTimeout(cloudSyncTimer);
@@ -6321,7 +6383,7 @@
           cam.vx = 0;
           cam.vy = 0;
 
-          if (mobileLocked) {
+          if (mobileLocked || isViewOnly) {
             interactMode = "blank_pending";
             return;
           }
@@ -6603,7 +6665,7 @@
           const moveDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
 
           if (interactMode === "blank_pending" && moveDist <= 6) {
-            if (mobileLocked) {
+            if (mobileLocked || isViewOnly) {
               const tappedNode = hitTestNode(world.x, world.y, e.pointerType === "touch" ? 12 / cam.zoom : 4 / cam.zoom);
               if (tappedNode) {
                 focusedNodeId = tappedNode.id;
@@ -7584,7 +7646,33 @@
           }
         }
 
+        function syncViewOnlyUI() {
+          document.body.classList.toggle("view-only", isViewOnly);
+          if (viewOnlyBadge) viewOnlyBadge.hidden = !isViewOnly;
+          if (isViewOnly) {
+            if (hintText) {
+              hintText.innerHTML = isTouchPrimary
+                ? "<b>View Only</b> · Drag to pan · Pinch to zoom · Tap a person to focus"
+                : "<b>View Only</b> · Drag to pan · Scroll to zoom · Click a person to focus · / to search";
+            }
+            setEyedropperMode(false);
+            setSelectMode(false);
+            clearSelection();
+            chainMode = false;
+            chainModeBtn.classList.remove("active");
+            interactMode = "idle";
+            dragNodeId = null;
+            linkSourceId = null;
+            linkTargetHoverId = null;
+            closeAllPopovers();
+            if (personModalBackdrop.classList.contains("open")) {
+              closePersonModalFn();
+            }
+          }
+        }
+
         mobileLockBtn.addEventListener("click", () => {
+          if (isViewOnly) return;
           mobileLocked = !mobileLocked;
           syncMobileLockUI();
           showToast(mobileLocked ? "Locked — pan & zoom only" : "Unlocked — editing enabled");
@@ -8123,6 +8211,41 @@
 
         document.addEventListener("keydown", (e) => {
           if (!pinUnlocked) return;
+          if (isViewOnly) {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+              e.preventDefault();
+              searchInput.focus();
+              searchInput.select();
+              return;
+            }
+            if (e.key === "Escape") {
+              if (document.activeElement === searchInput) {
+                searchDropdown.classList.remove("open");
+                searchInput.blur();
+              } else {
+                focusedNodeId = null;
+                closeAllPopovers();
+              }
+              return;
+            }
+            const activeEl = document.activeElement;
+            const activeTag = (activeEl && activeEl.tagName) || "";
+            const insideOpenPopover = Boolean(activeEl && activeEl.closest?.(".floating-popover.open"));
+            const isTypingInVisibleField =
+              (activeTag === "INPUT" || activeTag === "TEXTAREA") &&
+              (activeEl === searchInput || insideOpenPopover);
+            if (isTypingInVisibleField || e.ctrlKey || e.metaKey || e.altKey) return;
+            const k = e.key.toLowerCase();
+            if (k === "/") {
+              e.preventDefault();
+              searchInput.focus();
+              searchInput.select();
+            } else if (k === "0" || k === "h") {
+              e.preventDefault();
+              recenterBtn.click();
+            }
+            return;
+          }
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
             const activeEl = document.activeElement;
             const activeTag = (activeEl && activeEl.tagName) || "";
@@ -8326,9 +8449,12 @@
           requestAnimationFrame(tick);
         }
 
-        function unlockWebWithPin() {
+        function unlockWebWithPin(role = "admin") {
+          pinRole = role === "viewer" ? "viewer" : "admin";
+          isViewOnly = pinRole === "viewer";
           pinUnlocked = true;
-          sessionStorage.setItem(PIN_AUTH_KEY, "1");
+          sessionStorage.setItem(PIN_AUTH_KEY, pinRole);
+          syncViewOnlyUI();
           pinError.textContent = "";
           pinGate.classList.add("unlocked");
           setTimeout(() => {
@@ -8344,7 +8470,11 @@
         function attemptPinUnlock() {
           const val = pinInput.value.trim();
           if (val === WEB_PIN) {
-            unlockWebWithPin();
+            unlockWebWithPin("admin");
+            return;
+          }
+          if (val === VIEW_ONLY_PIN) {
+            unlockWebWithPin("viewer");
             return;
           }
           pinError.textContent = "Incorrect PIN";
@@ -8372,6 +8502,7 @@
         handleResize();
         applyStageTheme(localStorage.getItem(THEME_PREF_KEY) || "midnight");
         syncMobileLockUI();
+        syncViewOnlyUI();
         initNoiseTexture();
         initAmbientMotes();
         initUnmetBubbles();
