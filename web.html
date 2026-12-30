@@ -2768,7 +2768,53 @@
           };
         }
 
-        function matchCircleConfigKey(memberIds) {
+        function rgbToHex(r, g, b) {
+          const toHex = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+          return `#${toHex(r)}${toHex(g)}${toHex(b)}`;
+        }
+
+        function blendHex(hexA, hexB, t) {
+          const a = hexToRgb(hexA);
+          const b = hexToRgb(hexB);
+          const k = Math.max(0, Math.min(1, t));
+          return rgbToHex(
+            a.r + (b.r - a.r) * k,
+            a.g + (b.g - a.g) * k,
+            a.b + (b.b - a.b) * k
+          );
+        }
+
+        // Smooth 360-degree spatial color field around Noel (0,0) so colors are location-linked and never swap
+        const LOCATION_WHEEL = [
+          "#3b82f6", // 0 deg (Right): Electric Blue
+          "#06b6d4", // 45 deg (Bottom-Right): Cyan Teal
+          "#10b981", // 90 deg (Bottom): Emerald Green
+          "#f59e0b", // 135 deg (Bottom-Left): Amber Gold
+          "#6366f1", // 180 deg (Left): Deep Indigo
+          "#ec4899", // 225 deg (Top-Left): Magenta
+          "#ef4444", // 270 deg (Top): Crimson Rose
+          "#a855f7", // 315 deg (Top-Right): Amethyst Violet
+        ];
+
+        function getLocationColor(x, y) {
+          const dist = Math.hypot(x, y);
+          if (dist < 1) return "#8a38f5";
+          let angle = Math.atan2(y, x);
+          if (angle < 0) angle += Math.PI * 2;
+          const sector = (angle / (Math.PI * 2)) * LOCATION_WHEEL.length;
+          const i0 = Math.floor(sector) % LOCATION_WHEEL.length;
+          const i1 = (i0 + 1) % LOCATION_WHEEL.length;
+          const frac = sector - Math.floor(sector);
+          // Smoothstep interpolation for seamless fluid hue transitions across the canvas
+          const smoothT = frac * frac * (3 - 2 * frac);
+          const hueHex = blendHex(LOCATION_WHEEL[i0], LOCATION_WHEEL[i1], smoothT);
+          if (dist < 130) {
+            return blendHex("#7c5cf6", hueHex, dist / 130);
+          }
+          return hueHex;
+        }
+
+        function matchCircleConfigKey(memberIds, cx = 0, cy = 0) {
           const memberSet = new Set(memberIds);
           let bestKey = null;
           let bestScore = 0;
@@ -2781,14 +2827,21 @@
             }
             const union = new Set([...cfg.members, ...memberIds]).size;
             const jaccard = union > 0 ? intersect / union : 0;
-            if (jaccard >= 0.48 && jaccard > bestScore) {
-              bestScore = jaccard;
+            const posBonus =
+              Number.isFinite(cfg.cx) && Number.isFinite(cfg.cy) && Math.hypot(cx - cfg.cx, cy - cfg.cy) < 220
+                ? 0.18
+                : 0;
+            const score = jaccard + posBonus;
+            if (jaccard >= 0.45 && score > bestScore) {
+              bestScore = score;
               bestKey = key;
             }
           }
 
           if (bestKey) {
             circleConfigs[bestKey].members = [...memberIds];
+            circleConfigs[bestKey].cx = Math.round(cx);
+            circleConfigs[bestKey].cy = Math.round(cy);
             return bestKey;
           }
 
@@ -2796,36 +2849,11 @@
           if (!circleConfigs[newKey]) {
             circleConfigs[newKey] = {
               members: [...memberIds],
+              cx: Math.round(cx),
+              cy: Math.round(cy),
             };
           }
           return newKey;
-        }
-
-        function colorDistance(hexA, hexB) {
-          const a = hexToRgb(hexA);
-          const b = hexToRgb(hexB);
-          return Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
-        }
-
-        function pickDistinctCircleColor(key, usedColors) {
-          const startIdx = hashString(key) % CIRCLE_PALETTE.length;
-          if (!usedColors.length) return CIRCLE_PALETTE[startIdx];
-
-          let bestColor = CIRCLE_PALETTE[startIdx];
-          let bestMinDist = -1;
-          for (let offset = 0; offset < CIRCLE_PALETTE.length; offset++) {
-            const cand = CIRCLE_PALETTE[(startIdx + offset) % CIRCLE_PALETTE.length];
-            let minDist = Infinity;
-            for (const u of usedColors) {
-              const d = colorDistance(cand, u);
-              if (d < minDist) minDist = d;
-            }
-            if (minDist > bestMinDist) {
-              bestMinDist = minDist;
-              bestColor = cand;
-            }
-          }
-          return bestColor;
         }
 
         function computeCircles() {
@@ -2841,7 +2869,6 @@
 
           const detected = [];
           const claimedByPinned = new Set();
-          const usedColors = [];
 
           // 1. Honor Pinned / Custom Circles first so overlapping groups NEVER merge
           for (const [key, cfg] of Object.entries(circleConfigs)) {
@@ -2853,10 +2880,6 @@
             cfg.members = memberIds;
             for (const id of memberIds) claimedByPinned.add(id);
 
-            const autoColor = pickDistinctCircleColor(key, usedColors);
-            const finalColor = cfg.color || autoColor;
-            usedColors.push(finalColor);
-
             let cx = 0;
             let cy = 0;
             for (const m of validMembers) {
@@ -2865,6 +2888,9 @@
             }
             cx /= validMembers.length;
             cy /= validMembers.length;
+
+            const autoColor = getLocationColor(cx, cy);
+            const finalColor = cfg.color || autoColor;
 
             let maxDist = 0;
             for (const m of validMembers) {
@@ -2875,6 +2901,7 @@
             detected.push({
               key,
               pinned: true,
+              hasCustomColor: Boolean(cfg.color),
               members: validMembers,
               memberIds,
               cx,
@@ -2940,14 +2967,6 @@
             }
 
             if (comp.length >= CLUSTER_MIN_SIZE) {
-              const memberIds = comp.map((n) => n.id).sort();
-              const key = matchCircleConfigKey(memberIds);
-              const cfg = circleConfigs[key] || {};
-
-              const autoColor = pickDistinctCircleColor(key, usedColors);
-              const finalColor = cfg.color || autoColor;
-              usedColors.push(finalColor);
-
               let cx = 0;
               let cy = 0;
               for (const m of comp) {
@@ -2956,6 +2975,13 @@
               }
               cx /= comp.length;
               cy /= comp.length;
+
+              const memberIds = comp.map((n) => n.id).sort();
+              const key = matchCircleConfigKey(memberIds, cx, cy);
+              const cfg = circleConfigs[key] || {};
+
+              const autoColor = getLocationColor(cx, cy);
+              const finalColor = cfg.color || autoColor;
 
               let maxDist = 0;
               for (const m of comp) {
@@ -2966,6 +2992,7 @@
               detected.push({
                 key,
                 pinned: false,
+                hasCustomColor: Boolean(cfg.color),
                 members: comp,
                 memberIds,
                 cx,
@@ -3307,72 +3334,46 @@
             const { r, g, b } = hexToRgb(circle.color);
             const alpha = circle.alpha;
 
-            // Subtle fluid dual-lobe drift for organic depth
-            const driftX = Math.sin(timeSec * 0.55 + circle.cx * 0.01) * 14;
-            const driftY = Math.cos(timeSec * 0.48 + circle.cy * 0.01) * 14;
-            const pulse = 1 + Math.sin(timeSec * 0.9 + circle.cx * 0.01) * 0.025;
+            // Gentle fluid drift inside each circle's background field
+            const driftX = Math.sin(timeSec * 0.45 + circle.cx * 0.008) * 12;
+            const driftY = Math.cos(timeSec * 0.4 + circle.cy * 0.008) * 12;
+            const pulse = 1 + Math.sin(timeSec * 0.8 + circle.cx * 0.01) * 0.02;
             const outerR = circle.radius * pulse;
 
             const bigGrad = ctx.createRadialGradient(
-              circle.cx + driftX * 0.4,
-              circle.cy + driftY * 0.4,
-              outerR * 0.08,
+              circle.cx + driftX * 0.35,
+              circle.cy + driftY * 0.35,
+              outerR * 0.06,
               circle.cx,
               circle.cy,
               outerR
             );
-            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.21 * alpha).toFixed(3)})`);
-            bigGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.1 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.20 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0.42, `rgba(${r}, ${g}, ${b}, ${(0.11 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0.75, `rgba(${r}, ${g}, ${b}, ${(0.032 * alpha).toFixed(3)})`);
             bigGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
             ctx.fillStyle = bigGrad;
             ctx.beginPath();
             ctx.arc(circle.cx, circle.cy, outerR, 0, Math.PI * 2);
             ctx.fill();
 
+            // Per-person soft background lobe: location-linked hue fades smoothly across wide or adjacent groups
             for (const m of circle.members) {
-              const mr = m.displayRadius + 104;
-              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.35, m.x, m.y, mr);
-              mg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.19 * alpha).toFixed(3)})`);
-              mg.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.07 * alpha).toFixed(3)})`);
-              mg.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
+              const memberHex = circle.hasCustomColor
+                ? circle.color
+                : blendHex(circle.color, getLocationColor(m.x, m.y), 0.42);
+              const mRgb = hexToRgb(memberHex);
+              const mr = m.displayRadius + 108;
+              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.3, m.x, m.y, mr);
+              mg.addColorStop(0, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.18 * alpha).toFixed(3)})`);
+              mg.addColorStop(0.45, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.08 * alpha).toFixed(3)})`);
+              mg.addColorStop(0.78, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, ${(0.022 * alpha).toFixed(3)})`);
+              mg.addColorStop(1, `rgba(${mRgb.r}, ${mRgb.g}, ${mRgb.b}, 0)`);
               ctx.fillStyle = mg;
               ctx.beginPath();
               ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
               ctx.fill();
             }
-          }
-
-          // Fluid Chromatic Bridge Halos where a friend overlaps/connects 2+ circles
-          for (const n of nodes) {
-            if (n.isCenter) continue;
-            const affs = nodeAffiliations.get(n.id);
-            if (!affs || affs.length < 2) continue;
-            const c1 = affs[0];
-            const c2 = affs[1];
-            const rgb1 = hexToRgb(c1.color);
-            const rgb2 = hexToRgb(c2.color);
-            const dx = c2.cx - c1.cx;
-            const dy = c2.cy - c1.cy;
-            const len = Math.hypot(dx, dy) || 1;
-            const span = 140;
-            const ux = (dx / len) * span;
-            const uy = (dy / len) * span;
-
-            const bridgeGrad = ctx.createLinearGradient(n.x - ux, n.y - uy, n.x + ux, n.y + uy);
-            bridgeGrad.addColorStop(0, `rgba(${rgb1.r}, ${rgb1.g}, ${rgb1.b}, 0.24)`);
-            bridgeGrad.addColorStop(0.5, `rgba(${Math.round((rgb1.r + rgb2.r) / 2)}, ${Math.round((rgb1.g + rgb2.g) / 2)}, ${Math.round((rgb1.b + rgb2.b) / 2)}, 0.2)`);
-            bridgeGrad.addColorStop(1, `rgba(${rgb2.r}, ${rgb2.g}, ${rgb2.b}, 0.24)`);
-
-            const maskGrad = ctx.createRadialGradient(n.x, n.y, 12, n.x, n.y, span);
-            maskGrad.addColorStop(0, "rgba(255,255,255,1)");
-            maskGrad.addColorStop(1, "rgba(255,255,255,0)");
-
-            ctx.save();
-            ctx.fillStyle = bridgeGrad;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, span, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
           }
 
           ctx.restore();
@@ -3662,8 +3663,6 @@
             const isLinkSnap = linkTargetHoverId === n.id || linkSourceId === n.id;
             const scaleBoost = isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1;
             const r = n.displayRadius * scaleBoost;
-            const affs = !n.isCenter ? nodeAffiliations.get(n.id) : null;
-            const isBridge = affs && affs.length >= 2;
 
             ctx.save();
 
@@ -3776,12 +3775,6 @@
             } else if (isLinkSnap) {
               ctx.strokeStyle = "#65bdf1";
               ctx.lineWidth = 2.8;
-            } else if (isBridge) {
-              const bGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
-              bGrad.addColorStop(0, affs[0].color);
-              bGrad.addColorStop(1, affs[1].color);
-              ctx.strokeStyle = bGrad;
-              ctx.lineWidth = isHovered || isDragged ? 3.2 : 2.5;
             } else if (isHovered || isDragged) {
               ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
               ctx.lineWidth = 2.4;
@@ -4962,10 +4955,19 @@
           }
           const memberIds = selNodes.map((n) => n.id).sort();
           const key = `pin_${hashString(memberIds.join("|")).toString(36)}`;
-          const usedColors = activeCircles.map((c) => c.color);
-          const color = pickDistinctCircleColor(key, usedColors);
+          let cx = 0;
+          let cy = 0;
+          for (const n of selNodes) {
+            cx += n.x;
+            cy += n.y;
+          }
+          cx /= selNodes.length;
+          cy /= selNodes.length;
+          const color = circleConfigs[key]?.color || getLocationColor(cx, cy);
           circleConfigs[key] = {
             members: memberIds,
+            cx: Math.round(cx),
+            cy: Math.round(cy),
             color,
             pinned: true,
             label: circleConfigs[key]?.label || "",
