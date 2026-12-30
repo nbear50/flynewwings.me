@@ -1877,6 +1877,109 @@
           font-size: 12px;
         }
       }
+
+      /* Simple PIN Auth Gate */
+      .pin-gate {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        background: rgba(5, 8, 17, 0.88);
+        backdrop-filter: blur(22px) saturate(140%);
+        -webkit-backdrop-filter: blur(22px) saturate(140%);
+        cursor: auto;
+        opacity: 1;
+        transition: opacity 0.34s ease, transform 0.34s var(--spring-ease);
+      }
+
+      .pin-gate.unlocked {
+        opacity: 0;
+        pointer-events: none;
+        transform: scale(1.03);
+      }
+
+      .pin-card {
+        width: 100%;
+        max-width: 330px;
+        padding: 26px 24px 24px;
+        border-radius: 26px;
+        background: var(--glass-strong);
+        border: 1px solid var(--border-bright);
+        box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+      }
+
+      .pin-card.shake {
+        animation: pinShake 0.34s ease;
+      }
+
+      @keyframes pinShake {
+        0%, 100% { transform: translateX(0); }
+        20% { transform: translateX(-8px); }
+        40% { transform: translateX(8px); }
+        60% { transform: translateX(-6px); }
+        80% { transform: translateX(6px); }
+      }
+
+      .pin-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 16px;
+        display: grid;
+        place-items: center;
+        background: linear-gradient(135deg, rgba(101, 189, 241, 0.22), rgba(138, 56, 245, 0.26));
+        border: 1px solid rgba(101, 189, 241, 0.45);
+        color: #e0f2fe;
+      }
+
+      .pin-title {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 19px;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        margin: 0;
+      }
+
+      .pin-sub {
+        font-size: 12.5px;
+        color: var(--text-soft);
+        margin: -6px 0 2px;
+      }
+
+      .pin-input {
+        width: 100%;
+        text-align: center;
+        letter-spacing: 0.55em;
+        padding: 12px 14px 12px calc(14px + 0.55em);
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 22px;
+        font-weight: 700;
+        border-radius: 14px;
+        border: 1px solid var(--border-bright);
+        background: rgba(255, 255, 255, 0.06);
+        color: #ffffff;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .pin-input:focus {
+        border-color: rgba(101, 189, 241, 0.78);
+        box-shadow: 0 0 0 3px rgba(101, 189, 241, 0.16);
+      }
+
+      .pin-error {
+        font-size: 12px;
+        font-weight: 600;
+        color: #fca5a5;
+        min-height: 16px;
+      }
     </style>
   </head>
 
@@ -1902,6 +2005,34 @@
         <span class="cursor-dot"></span>
         <span class="cursor-plus">+</span>
       </div>
+    </div>
+
+    <!-- Simple PIN Lock Screen -->
+    <div class="pin-gate" id="pinGate" role="dialog" aria-modal="true" aria-labelledby="pinGateTitle">
+      <form class="pin-card" id="pinForm">
+        <div class="pin-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="3" stroke="currentColor" stroke-width="2" />
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.35" fill="currentColor" />
+          </svg>
+        </div>
+        <h2 class="pin-title" id="pinGateTitle">Noel's Web</h2>
+        <p class="pin-sub">Enter PIN to continue</p>
+        <input
+          type="password"
+          inputmode="numeric"
+          pattern="[0-9]*"
+          maxlength="4"
+          class="pin-input"
+          id="pinInput"
+          placeholder="••••"
+          autocomplete="off"
+          autofocus
+        />
+        <div class="pin-error" id="pinError"></div>
+        <button type="submit" class="btn-primary" style="width: 100%; justify-content: center">Unlock</button>
+      </form>
     </div>
 
     <!-- Floating HUD -->
@@ -2442,6 +2573,8 @@
         const HINT_DISMISSED_KEY = "newwings_friend_web_hint_v1";
         const WIGGLE_PREF_KEY = "newwings_friend_web_wiggle_v1";
         const THEME_PREF_KEY = "newwings_friend_web_theme_v1";
+        const PIN_AUTH_KEY = "newwings_web_pin_auth_v1";
+        const WEB_PIN = "4865";
 
         const STAGE_THEMES = {
           midnight: { label: "Midnight", swatch: "linear-gradient(135deg, #0b1328, #65bdf1)" },
@@ -2511,6 +2644,10 @@
         const hintText = document.getElementById("hintText");
         const hintClose = document.getElementById("hintClose");
         const toastEl = document.getElementById("toast");
+        const pinGate = document.getElementById("pinGate");
+        const pinForm = document.getElementById("pinForm");
+        const pinInput = document.getElementById("pinInput");
+        const pinError = document.getElementById("pinError");
 
         const syncBtn = document.getElementById("syncBtn");
         const syncLabel = document.getElementById("syncLabel");
@@ -2699,6 +2836,7 @@
         let cutCount = 0;
 
         let selectMode = false;
+        let pinUnlocked = sessionStorage.getItem(PIN_AUTH_KEY) === "1";
         let mobileLocked = isTouchPrimary || window.innerWidth <= 680;
         let quickLinkMode = "ask"; // ask | friend | family | dating
         let chainMode = false;
@@ -3555,11 +3693,15 @@
               } catch (_) {}
               computeCircles();
               recomputeNodeTargets();
-              if (localIsFreshEmpty) {
+              if (pinUnlocked) {
+                if (localIsFreshEmpty) {
+                  fitCameraToWeb(true);
+                  startIntroAnimation();
+                } else if (introAnim.active) {
+                  startIntroAnimation();
+                }
+              } else {
                 fitCameraToWeb(true);
-                startIntroAnimation();
-              } else if (introAnim.active) {
-                startIntroAnimation();
               }
               updateStats();
               setSyncPill("Synced", "saved");
@@ -5444,6 +5586,11 @@
         }
 
         function render(timeMs) {
+          if (!pinUnlocked) {
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, vw, vh);
+            return;
+          }
           const timeSec = timeMs * 0.001;
           const focusActive = focusedNodeId !== null && performance.now() < focusedUntil;
           const hasDynamic =
@@ -7975,6 +8122,7 @@
         });
 
         document.addEventListener("keydown", (e) => {
+          if (!pinUnlocked) return;
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
             const activeEl = document.activeElement;
             const activeTag = (activeEl && activeEl.tagName) || "";
@@ -8178,6 +8326,49 @@
           requestAnimationFrame(tick);
         }
 
+        function unlockWebWithPin() {
+          pinUnlocked = true;
+          sessionStorage.setItem(PIN_AUTH_KEY, "1");
+          pinError.textContent = "";
+          pinGate.classList.add("unlocked");
+          setTimeout(() => {
+            pinGate.hidden = true;
+          }, 340);
+          pinInput.blur();
+          fitCameraToWeb(true);
+          if (nodes.length > 1) {
+            startIntroAnimation();
+          }
+        }
+
+        function attemptPinUnlock() {
+          const val = pinInput.value.trim();
+          if (val === WEB_PIN) {
+            unlockWebWithPin();
+            return;
+          }
+          pinError.textContent = "Incorrect PIN";
+          pinForm.classList.remove("shake");
+          void pinForm.offsetWidth;
+          pinForm.classList.add("shake");
+          pinInput.value = "";
+          pinInput.focus();
+        }
+
+        pinForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          attemptPinUnlock();
+        });
+
+        pinInput.addEventListener("input", () => {
+          pinError.textContent = "";
+          const digits = pinInput.value.replace(/\D+/g, "");
+          if (digits !== pinInput.value) pinInput.value = digits;
+          if (digits.length === 4) {
+            attemptPinUnlock();
+          }
+        });
+
         handleResize();
         applyStageTheme(localStorage.getItem(THEME_PREF_KEY) || "midnight");
         syncMobileLockUI();
@@ -8190,8 +8381,13 @@
         handleResize();
         computeCircles();
         fitCameraToWeb(true);
-        if (nodes.length > 1) {
-          startIntroAnimation();
+        if (pinUnlocked) {
+          pinGate.hidden = true;
+          if (nodes.length > 1) {
+            startIntroAnimation();
+          }
+        } else {
+          setTimeout(() => pinInput.focus(), 50);
         }
         updateStats();
         setupMagneticButtons();
