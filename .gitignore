@@ -19,5 +19,7 @@ Desktop.ini
 # Others
 *.log
 __pycache__/
+.ig_session
+session-*
 # Ignore nested repo scratch directory so Pages never sees a submodule gitlink
 git/

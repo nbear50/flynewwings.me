@@ -2345,6 +2345,16 @@
             <div class="ig-status" id="igStatus">
               Type a name for top 3 Instagram matches, or prefix <b>@username</b> for exact lookup.
             </div>
+            <div class="ig-login-box" id="igLoginBox" hidden style="margin-top:8px;padding-top:8px;border-top:1px solid var(--border)">
+              <div style="font-size:11px;color:var(--text-soft);margin-bottom:6px">
+                Instagram requires a 1-time burner/account login in local <code>ig_helper.py</code> for live search (saved locally on your PC, never uploaded):
+              </div>
+              <div class="ig-row" style="gap:6px">
+                <input type="text" class="text-input" id="igLoginUser" placeholder="IG username" style="padding:7px 9px;font-size:12px" />
+                <input type="password" class="text-input" id="igLoginPass" placeholder="Password" style="padding:7px 9px;font-size:12px" />
+                <button type="button" class="chip-btn" id="igLoginBtn">Sign In</button>
+              </div>
+            </div>
             <div class="ig-results" id="igResults" hidden></div>
           </div>
 
@@ -2599,6 +2609,10 @@
         const igHandleInput = document.getElementById("igHandleInput");
         const igFetchBtn = document.getElementById("igFetchBtn");
         const igStatus = document.getElementById("igStatus");
+        const igLoginBox = document.getElementById("igLoginBox");
+        const igLoginUser = document.getElementById("igLoginUser");
+        const igLoginPass = document.getElementById("igLoginPass");
+        const igLoginBtn = document.getElementById("igLoginBtn");
         const igResults = document.getElementById("igResults");
         const modalConnectionsSection = document.getElementById("modalConnectionsSection");
         const modalConnectionsList = document.getElementById("modalConnectionsList");
@@ -7352,11 +7366,15 @@
             igHandleInput.focus();
             const h = await tryLocalIgHelper("/health", 2500);
             if (h && h.ok) {
-              igStatus.innerHTML = h.instaloader
-                ? `Connected to local helper (Instaloader ready) — search any name!`
+              igLoginBox.hidden = Boolean(h.authenticated);
+              igStatus.innerHTML = h.authenticated
+                ? `Connected &amp; signed in as <b>@${h.username}</b> — search any name!`
+                : h.instaloader
+                ? `Helper connected (anonymous — Instagram blocks anonymous search; sign in below with a burner or try <b>@username</b>).`
                 : `Connected to local helper — install <code>instaloader</code> for best results.`;
             } else {
-              igStatus.innerHTML = `Local helper not reachable from browser. Run <code>python ig_helper.py</code> &amp; allow Local Network access if prompted, or type a name / <b>@username</b>.`;
+              igLoginBox.hidden = true;
+              igStatus.innerHTML = `Local helper not reachable from browser. Run <code>python ig_helper.py</code> &amp; allow Local Network access if prompted.`;
             }
           }
         });
@@ -7409,13 +7427,13 @@
           return false;
         }
 
-        async function tryLocalIgHelper(path, timeoutMs = 18000) {
+        async function tryLocalIgHelper(path, timeoutMs = 18000, fetchOpts = {}) {
           const hosts = ["http://localhost:8765", "http://127.0.0.1:8765"];
           for (const base of hosts) {
             const ctrl = new AbortController();
             const timer = setTimeout(() => ctrl.abort(), timeoutMs);
             try {
-              const res = await fetch(`${base}${path}`, { signal: ctrl.signal });
+              const res = await fetch(`${base}${path}`, { ...fetchOpts, signal: ctrl.signal });
               const data = await res.json().catch(() => null);
               if (data) return data;
               if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
@@ -7519,7 +7537,11 @@
 
             const igSearchUrl = `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(parsed.value)}`;
             if (sRes) {
-              igStatus.innerHTML = `Instagram returned 0 matches${helperErr ? ` (${helperErr})` : " — Instagram may require burner login <code>IG_USER</code>/<code>IG_PASS</code> in <code>ig_helper.py</code>"}. <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">Search "${parsed.value}" on IG</a> &amp; paste (<b>Ctrl+V</b>).`;
+              igLoginBox.hidden = false;
+              const errNote = helperErr
+                ? ` (${helperErr})`
+                : " — Instagram requires a logged-in session in ig_helper.py for name search.";
+              igStatus.innerHTML = `Instagram returned 0 matches${errNote} Sign in below once, or <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">search "${parsed.value}" on IG</a> &amp; paste (<b>Ctrl+V</b>).`;
             } else {
               igStatus.innerHTML = `Browser couldn't reach <code>ig_helper.py</code> (blocked by Chrome Local Network permission or not running). <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">Search "${parsed.value}" on IG</a>, Copy Image &amp; press <b>Ctrl+V</b>.`;
             }
@@ -7592,6 +7614,43 @@
             e.preventDefault();
             fetchInstagramPfp();
           }
+        });
+
+        async function submitHelperLogin() {
+          const username = igLoginUser.value.trim();
+          const password = igLoginPass.value;
+          if (!username || !password) {
+            igStatus.textContent = "Enter both IG username and password for the local helper.";
+            return;
+          }
+          igLoginBtn.disabled = true;
+          igLoginBtn.textContent = "Signing in…";
+          igStatus.textContent = `Signing in local helper as @${username.replace(/^@+/, "")}…`;
+          const res = await tryLocalIgHelper("/login", 22000, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username, password }),
+          });
+          igLoginBtn.disabled = false;
+          igLoginBtn.textContent = "Sign In";
+          if (res && res.ok) {
+            igLoginPass.value = "";
+            igLoginBox.hidden = true;
+            igStatus.textContent = `Signed in locally as @${res.username}! Searching…`;
+            if (igHandleInput.value.trim()) fetchInstagramPfp();
+          } else {
+            igStatus.textContent = `Helper login failed: ${(res && res.error) || "Check ig_helper.py is running"}`;
+          }
+        }
+
+        igLoginBtn.addEventListener("click", submitHelperLogin);
+        [igLoginUser, igLoginPass].forEach((el) => {
+          el.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submitHelperLogin();
+            }
+          });
         });
 
         personForm.addEventListener("submit", (e) => {
@@ -7786,7 +7845,7 @@
           if (e.key === "Enter") {
             if (personModalBackdrop.classList.contains("open")) {
               const activeEl = document.activeElement;
-              const skipSaveIds = new Set(["igHandleInput", "igFetchBtn", "deletePersonBtn", "cancelPersonBtn", "closePersonModal", "personNotesInput"]);
+              const skipSaveIds = new Set(["igHandleInput", "igFetchBtn", "igLoginUser", "igLoginPass", "igLoginBtn", "deletePersonBtn", "cancelPersonBtn", "closePersonModal", "personNotesInput"]);
               if ((activeEl === personNotesInput && (e.ctrlKey || e.metaKey)) || !activeEl || !skipSaveIds.has(activeEl.id)) {
                 e.preventDefault();
                 personForm.requestSubmit();
