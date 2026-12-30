@@ -2608,18 +2608,18 @@
 
         function initUnmetBubbles() {
           unmetBubbles.length = 0;
-          const count = 115;
+          const count = 345;
           const golden = 2.399963229728653;
           for (let i = 0; i < count; i++) {
             const frac = (i + 0.5) / count;
             const angle = i * golden + ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.35;
             unmetBubbles.push({
               angle,
-              distOffset: 120 + Math.pow(frac, 0.85) * 3900,
+              distOffset: 120 + Math.pow(frac, 0.78) * 4800,
               r: 20 + (i % 5) * 4.5,
               phase: (i * 1.73) % (Math.PI * 2),
               speed: 0.14 + (i % 4) * 0.04,
-              opacityWeight: 0.38 + ((i * 29) % 62) / 100,
+              opacityWeight: 0.52 + ((i * 29) % 48) / 100,
             });
           }
         }
@@ -2657,7 +2657,7 @@
           sctx.fill();
 
           // Faint grey silhouette (head + shoulders) representing an unmet person
-          sctx.fillStyle = "rgba(148, 163, 184, 0.18)";
+          sctx.fillStyle = "rgba(148, 163, 184, 0.25)";
           sctx.beginPath();
           sctx.arc(cx, cy - 5, 6.2, 0, Math.PI * 2);
           sctx.fill();
@@ -2666,7 +2666,7 @@
           sctx.fill();
 
           // Muted grey rim
-          sctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
+          sctx.strokeStyle = "rgba(148, 163, 184, 0.34)";
           sctx.lineWidth = 1.6;
           sctx.beginPath();
           sctx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2685,7 +2685,7 @@
         function drawUnmetBubbles(timeSec, viewBounds) {
           if (cam.zoom >= 0.46 || unmetBubbles.length === 0) return;
           const t = Math.min(1, Math.max(0, (0.46 - cam.zoom) / 0.26));
-          const masterAlpha = t * t * (3 - 2 * t) * 0.65;
+          const masterAlpha = Math.min(0.95, t * t * (3 - 2 * t) * 0.91);
           if (masterAlpha <= 0.01) return;
 
           const spr = getUnmetBubbleSprite();
