@@ -41,7 +41,7 @@
         --accent-violet: #8a38f5;
         --friend-color: #65bdf1;
         --family-color: #fbbf24;
-        --dating-color: #fb7185;
+        --dating-color: #94a3b8;
         --saved: #34d399;
         --warn: #fbbf24;
         --danger: #f87171;
@@ -277,6 +277,18 @@
         transform: scale(1.3);
         border-color: rgba(251, 113, 133, 0.85);
         background: rgba(251, 113, 133, 0.1);
+      }
+
+      .custom-cursor.cutting .cursor-ring {
+        transform: scale(1.35);
+        border-style: dashed;
+        border-color: rgba(244, 63, 94, 0.95);
+        background: rgba(244, 63, 94, 0.16);
+      }
+
+      .custom-cursor.cutting .cursor-dot {
+        background: #fb7185;
+        transform: scale(1.25);
       }
 
       .custom-cursor.eyedropper .cursor-ring {
@@ -937,6 +949,53 @@
         background: rgba(101, 189, 241, 0.14);
       }
 
+      .gender-chip {
+        position: relative;
+        padding-left: 22px;
+      }
+
+      .gender-chip::before {
+        content: "";
+        position: absolute;
+        left: 9px;
+        top: 50%;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        transform: translateY(-50%);
+      }
+
+      .gender-chip.boy::before {
+        background: linear-gradient(135deg, #93c5fd, #2563eb);
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.65);
+      }
+
+      .gender-chip.girl::before {
+        background: linear-gradient(135deg, #fbcfe8, #ec4899, #fb7185);
+        box-shadow: 0 0 8px rgba(236, 72, 153, 0.65);
+      }
+
+      .gender-chip.boy.active {
+        border-color: rgba(96, 165, 250, 0.72);
+        background: rgba(59, 130, 246, 0.2);
+      }
+
+      .gender-chip.girl.active {
+        border-color: rgba(244, 114, 182, 0.75);
+        background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(251, 113, 133, 0.2));
+      }
+
+      .gender-segmented {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+      }
+
+      .gender-segmented .chip-btn {
+        justify-content: center;
+        padding: 9px 12px;
+      }
+
       .ig-drawer {
         background: rgba(255, 255, 255, 0.035);
         border: 1px solid var(--border);
@@ -1523,8 +1582,8 @@
       }
 
       .ql-btn.active[data-ql="dating"] {
-        background: rgba(251, 113, 133, 0.2);
-        border-color: rgba(251, 113, 133, 0.6);
+        background: rgba(148, 163, 184, 0.2);
+        border-color: rgba(203, 213, 225, 0.62);
       }
 
       .ql-btn.active[data-ql="chain"] {
@@ -1730,7 +1789,7 @@
             Family <kbd class="kbd-chip">2</kbd>
           </button>
           <button type="button" class="ql-btn" data-ql="dating" title="Instant Dating chain on drag (3)">
-            <span class="swatch-dot" style="width:7px;height:7px;background:#fb7185"></span>
+            <span class="swatch-dot" style="width:7px;height:7px;background:#cbd5e1"></span>
             Dating <kbd class="kbd-chip">3</kbd>
           </button>
           <button type="button" class="ql-btn" id="chainModeBtn" data-ql="chain" title="Rapid click-to-chain links (L)">
@@ -1781,6 +1840,8 @@
       <button type="button" class="chip-btn" id="selColorBtn">Color Circle</button>
       <button type="button" class="chip-btn" id="selSpaceBtn">Space</button>
       <button type="button" class="chip-btn" id="selWebBtn">Web</button>
+      <button type="button" class="chip-btn gender-chip boy" id="selBoyBtn" title="Set selected friends to Boy (blue ring)">Boy</button>
+      <button type="button" class="chip-btn gender-chip girl" id="selGirlBtn" title="Set selected friends to Girl (pink ring)">Girl</button>
       <button type="button" class="chip-btn" id="selClearBtn">Clear</button>
     </div>
 
@@ -1796,7 +1857,7 @@
           Family
         </button>
         <button type="button" class="link-type-btn" data-type="dating">
-          <span class="swatch-dot" style="background: #fb7185; box-shadow: 0 0 8px #fb7185"></span>
+          <span class="swatch-dot" style="background: #cbd5e1; box-shadow: 0 0 8px rgba(148, 163, 184, 0.7)"></span>
           Dating ⛓
         </button>
         <button type="button" class="link-type-btn" id="simplifyGroupBtn" hidden>
@@ -2018,6 +2079,14 @@
             />
           </div>
 
+          <div class="field-group" id="modalGenderGroup">
+            <label class="field-label">Outline Ring</label>
+            <div class="gender-segmented">
+              <button type="button" class="chip-btn gender-chip boy active" id="modalGenderBoyBtn">Boy (Blue Ring)</button>
+              <button type="button" class="chip-btn gender-chip girl" id="modalGenderGirlBtn">Girl (Pink Ombre)</button>
+            </div>
+          </div>
+
           <div class="modal-connections" id="modalConnectionsSection" hidden>
             <label class="field-label">Connections (click type or strength 1–3)</label>
             <div class="conn-list" id="modalConnectionsList"></div>
@@ -2095,8 +2164,8 @@
           },
           dating: {
             label: "Dating",
-            color: "#fb7185",
-            glow: "rgba(251, 113, 133, 0.55)",
+            color: "#cbd5e1",
+            glow: "rgba(148, 163, 184, 0.55)",
           },
         };
 
@@ -2137,6 +2206,8 @@
         const selColorBtn = document.getElementById("selColorBtn");
         const selSpaceBtn = document.getElementById("selSpaceBtn");
         const selWebBtn = document.getElementById("selWebBtn");
+        const selBoyBtn = document.getElementById("selBoyBtn");
+        const selGirlBtn = document.getElementById("selGirlBtn");
         const selClearBtn = document.getElementById("selClearBtn");
         const addQuickBtn = document.getElementById("addQuickBtn");
         const recenterBtn = document.getElementById("recenterBtn");
@@ -2199,6 +2270,9 @@
         const personModalTitle = document.getElementById("personModalTitle");
         const personForm = document.getElementById("personForm");
         const personNameInput = document.getElementById("personNameInput");
+        const modalGenderGroup = document.getElementById("modalGenderGroup");
+        const modalGenderBoyBtn = document.getElementById("modalGenderBoyBtn");
+        const modalGenderGirlBtn = document.getElementById("modalGenderGirlBtn");
         const photoFileInput = document.getElementById("photoFileInput");
         const modalAvatarPreview = document.getElementById("modalAvatarPreview");
         const modalAvatarImg = document.getElementById("modalAvatarImg");
@@ -2275,6 +2349,9 @@
         let hoveredNodeId = null;
         let hoveredLinkId = null;
         let eyedropperMode = false;
+        let cutTrail = [];
+        let cutPrevWorld = null;
+        let cutCount = 0;
 
         let selectMode = false;
         let quickLinkMode = "ask"; // ask | friend | family | dating
@@ -2546,12 +2623,13 @@
           };
         }
 
-        function createPersonNode({ id, name, photo = "", x = 0, y = 0, isCenter = false }) {
+        function createPersonNode({ id, name, photo = "", x = 0, y = 0, isCenter = false, gender = "boy" }) {
           return {
             id: id || uid("n"),
             name: (name || "").trim() || "Friend",
             photo,
             isCenter,
+            gender: isCenter ? "" : gender === "girl" ? "girl" : "boy",
             x,
             y,
             anchorX: x,
@@ -2621,6 +2699,7 @@
               name: n.name,
               photo: n.photo || "",
               isCenter: Boolean(n.isCenter),
+              gender: n.isCenter ? "" : n.gender === "girl" ? "girl" : "boy",
               x: Math.round(n.anchorX * 10) / 10,
               y: Math.round(n.anchorY * 10) / 10,
               paletteIdx: n.paletteIdx,
@@ -2658,6 +2737,7 @@
             name: n.name || "Friend",
             photo: n.photo || "",
             isCenter: Boolean(n.isCenter),
+            gender: n.isCenter ? "" : n.gender === "girl" ? "girl" : "boy",
             x: Number(n.x) || 0,
             y: Number(n.y) || 0,
             anchorX: Number(n.x) || 0,
@@ -3752,18 +3832,17 @@
           const totalLen = Math.hypot(p2.x - p0.x, p2.y - p0.y);
           if (totalLen < aRadius + bRadius + 10) return;
 
-          const tStart = Math.min(0.45, (aRadius + 4) / totalLen);
-          const tEnd = Math.max(0.55, 1 - (bRadius + 4) / totalLen);
+          const tStart = Math.min(0.45, (aRadius + 3) / totalLen);
+          const tEnd = Math.max(0.55, 1 - (bRadius + 3) / totalLen);
           const usableLen = totalLen * (tEnd - tStart);
-          const linkStep = strength === 3 ? 12 : strength === 2 ? 14 : 16;
-          const count = Math.max(2, Math.floor(usableLen / linkStep));
-          const scale = 0.85 + strength * 0.14;
+          const linkStep = strength === 3 ? 10.5 : strength === 2 ? 12 : 13.5;
+          const count = Math.max(3, Math.floor(usableLen / linkStep));
+          const scale = 0.88 + strength * 0.14;
 
           ctx.save();
-          ctx.strokeStyle = isHighlighted
-            ? "rgba(251, 113, 133, 0.55)"
-            : `rgba(251, 113, 133, ${(0.14 + strength * 0.09).toFixed(2)})`;
-          ctx.lineWidth = isHighlighted ? 8.5 : 3.2 + strength * 1.4;
+          // Subtle under-shadow along the chain path so metal links lift off the background
+          ctx.strokeStyle = isHighlighted ? "rgba(226, 232, 240, 0.28)" : "rgba(2, 6, 23, 0.55)";
+          ctx.lineWidth = isHighlighted ? 9.5 : 4.2 + strength * 1.4;
           ctx.lineCap = "round";
           const tip = traceQuadPartial(p0, cp, p2, progress);
           ctx.stroke();
@@ -3781,23 +3860,44 @@
             ctx.scale(scale, scale);
 
             if (i % 2 === 0) {
-              traceRoundedRect(-7.5, -3.6, 15, 7.2, 3.6);
-              ctx.strokeStyle = isHighlighted ? "#fda4af" : "#fb7185";
-              ctx.lineWidth = 2.3;
+              // Face-on forged steel oval link with dark inner hollow
+              traceRoundedRect(-8.2, -3.9, 16.4, 7.8, 3.9);
+              ctx.strokeStyle = "rgba(15, 23, 42, 0.92)";
+              ctx.lineWidth = 3.8;
+              ctx.stroke();
+
+              const metalGrad = ctx.createLinearGradient(0, -4, 0, 4);
+              metalGrad.addColorStop(0, isHighlighted ? "#f8fafc" : "#e2e8f0");
+              metalGrad.addColorStop(0.5, isHighlighted ? "#cbd5e1" : "#94a3b8");
+              metalGrad.addColorStop(1, "#475569");
+              ctx.strokeStyle = metalGrad;
+              ctx.lineWidth = 2.4;
               ctx.stroke();
 
               ctx.beginPath();
-              ctx.moveTo(-4, -2.5);
-              ctx.lineTo(4, -2.5);
-              ctx.strokeStyle = "rgba(255, 240, 245, 0.8)";
-              ctx.lineWidth = 1;
+              ctx.moveTo(-4.8, -3.2);
+              ctx.lineTo(4.8, -3.2);
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+              ctx.lineWidth = 0.85;
               ctx.stroke();
             } else {
-              traceRoundedRect(-6.5, -1.6, 13, 3.2, 1.6);
-              ctx.fillStyle = isHighlighted ? "#ffe4e6" : "#fda4af";
+              // Interlocking edge-on steel pin link passing between flat loops
+              traceRoundedRect(-6.8, -1.75, 13.6, 3.5, 1.75);
+              const pinGrad = ctx.createLinearGradient(0, -2, 0, 2);
+              pinGrad.addColorStop(0, isHighlighted ? "#ffffff" : "#f1f5f9");
+              pinGrad.addColorStop(0.45, "#94a3b8");
+              pinGrad.addColorStop(1, "#334155");
+              ctx.fillStyle = pinGrad;
               ctx.fill();
-              ctx.strokeStyle = "#9f1239";
-              ctx.lineWidth = 0.8;
+              ctx.strokeStyle = "#0f172a";
+              ctx.lineWidth = 0.9;
+              ctx.stroke();
+
+              ctx.beginPath();
+              ctx.moveTo(-4.2, -0.7);
+              ctx.lineTo(4.2, -0.7);
+              ctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
+              ctx.lineWidth = 0.65;
               ctx.stroke();
             }
             ctx.restore();
@@ -3805,22 +3905,9 @@
 
           if (progress < 0.98) {
             ctx.beginPath();
-            ctx.arc(tip.x, tip.y, 4.5, 0, Math.PI * 2);
-            ctx.fillStyle = "#ffe4e6";
+            ctx.arc(tip.x, tip.y, 4, 0, Math.PI * 2);
+            ctx.fillStyle = "#e2e8f0";
             ctx.fill();
-          } else {
-            const mid = evalQuadBezier(p0, cp, p2, 0.5);
-            const pulse = 1 + Math.sin(timeSec * 3.0) * 0.12;
-            ctx.save();
-            ctx.translate(mid.x, mid.y);
-            ctx.scale(pulse, pulse);
-            ctx.fillStyle = "#fb7185";
-            ctx.shadowColor = "rgba(251, 113, 133, 0.85)";
-            ctx.shadowBlur = 8 + strength * 3;
-            ctx.beginPath();
-            ctx.arc(0, 0, isHighlighted ? 5.5 : 3.2 + strength * 0.7, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
           }
 
           ctx.restore();
@@ -4154,9 +4241,29 @@
             }
             ctx.restore();
 
+            // Subtle Gender Radial Glow + Ombre Outline Ring (exclude center / Noel)
+            if (!n.isCenter) {
+              const isGirl = n.gender === "girl";
+              const auraR = r + 7;
+              const auraGrad = ctx.createRadialGradient(n.x, n.y, Math.max(1, r - 2), n.x, n.y, auraR);
+              if (isGirl) {
+                auraGrad.addColorStop(0, "rgba(244, 114, 182, 0.34)");
+                auraGrad.addColorStop(0.55, "rgba(251, 113, 133, 0.16)");
+                auraGrad.addColorStop(1, "rgba(244, 63, 94, 0)");
+              } else {
+                auraGrad.addColorStop(0, "rgba(96, 165, 250, 0.28)");
+                auraGrad.addColorStop(0.55, "rgba(59, 130, 246, 0.13)");
+                auraGrad.addColorStop(1, "rgba(14, 165, 233, 0)");
+              }
+              ctx.fillStyle = auraGrad;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, auraR, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
             // Outer Ring Border
             ctx.beginPath();
-            ctx.arc(n.x, n.y, r, 0, Math.PI * 2);
+            ctx.arc(n.x, n.y, r + 0.3, 0, Math.PI * 2);
             if (n.isCenter) {
               const ringGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
               ringGrad.addColorStop(0, "#fb923c");
@@ -4164,17 +4271,30 @@
               ringGrad.addColorStop(1, "#65bdf1");
               ctx.strokeStyle = ringGrad;
               ctx.lineWidth = 3.5;
-            } else if (isLinkSnap) {
-              ctx.strokeStyle = "#65bdf1";
-              ctx.lineWidth = 2.8;
-            } else if (isHovered || isDragged) {
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
-              ctx.lineWidth = 2.4;
+            } else if (n.gender === "girl") {
+              const girlGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
+              girlGrad.addColorStop(0, "#fbcfe8");
+              girlGrad.addColorStop(0.45, "#f472b6");
+              girlGrad.addColorStop(1, "#fb7185");
+              ctx.strokeStyle = girlGrad;
+              ctx.lineWidth = isHovered || isDragged ? 2.9 : 2.3;
             } else {
-              ctx.strokeStyle = "rgba(255, 255, 255, 0.24)";
-              ctx.lineWidth = 1.6;
+              const boyGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
+              boyGrad.addColorStop(0, "#93c5fd");
+              boyGrad.addColorStop(0.5, "#3b82f6");
+              boyGrad.addColorStop(1, "#0ea5e9");
+              ctx.strokeStyle = boyGrad;
+              ctx.lineWidth = isHovered || isDragged ? 2.8 : 2.1;
             }
             ctx.stroke();
+
+            if (!n.isCenter && (isLinkSnap || isHovered || isDragged)) {
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, r + 3.2, 0, Math.PI * 2);
+              ctx.strokeStyle = isLinkSnap ? "#65bdf1" : "rgba(255, 255, 255, 0.55)";
+              ctx.lineWidth = isLinkSnap ? 2.1 : 1.2;
+              ctx.stroke();
+            }
 
             // Only show floating first name below non-center friends (Noel has no name tag)
             if (!n.isCenter) {
@@ -4238,7 +4358,109 @@
             ctx.restore();
           }
 
+          if (cutTrail.length > 0) {
+            cutTrail = cutTrail.filter((pt) => timeMs - pt.t < 240);
+            if (cutTrail.length >= 2) {
+              ctx.save();
+              ctx.lineCap = "round";
+              ctx.lineJoin = "round";
+              for (let i = 1; i < cutTrail.length; i++) {
+                const pA = cutTrail[i - 1];
+                const pB = cutTrail[i];
+                const age = Math.max(0, 1 - (timeMs - pB.t) / 240);
+                ctx.beginPath();
+                ctx.moveTo(pA.x, pA.y);
+                ctx.lineTo(pB.x, pB.y);
+                ctx.strokeStyle = `rgba(244, 63, 94, ${(0.85 * age).toFixed(2)})`;
+                ctx.lineWidth = (2.5 + 3.5 * age) / cam.zoom;
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(pA.x, pA.y);
+                ctx.lineTo(pB.x, pB.y);
+                ctx.strokeStyle = `rgba(255, 228, 230, ${(0.75 * age).toFixed(2)})`;
+                ctx.lineWidth = (1 + 1.2 * age) / cam.zoom;
+                ctx.stroke();
+              }
+              ctx.restore();
+            }
+          }
+
           ctx.restore();
+        }
+
+        function distPointToSegment(px, py, ax, ay, bx, by) {
+          const dx = bx - ax;
+          const dy = by - ay;
+          const lenSq = dx * dx + dy * dy;
+          if (lenSq <= 1e-6) return Math.hypot(px - ax, py - ay);
+          const t = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / lenSq));
+          return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
+        }
+
+        function segmentsIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+          const cross = (px, py, qx, qy, rx, ry) => (qx - px) * (ry - py) - (qy - py) * (rx - px);
+          const d1 = cross(cx, cy, dx, dy, ax, ay);
+          const d2 = cross(cx, cy, dx, dy, bx, by);
+          const d3 = cross(ax, ay, bx, by, cx, cy);
+          const d4 = cross(ax, ay, bx, by, dx, dy);
+          if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0)) && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+            return true;
+          }
+          const tol = 4 / cam.zoom;
+          return (
+            distPointToSegment(ax, ay, cx, cy, dx, dy) <= tol ||
+            distPointToSegment(bx, by, cx, cy, dx, dy) <= tol ||
+            distPointToSegment(cx, cy, ax, ay, bx, by) <= tol ||
+            distPointToSegment(dx, dy, ax, ay, bx, by) <= tol
+          );
+        }
+
+        function slashLinksAlongSegment(ax, ay, bx, by) {
+          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          const removedIds = new Set();
+
+          for (const l of links) {
+            const touchesNoel = l.a === "noel_center" || l.b === "noel_center";
+            if (touchesNoel && hideAllNoelLinks) continue;
+            const isDefaultCenterTether =
+              touchesNoel &&
+              l.type === "friend" &&
+              clampStrength(l.strength) === 1;
+            if (isDefaultCenterTether && !showDefaultCenterLinks) continue;
+
+            const a = nodeMap.get(l.a);
+            const b = nodeMap.get(l.b);
+            if (!a || !b) continue;
+            const c = getLinkCurvePoints(a, b);
+            const p0 = { x: c.x1, y: c.y1 };
+            const cp = { x: c.cx, y: c.cy };
+            const p2 = { x: c.x2, y: c.y2 };
+
+            let prevPt = p0;
+            let hit = false;
+            for (let s = 1; s <= 14; s++) {
+              const curPt = evalQuadBezier(p0, cp, p2, s / 14);
+              if (segmentsIntersect(ax, ay, bx, by, prevPt.x, prevPt.y, curPt.x, curPt.y)) {
+                hit = true;
+                tapPings.push({
+                  x: (prevPt.x + curPt.x) * 0.5,
+                  y: (prevPt.y + curPt.y) * 0.5,
+                  radius: 5,
+                  alpha: 0.9,
+                });
+                break;
+              }
+              prevPt = curPt;
+            }
+            if (hit) removedIds.add(l.id);
+          }
+
+          if (removedIds.size > 0) {
+            links = links.filter((l) => !removedIds.has(l.id));
+            cutCount += removedIds.size;
+          }
+          return removedIds.size;
         }
 
         // ============================================================
@@ -4561,6 +4783,12 @@
           igStatus.innerHTML = `Enter a name, <b>@username</b>, or image URL.`;
         }
 
+        function syncModalGenderUI() {
+          const g = modalContext?.gender === "girl" ? "girl" : "boy";
+          modalGenderBoyBtn.classList.toggle("active", g === "boy");
+          modalGenderGirlBtn.classList.toggle("active", g === "girl");
+        }
+
         function openAddPersonModal(wx, wy) {
           closeAllPopovers();
           modalContext = {
@@ -4568,10 +4796,13 @@
             wx,
             wy,
             photoDataUrl: "",
+            gender: "boy",
           };
           personModalTitle.textContent = "Add Person";
           savePersonBtn.textContent = "Add to Web";
           personNameInput.value = "";
+          modalGenderGroup.hidden = false;
+          syncModalGenderUI();
           deletePersonBtn.hidden = true;
           startWebFromModalBtn.hidden = true;
           modalConnectionsSection.hidden = true;
@@ -4587,10 +4818,13 @@
             mode: "edit",
             nodeId: node.id,
             photoDataUrl: node.photo || "",
+            gender: node.gender === "girl" ? "girl" : "boy",
           };
           personModalTitle.textContent = node.isCenter ? "Center Profile (You)" : `Edit ${node.name}`;
           savePersonBtn.textContent = "Save";
           personNameInput.value = node.name;
+          modalGenderGroup.hidden = Boolean(node.isCenter);
+          syncModalGenderUI();
           deletePersonBtn.hidden = Boolean(node.isCenter);
           startWebFromModalBtn.hidden = false;
           resetIgDrawer(node.name ? node.name.toLowerCase().replace(/\s+/g, "") : "");
@@ -4733,6 +4967,15 @@
 
           cam.vx = 0;
           cam.vy = 0;
+
+          if (e.pointerType !== "touch" && e.button === 2 && e.shiftKey) {
+            interactMode = "cutting_links";
+            cutPrevWorld = { x: world.x, y: world.y };
+            cutTrail = [{ x: world.x, y: world.y, t: performance.now() }];
+            cutCount = 0;
+            customCursor.classList.add("cutting");
+            return;
+          }
 
           const touchSlop = e.pointerType === "touch" ? 12 / cam.zoom : 4 / cam.zoom;
           const hitNode = hitTestNode(world.x, world.y, touchSlop);
@@ -4908,6 +5151,17 @@
             return;
           }
 
+          if (interactMode === "cutting_links") {
+            const now = performance.now();
+            cutTrail.push({ x: world.x, y: world.y, t: now });
+            if (cutTrail.length > 24) cutTrail.shift();
+            if (cutPrevWorld) {
+              slashLinksAlongSegment(cutPrevWorld.x, cutPrevWorld.y, world.x, world.y);
+            }
+            cutPrevWorld = { x: world.x, y: world.y };
+            return;
+          }
+
           if (interactMode === "panning") {
             const wxDelta = dx / cam.zoom;
             const wyDelta = dy / cam.zoom;
@@ -5021,8 +5275,24 @@
             if (hitLink) {
               openLinkChooser(hitLink.a, hitLink.b, e.clientX, e.clientY);
             }
+          } else if (interactMode === "cutting_links") {
+            if (cutCount === 0 && moveDist <= 6) {
+              const hitLink = hitTestLink(world.x, world.y);
+              if (hitLink) {
+                links = links.filter((l) => l.id !== hitLink.id);
+                cutCount = 1;
+                tapPings.push({ x: world.x, y: world.y, radius: 5, alpha: 0.9 });
+              }
+            }
+            if (cutCount > 0) {
+              saveState();
+              showToast(cutCount === 1 ? "Destroyed 1 link" : `Destroyed ${cutCount} links`);
+            }
           }
 
+          cutTrail = [];
+          cutPrevWorld = null;
+          cutCount = 0;
           dragNodeId = null;
           groupDragSnapshots = null;
           dragAnchorWorld = null;
@@ -5030,7 +5300,7 @@
           linkSourceId = null;
           linkTargetHoverId = null;
           interactMode = "idle";
-          customCursor.classList.remove("panning", "linking");
+          customCursor.classList.remove("panning", "linking", "cutting");
         }
 
         canvas.addEventListener("pointerup", handlePointerEnd);
@@ -5603,6 +5873,31 @@
           setSelectMode(false);
         });
 
+        function applyBulkGender(gender) {
+          const sel = nodes.filter((n) => selectedIds.has(n.id) && !n.isCenter);
+          if (sel.length === 0) return;
+          for (const n of sel) {
+            n.gender = gender;
+          }
+          saveState();
+          showToast(`Set ${sel.length} ${sel.length === 1 ? "friend" : "friends"} to ${gender === "girl" ? "Girl" : "Boy"}`);
+        }
+
+        selBoyBtn.addEventListener("click", () => applyBulkGender("boy"));
+        selGirlBtn.addEventListener("click", () => applyBulkGender("girl"));
+
+        modalGenderBoyBtn.addEventListener("click", () => {
+          if (!modalContext) return;
+          modalContext.gender = "boy";
+          syncModalGenderUI();
+        });
+
+        modalGenderGirlBtn.addEventListener("click", () => {
+          if (!modalContext) return;
+          modalContext.gender = "girl";
+          syncModalGenderUI();
+        });
+
         selSpaceBtn.addEventListener("click", () => {
           if (selectedIds.size < 2) return;
           const sel = nodes.filter((n) => selectedIds.has(n.id) && !n.isCenter);
@@ -6106,6 +6401,7 @@
             const newNode = createPersonNode({
               name,
               photo: modalContext.photoDataUrl || "",
+              gender: modalContext.gender === "girl" ? "girl" : "boy",
               x,
               y,
             });
@@ -6119,6 +6415,9 @@
             if (node) {
               node.name = name;
               node.photo = modalContext.photoDataUrl || "";
+              if (!node.isCenter) {
+                node.gender = modalContext.gender === "girl" ? "girl" : "boy";
+              }
               saveState();
             }
             closePersonModalFn();
