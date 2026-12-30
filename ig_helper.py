@@ -130,27 +130,20 @@ def fetch_profile(username: str) -> dict:
     raise RuntimeError(last_err)
 
 
-def search_profiles(query: str) -> list[dict]:
+def search_profiles(query: str, limit: int = 3) -> list[dict]:
     q = query.strip().lstrip("@")
     if not q:
         return []
-    url = (
-        "https://www.instagram.com/web/search/topsearch/?context=blended&query="
-        + urllib.parse.quote(q)
-    )
-    raw_json, _ = fetch_url_bytes(
-        url, headers={"x-ig-app-id": "936619743392459", "Accept": "*/*"}
-    )
-    data = json.loads(raw_json.decode("utf-8"))
+
     results = []
-    for item in (data.get("users") or [])[:6]:
-        u = item.get("user") or {}
-        uname = u.get("username")
-        if not uname:
-            continue
-        thumb = ""
-        pic_url = u.get("profile_pic_url")
-        if pic_url:
+    seen = set()
+
+    def add_match(uname: str, full_name: str, pic_url: str = "", raw_data_url: str = ""):
+        if not uname or uname.lower() in seen or len(results) >= limit:
+            return
+        seen.add(uname.lower())
+        thumb = raw_data_url
+        if not thumb and pic_url:
             try:
                 raw, ctype = fetch_url_bytes(pic_url)
                 thumb = to_data_url(raw, ctype)
@@ -159,11 +152,78 @@ def search_profiles(query: str) -> list[dict]:
         results.append(
             {
                 "username": uname,
-                "full_name": u.get("full_name") or uname,
+                "full_name": full_name or uname,
                 "data_url": thumb,
             }
         )
-    return results
+
+    # 1. Try authenticated/Instaloader TopSearch first if available
+    loader = get_loader()
+    if loader is not None:
+        try:
+            ts = instaloader.TopSearchResults(loader.context, q)
+            for prof in ts.get_profiles():
+                add_match(prof.username, prof.full_name or prof.username, prof.profile_pic_url)
+                if len(results) >= limit:
+                    return results
+        except Exception:
+            pass
+
+        try:
+            search_json = loader.context.get_json(
+                "web/search/topsearch/",
+                {"context": "blended", "query": q},
+            )
+            for item in (search_json.get("users") or [])[:limit]:
+                u = item.get("user") or {}
+                add_match(u.get("username", ""), u.get("full_name") or "", u.get("profile_pic_url") or "")
+        except Exception:
+            pass
+
+    # 2. Fallback anonymous web topsearch
+    if len(results) < limit:
+        try:
+            url = (
+                "https://www.instagram.com/web/search/topsearch/?context=blended&query="
+                + urllib.parse.quote(q)
+            )
+            raw_json, _ = fetch_url_bytes(
+                url, headers={"x-ig-app-id": "936619743392459", "Accept": "*/*"}
+            )
+            data = json.loads(raw_json.decode("utf-8"))
+            for item in (data.get("users") or [])[:limit]:
+                u = item.get("user") or {}
+                add_match(u.get("username", ""), u.get("full_name") or "", u.get("profile_pic_url") or "")
+        except Exception:
+            pass
+
+    # 3. Fallback: smart username candidates derived from the person's name
+    if len(results) < limit:
+        parts = ["".join(ch for ch in p.lower() if ch.isalnum()) for p in q.split() if p.strip()]
+        candidates = []
+        if len(parts) >= 2:
+            first, last = parts[0], parts[-1]
+            candidates = [f"{first}{last}", f"{first}.{last}", f"{first}_{last}"]
+        elif len(parts) == 1:
+            base = parts[0]
+            candidates = [base, f"{base}._", f"_{base}"]
+        for cand in candidates:
+            if len(results) >= limit:
+                break
+            if not cand or cand in seen:
+                continue
+            try:
+                prof = fetch_profile(cand)
+                if prof.get("ok") and prof.get("data_url"):
+                    add_match(
+                        prof.get("username") or cand,
+                        prof.get("full_name") or cand,
+                        raw_data_url=prof["data_url"],
+                    )
+            except Exception:
+                continue
+
+    return results[:limit]
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -203,7 +263,11 @@ class Handler(BaseHTTPRequestHandler):
         if parsed.path == "/search":
             q = (qs.get("q") or [""])[0]
             try:
-                users = search_profiles(q)
+                lim = min(6, max(1, int((qs.get("limit") or ["3"])[0])))
+            except Exception:
+                lim = 3
+            try:
+                users = search_profiles(q, limit=lim)
                 self._send_json({"ok": True, "users": users})
             except Exception as exc:
                 self._send_json({"ok": False, "error": str(exc)}, status=502)

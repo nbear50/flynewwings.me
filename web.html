@@ -1298,12 +1298,24 @@
       }
 
       .ig-result-item img {
-        width: 30px;
-        height: 30px;
+        width: 40px;
+        height: 40px;
         border-radius: 50%;
         object-fit: cover;
         flex-shrink: 0;
         background: #0e1526;
+        border: 1.5px solid rgba(255, 255, 255, 0.16);
+      }
+
+      .ig-top-badge {
+        font-size: 10px;
+        font-weight: 700;
+        color: #93c5fd;
+        background: rgba(59, 130, 246, 0.18);
+        border: 1px solid rgba(96, 165, 250, 0.35);
+        border-radius: 999px;
+        padding: 2px 7px;
+        flex-shrink: 0;
       }
 
       .ig-result-meta {
@@ -1592,7 +1604,7 @@
       .search-wrap {
         position: relative;
         flex: 1;
-        max-width: 280px;
+        max-width: 390px;
         pointer-events: auto;
       }
 
@@ -2316,13 +2328,13 @@
                 type="text"
                 class="text-input"
                 id="igHandleInput"
-                placeholder="Search name, @username, or image URL"
+                placeholder="Name (top 3 matches), @username, or image URL"
                 style="padding: 8px 10px; font-size: 12.5px"
               />
-              <button type="button" class="chip-btn" id="igFetchBtn">Fetch</button>
+              <button type="button" class="chip-btn" id="igFetchBtn">Search</button>
             </div>
             <div class="ig-status" id="igStatus">
-              Enter an Instagram handle (e.g. <b>@noel</b>) or direct image URL.
+              Type a name for top 3 Instagram matches, or prefix <b>@username</b> for exact lookup.
             </div>
             <div class="ig-results" id="igResults" hidden></div>
           </div>
@@ -3333,6 +3345,17 @@
         }
 
         function updateStats() {
+          const pCount = nodes.length;
+          const relCount = links.filter((l) => !(l.isAutoCenter && l.type === "friend" && l.strength === 1)).length;
+          const compactSearch = isTouchPrimary || vw <= 760;
+          const nextPlaceholder = compactSearch
+            ? `Search ${pCount} people · ${relCount} links`
+            : `Search ${pCount} ${pCount === 1 ? "person" : "people"} and ${relCount} ${
+                relCount === 1 ? "relationship" : "relationships"
+              } with /`;
+          if (searchInput.placeholder !== nextPlaceholder) {
+            searchInput.placeholder = nextPlaceholder;
+          }
           toolCenterWebStatus.textContent = showDefaultCenterLinks ? "Low Opacity" : "Hidden";
           toolAllNoelStatus.textContent = hideAllNoelLinks ? "Hidden" : "Shown";
           toolWiggleStatus.textContent = enableAmbientWiggle ? "On" : "Off";
@@ -4155,10 +4178,10 @@
               }
             }
 
-            // Phase 3 & 4 (3.8s - 7.55s): Background auras and center web fade smoothly in
-            const bgT = Math.min(1, Math.max(0, (elapsed - 3800) / 3750));
+            // Phase 3 & 4 (2.05s - 7.6s): Background auras fade in sooner and more gradually
+            const bgT = Math.min(1, Math.max(0, (elapsed - 2050) / 5550));
             introAnim.bgAlpha = bgT * bgT * (3 - 2 * bgT);
-            const clT = Math.min(1, Math.max(0, (elapsed - 4150) / 2600));
+            const clT = Math.min(1, Math.max(0, (elapsed - 3900) / 2800));
             introAnim.centerLinkAlpha = clT * clT * (3 - 2 * clT);
 
             for (let rIdx = ripples.length - 1; rIdx >= 0; rIdx--) {
@@ -5777,7 +5800,7 @@
           igHandleInput.value = defaultHandle;
           igResults.hidden = true;
           igResults.innerHTML = "";
-          igStatus.innerHTML = `Enter a name, <b>@username</b>, or image URL.`;
+          igStatus.innerHTML = `Type a name for top 3 Instagram matches, or prefix <b>@username</b> for exact lookup.`;
         }
 
         function syncModalGenderUI() {
@@ -5832,7 +5855,7 @@
           syncModalGenderUI();
           deletePersonBtn.hidden = Boolean(node.isCenter);
           startWebFromModalBtn.hidden = false;
-          resetIgDrawer(node.name ? node.name.toLowerCase().replace(/\s+/g, "") : "");
+          resetIgDrawer(node.name || "");
           updateModalPreview(node.name, node.photo);
           renderModalConnections(node);
           personModalBackdrop.classList.add("open");
@@ -7328,11 +7351,30 @@
           if (igUrlMatch) {
             return { type: "handle", value: igUrlMatch[1].replace(/\/$/, "") };
           }
-          if (trimmed.includes(" ") && !trimmed.startsWith("@")) {
-            return { type: "search", value: trimmed };
+          if (trimmed.startsWith("@")) {
+            const handle = trimmed.replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
+            return { type: "handle", value: handle };
           }
-          const handle = trimmed.replace(/^@+/, "").replace(/[^a-zA-Z0-9._]/g, "");
-          return { type: "handle", value: handle };
+          return { type: "search", value: trimmed };
+        }
+
+        function buildHandleGuesses(nameQuery) {
+          const cleanParts = String(nameQuery || "")
+            .trim()
+            .toLowerCase()
+            .split(/\s+/)
+            .map((p) => p.replace(/[^a-z0-9]/g, ""))
+            .filter(Boolean);
+          const out = [];
+          if (cleanParts.length >= 2) {
+            const f = cleanParts[0];
+            const l = cleanParts[cleanParts.length - 1];
+            out.push(`${f}${l}`, `${f}.${l}`, `${f}_${l}`);
+          } else if (cleanParts.length === 1) {
+            const b = cleanParts[0];
+            out.push(b, `${b}._`, `_${b}`);
+          }
+          return Array.from(new Set(out)).slice(0, 3);
         }
 
         async function applyCompressedDataUrl(rawUrl, suggestedName = "") {
@@ -7368,61 +7410,98 @@
           igResults.innerHTML = "";
 
           if (!parsed.value) {
-            igStatus.textContent = "Enter a name, Instagram @username, or direct image URL.";
+            igStatus.textContent = "Enter a name (for top 3 matches), @username, or image URL.";
             return;
           }
 
           igFetchBtn.disabled = true;
-          igFetchBtn.textContent = "Fetching…";
+          igFetchBtn.textContent = "Searching…";
           igStatus.textContent =
             parsed.type === "direct_url"
               ? "Loading image URL…"
               : parsed.type === "search"
-              ? `Searching Instagram for "${parsed.value}"…`
+              ? `Finding top 3 Instagram matches for "${parsed.value}"…`
               : `Looking up @${parsed.value}…`;
+
+          function renderTopMatchList(matches, fromHelper) {
+            igResults.innerHTML = "";
+            const top3 = matches.slice(0, 3);
+            igStatus.textContent = `Top ${top3.length} preview${top3.length === 1 ? "" : "s"} — tap one to use it:`;
+            igResults.hidden = false;
+            top3.forEach((u, idx) => {
+              const btn = document.createElement("button");
+              btn.type = "button";
+              btn.className = "ig-result-item";
+              btn.innerHTML = `
+                ${u.data_url ? `<img src="${u.data_url}" alt="" />` : `<div style="width:40px;height:40px;border-radius:50%;background:#1e293b;flex-shrink:0"></div>`}
+                <div class="ig-result-meta">
+                  <div class="ig-result-name"></div>
+                  <div class="ig-result-handle"></div>
+                </div>
+                ${idx === 0 ? `<span class="ig-top-badge">#1 Top</span>` : ""}
+              `;
+              btn.querySelector(".ig-result-name").textContent = u.full_name || u.username;
+              btn.querySelector(".ig-result-handle").textContent = `@${u.username}`;
+              btn.addEventListener("click", async () => {
+                let srcUrl = u.data_url;
+                if (fromHelper) {
+                  igStatus.textContent = `Fetching HD photo for @${u.username}…`;
+                  const hd = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(u.username)}`);
+                  if (hd && hd.ok && hd.data_url) srcUrl = hd.data_url;
+                }
+                if (srcUrl && (await applyCompressedDataUrl(srcUrl, u.full_name || u.username))) {
+                  igResults.hidden = true;
+                  igStatus.textContent = `Imported @${u.username}!`;
+                  showToast(`Imported @${u.username}`);
+                }
+              });
+              igResults.appendChild(btn);
+            });
+          }
 
           // 1. Check local Instaloader helper (python ig_helper.py) first
           if (parsed.type === "search") {
-            const sRes = await tryLocalIgHelper(`/search?q=${encodeURIComponent(parsed.value)}`);
+            const sRes = await tryLocalIgHelper(`/search?q=${encodeURIComponent(parsed.value)}&limit=3`);
             if (sRes && sRes.ok && Array.isArray(sRes.users) && sRes.users.length > 0) {
               igFetchBtn.disabled = false;
-              igFetchBtn.textContent = "Fetch";
-              igStatus.textContent = `Select a profile (${sRes.users.length} matches):`;
-              igResults.hidden = false;
-              sRes.users.forEach((u) => {
-                const btn = document.createElement("button");
-                btn.type = "button";
-                btn.className = "ig-result-item";
-                btn.innerHTML = `
-                  ${u.data_url ? `<img src="${u.data_url}" alt="" />` : `<div style="width:30px;height:30px;border-radius:50%;background:#1e293b;flex-shrink:0"></div>`}
-                  <div class="ig-result-meta">
-                    <div class="ig-result-name"></div>
-                    <div class="ig-result-handle"></div>
-                  </div>
-                `;
-                btn.querySelector(".ig-result-name").textContent = u.full_name || u.username;
-                btn.querySelector(".ig-result-handle").textContent = `@${u.username}`;
-                btn.addEventListener("click", async () => {
-                  igStatus.textContent = `Fetching HD photo for @${u.username}…`;
-                  const hd = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(u.username)}`);
-                  const srcUrl = (hd && hd.ok && hd.data_url) || u.data_url;
-                  if (srcUrl && (await applyCompressedDataUrl(srcUrl, u.full_name || u.username))) {
-                    igResults.hidden = true;
-                    igStatus.textContent = `Imported @${u.username}!`;
-                    showToast(`Imported @${u.username}`);
-                  }
-                });
-                igResults.appendChild(btn);
-              });
+              igFetchBtn.textContent = "Search";
+              renderTopMatchList(sRes.users, true);
               return;
             }
-          } else if (parsed.type === "handle") {
+
+            // Browser fallback: probe top 3 guessed handles cleanly in parallel
+            const guesses = buildHandleGuesses(parsed.value);
+            const settled = await Promise.all(
+              guesses.map(async (g) => {
+                const probeUrl = `https://unavatar.io/instagram/${encodeURIComponent(g)}?fallback=false`;
+                try {
+                  const dataUrl = await loadExternalImageAsDataUrl(probeUrl);
+                  return { username: g, full_name: parsed.value, data_url: dataUrl };
+                } catch {
+                  return null;
+                }
+              })
+            );
+            const resolved = settled.filter(Boolean);
+            igFetchBtn.disabled = false;
+            igFetchBtn.textContent = "Search";
+            if (resolved.length > 0) {
+              renderTopMatchList(resolved, false);
+              return;
+            }
+
+            const igSearchUrl = `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(parsed.value)}`;
+            igStatus.innerHTML = `Run <code>python ig_helper.py</code> on your PC for live Instagram name search, or <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">search "${parsed.value}" on IG</a>, Copy Image &amp; press <b>Ctrl+V</b> here.`;
+            return;
+          }
+
+          if (parsed.type === "handle") {
             const localRes = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(parsed.value)}`);
             if (localRes && localRes.ok && localRes.data_url) {
               try {
                 if (await applyCompressedDataUrl(localRes.data_url, localRes.full_name)) {
                   igFetchBtn.disabled = false;
-                  igFetchBtn.textContent = "Fetch";
+                  igFetchBtn.textContent = "Search";
                   igStatus.textContent = `Imported HD PFP for @${localRes.username}!`;
                   showToast(`Imported @${localRes.username}`);
                   return;
@@ -7453,7 +7532,7 @@
           }
 
           igFetchBtn.disabled = false;
-          igFetchBtn.textContent = "Fetch";
+          igFetchBtn.textContent = "Search";
 
           if (loaded) {
             igStatus.textContent = "Imported & cropped cleanly!";
