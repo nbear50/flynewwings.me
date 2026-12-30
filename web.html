@@ -1597,6 +1597,21 @@
           <button
             type="button"
             class="mag-btn icon-only"
+            id="undoBtn"
+            title="Undo (Ctrl+Z)"
+            aria-label="Undo (Ctrl+Z)"
+            disabled
+            style="opacity: 0.42"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M9 14L4 9l5-5" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            class="mag-btn icon-only"
             id="recenterBtn"
             title="Center on Noel"
             aria-label="Center on Noel"
@@ -1698,6 +1713,12 @@
         <button type="button" class="link-type-btn" data-type="dating">
           <span class="swatch-dot" style="background: #fb7185; box-shadow: 0 0 8px #fb7185"></span>
           Dating ⛓
+        </button>
+        <button type="button" class="link-type-btn" id="simplifyGroupBtn" hidden>
+          Simplify (Nearest 3)
+        </button>
+        <button type="button" class="link-type-btn danger" id="unlinkGroupFriendsBtn" hidden>
+          Unlink Friends
         </button>
         <button type="button" class="link-type-btn danger" id="removeLinkBtn" hidden>
           Unlink
@@ -2018,6 +2039,7 @@
         const searchClearBtn = document.getElementById("searchClearBtn");
         const searchDropdown = document.getElementById("searchDropdown");
         const selectModeBtn = document.getElementById("selectModeBtn");
+        const undoBtn = document.getElementById("undoBtn");
         const selectionBar = document.getElementById("selectionBar");
         const selectionCountLabel = document.getElementById("selectionCountLabel");
         const selColorBtn = document.getElementById("selColorBtn");
@@ -2035,6 +2057,8 @@
 
         const linkChooserPopover = document.getElementById("linkChooserPopover");
         const linkChooserGrid = document.getElementById("linkChooserGrid");
+        const simplifyGroupBtn = document.getElementById("simplifyGroupBtn");
+        const unlinkGroupFriendsBtn = document.getElementById("unlinkGroupFriendsBtn");
         const removeLinkBtn = document.getElementById("removeLinkBtn");
         const strengthPills = document.getElementById("strengthPills");
 
@@ -2162,6 +2186,8 @@
         let focusedUntil = 0;
         let lastMouseWorld = null;
         let nodeAffiliations = new Map(); // nodeId -> Array<{ key, color, cx, cy, label }>
+        const undoStack = [];
+        let lastComparableSnapshot = "";
 
         let pendingLinkPair = null; // { a, b, existingLinkId, strength }
         let activeContextNodeId = null;
@@ -2528,8 +2554,48 @@
           ensureCenterLinks();
         }
 
+        function updateUndoButton() {
+          const canUndo = undoStack.length > 0;
+          undoBtn.disabled = !canUndo;
+          undoBtn.style.opacity = canUndo ? "1" : "0.42";
+          undoBtn.title = canUndo ? `Undo (${undoStack.length}) · Ctrl+Z` : "Undo (Ctrl+Z)";
+        }
+
+        function resetUndoBaseline() {
+          lastComparableSnapshot = JSON.stringify(serializeGraphPayload(0));
+          updateUndoButton();
+        }
+
+        function performUndo() {
+          if (undoStack.length === 0) return;
+          const prevJson = undoStack.pop();
+          try {
+            applyGraphPayload(JSON.parse(prevJson));
+            const validIds = new Set(nodes.map((n) => n.id));
+            for (const id of Array.from(selectedIds)) {
+              if (!validIds.has(id)) selectedIds.delete(id);
+            }
+            updateSelectionUI();
+            lastComparableSnapshot = prevJson;
+            saveState({ skipHistory: true });
+            computeCircles();
+            updateUndoButton();
+            showToast("Undid last change");
+          } catch {
+            updateUndoButton();
+          }
+        }
+
         function saveState(opts = {}) {
           ensureCenterLinks();
+          const comparable = JSON.stringify(serializeGraphPayload(0));
+          if (!opts.skipHistory && lastComparableSnapshot && comparable !== lastComparableSnapshot) {
+            undoStack.push(lastComparableSnapshot);
+            if (undoStack.length > 40) undoStack.shift();
+          }
+          lastComparableSnapshot = comparable;
+          updateUndoButton();
+
           stateUpdatedAt = Date.now();
           const payload = serializeGraphPayload(stateUpdatedAt);
           try {
@@ -2553,15 +2619,18 @@
               circleConfigs = {};
               showDefaultCenterLinks = true;
               stateUpdatedAt = 0;
+              resetUndoBaseline();
               return;
             }
             applyGraphPayload(JSON.parse(raw));
+            resetUndoBaseline();
           } catch (err) {
             console.warn("Resetting corrupt web state:", err);
             nodes = [createCenterNode()];
             links = [];
             circleConfigs = {};
             stateUpdatedAt = 0;
+            resetUndoBaseline();
           }
         }
 
@@ -2695,6 +2764,7 @@
             const localIsFreshEmpty = nodes.length <= 1 && links.length === 0 && !localStorage.getItem(STORAGE_KEY);
             if (opts.force || localIsFreshEmpty || cloudTime > stateUpdatedAt) {
               applyGraphPayload(data);
+              resetUndoBaseline();
               try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeGraphPayload(cloudTime)));
               } catch (_) {}
@@ -3968,6 +4038,8 @@
           linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
             btn.classList.toggle("is-current", existing && existing.type === btn.dataset.type);
           });
+          simplifyGroupBtn.hidden = true;
+          unlinkGroupFriendsBtn.hidden = true;
           removeLinkBtn.hidden = !existing;
           removeLinkBtn.textContent = isCenterPair ? "Reset Default" : "Unlink";
           refreshStrengthButtons();
@@ -4779,37 +4851,105 @@
           });
         });
 
+        // Build a clean sparse k-nearest-neighbors + MST mesh so large friend groups stay readable
+        function buildCleanMeshPairs(groupIds, kNearest = 3) {
+          const groupNodes = groupIds
+            .map((id) => nodes.find((n) => n.id === id))
+            .filter(Boolean);
+          const n = groupNodes.length;
+          if (n < 2) return [];
+
+          const pairMap = new Map();
+          const addPair = (u, v) => {
+            const key = u.id < v.id ? `${u.id}|${v.id}` : `${v.id}|${u.id}`;
+            if (!pairMap.has(key)) pairMap.set(key, [u.id, v.id]);
+          };
+
+          if (n <= 5) {
+            for (let i = 0; i < n; i++) {
+              for (let j = i + 1; j < n; j++) addPair(groupNodes[i], groupNodes[j]);
+            }
+            return Array.from(pairMap.values());
+          }
+
+          // Connect each person to their k closest friends in the selection
+          for (let i = 0; i < n; i++) {
+            const u = groupNodes[i];
+            const sorted = groupNodes
+              .filter((v) => v.id !== u.id)
+              .map((v) => ({ v, d: Math.hypot(u.x - v.x, u.y - v.y) }))
+              .sort((a, b) => a.d - b.d)
+              .slice(0, kNearest);
+            for (const item of sorted) addPair(u, item.v);
+          }
+
+          // Ensure 1 connected component via shortest MST bridge edges
+          const parent = new Map(groupNodes.map((u) => [u.id, u.id]));
+          const find = (x) => {
+            while (parent.get(x) !== x) {
+              parent.set(x, parent.get(parent.get(x)));
+              x = parent.get(x);
+            }
+            return x;
+          };
+          const unite = (a, b) => {
+            const ra = find(a);
+            const rb = find(b);
+            if (ra !== rb) {
+              parent.set(ra, rb);
+              return true;
+            }
+            return false;
+          };
+
+          for (const [a, b] of pairMap.values()) unite(a, b);
+
+          const allPairs = [];
+          for (let i = 0; i < n; i++) {
+            for (let j = i + 1; j < n; j++) {
+              const u = groupNodes[i];
+              const v = groupNodes[j];
+              allPairs.push({ u, v, d: Math.hypot(u.x - v.x, u.y - v.y) });
+            }
+          }
+          allPairs.sort((a, b) => a.d - b.d);
+          for (const e of allPairs) {
+            if (unite(e.u.id, e.v.id)) addPair(e.u, e.v);
+          }
+
+          return Array.from(pairMap.values());
+        }
+
         linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (!pendingLinkPair) return;
             const type = btn.dataset.type;
 
-            // Group Web mode: connect every selected person to each other
+            // Group Web mode: connect selected people via clean nearest-3 mesh (never O(n^2) hairball)
             if (pendingLinkPair.isGroup && Array.isArray(pendingLinkPair.groupIds)) {
               const ids = pendingLinkPair.groupIds;
               const strength = pendingLinkPair.strength || 1;
+              const targetPairs = buildCleanMeshPairs(ids, 3);
               let added = 0;
-              for (let i = 0; i < ids.length; i++) {
-                for (let j = i + 1; j < ids.length; j++) {
-                  if (!findLinkBetween(ids[i], ids[j])) {
-                    links.push({
-                      id: uid("l"),
-                      a: ids[i],
-                      b: ids[j],
-                      type,
-                      strength,
-                      isAutoCenter: false,
-                    });
-                    added++;
-                  }
+              for (const [a, b] of targetPairs) {
+                if (!findLinkBetween(a, b)) {
+                  links.push({
+                    id: uid("l"),
+                    a,
+                    b,
+                    type,
+                    strength,
+                    isAutoCenter: false,
+                  });
+                  added++;
                 }
               }
               saveState();
               closeAllPopovers();
               showToast(
                 added > 0
-                  ? `Webbed ${added} new ${LINK_STYLES[type].label.toLowerCase()} ${added === 1 ? "link" : "links"} (S${strength})`
-                  : "All selected pairs are already linked"
+                  ? `Webbed ${added} clean ${LINK_STYLES[type].label.toLowerCase()} ${added === 1 ? "link" : "links"} (S${strength})`
+                  : "Clean mesh links are already connected"
               );
               return;
             }
@@ -4855,6 +4995,52 @@
           });
         });
 
+        simplifyGroupBtn.addEventListener("click", () => {
+          if (!pendingLinkPair?.isGroup || !Array.isArray(pendingLinkPair.groupIds)) return;
+          const ids = pendingLinkPair.groupIds;
+          const idSet = new Set(ids);
+          const keepMesh = new Set(
+            buildCleanMeshPairs(ids, 3).map(([a, b]) => (a < b ? `${a}|${b}` : `${b}|${a}`))
+          );
+          const before = links.length;
+          links = links.filter((l) => {
+            if (!idSet.has(l.a) || !idSet.has(l.b)) return true;
+            // Always preserve Dating, Family, and boosted S2/S3 links
+            if (l.type !== "friend" || clampStrength(l.strength) > 1) return true;
+            const key = l.a < l.b ? `${l.a}|${l.b}` : `${l.b}|${l.a}`;
+            return keepMesh.has(key);
+          });
+          // Ensure every node in the clean mesh is still linked
+          for (const key of keepMesh) {
+            const [a, b] = key.split("|");
+            if (!findLinkBetween(a, b)) {
+              links.push({
+                id: uid("l"),
+                a,
+                b,
+                type: "friend",
+                strength: 1,
+                isAutoCenter: false,
+              });
+            }
+          }
+          const delta = before - links.length;
+          saveState();
+          closeAllPopovers();
+          showToast(delta > 0 ? `Simplified mesh (removed ${delta} crowded lines)` : "Mesh is already clean");
+        });
+
+        unlinkGroupFriendsBtn.addEventListener("click", () => {
+          if (!pendingLinkPair?.isGroup || !Array.isArray(pendingLinkPair.groupIds)) return;
+          const idSet = new Set(pendingLinkPair.groupIds);
+          const before = links.length;
+          links = links.filter((l) => !(idSet.has(l.a) && idSet.has(l.b) && l.type === "friend"));
+          const removed = before - links.length;
+          saveState();
+          closeAllPopovers();
+          showToast(removed > 0 ? `Removed ${removed} friend links (kept Dating/Family)` : "No friend links to remove");
+        });
+
         removeLinkBtn.addEventListener("click", () => {
           if (!pendingLinkPair) return;
           if (pendingLinkPair.isGroup && Array.isArray(pendingLinkPair.groupIds)) {
@@ -4864,7 +5050,7 @@
             const removed = before - links.length;
             saveState();
             closeAllPopovers();
-            showToast(removed > 0 ? `Unlinked ${removed} group ${removed === 1 ? "link" : "links"}` : "No links to remove");
+            showToast(removed > 0 ? `Unlinked all ${removed} group links` : "No links to remove");
             return;
           }
           if (!pendingLinkPair.existingLinkId) return;
@@ -4970,7 +5156,8 @@
           showToast("Circle unpinned to auto clustering");
         });
 
-        // Group Selection Controls
+        // Group Selection & Undo Controls
+        undoBtn.addEventListener("click", performUndo);
         selectModeBtn.addEventListener("click", () => setSelectMode(!selectMode));
         selClearBtn.addEventListener("click", () => {
           clearSelection();
@@ -5041,7 +5228,8 @@
           }
           const groupIds = selNodes.map((n) => n.id);
           const idSet = new Set(groupIds);
-          const hasExistingBetween = links.some((l) => idSet.has(l.a) && idSet.has(l.b));
+          const existingInside = links.filter((l) => idSet.has(l.a) && idSet.has(l.b));
+          const hasFriendInside = existingInside.some((l) => l.type === "friend");
 
           closeAllPopovers();
           pendingLinkPair = {
@@ -5052,8 +5240,10 @@
           linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
             btn.classList.remove("is-current");
           });
-          removeLinkBtn.hidden = !hasExistingBetween;
-          removeLinkBtn.textContent = "Unlink Group";
+          simplifyGroupBtn.hidden = !(groupIds.length > 5 && existingInside.length > groupIds.length * 2.2);
+          unlinkGroupFriendsBtn.hidden = !hasFriendInside;
+          removeLinkBtn.hidden = existingInside.length === 0;
+          removeLinkBtn.textContent = "Unlink All";
           refreshStrengthButtons();
 
           const rect = selWebBtn.getBoundingClientRect();
@@ -5585,6 +5775,20 @@
         });
 
         document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
+            const activeEl = document.activeElement;
+            const activeTag = (activeEl && activeEl.tagName) || "";
+            const insideOpenPopover = Boolean(activeEl && activeEl.closest?.(".floating-popover.open"));
+            const isTypingInVisibleField =
+              (activeTag === "INPUT" || activeTag === "TEXTAREA") &&
+              (activeEl === searchInput || personModalBackdrop.classList.contains("open") || insideOpenPopover);
+            if (!isTypingInVisibleField) {
+              e.preventDefault();
+              performUndo();
+              return;
+            }
+          }
+
           if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
             e.preventDefault();
             searchInput.focus();
