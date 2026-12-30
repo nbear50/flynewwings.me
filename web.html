@@ -1921,6 +1921,10 @@
         <span>Center Tethers</span>
         <span class="menu-sub" id="toolCenterWebStatus">Low Opacity</span>
       </button>
+      <button type="button" class="menu-item-btn" id="toolAllNoelToggle">
+        <span>All Links to Noel</span>
+        <span class="menu-sub" id="toolAllNoelStatus">Shown</span>
+      </button>
       <button type="button" class="menu-item-btn" id="toolDemoBtn">
         <span>Load Sample Web</span>
         <span class="menu-sub">Preview</span>
@@ -2182,6 +2186,8 @@
         const toolsPopover = document.getElementById("toolsPopover");
         const toolCenterWebToggle = document.getElementById("toolCenterWebToggle");
         const toolCenterWebStatus = document.getElementById("toolCenterWebStatus");
+        const toolAllNoelToggle = document.getElementById("toolAllNoelToggle");
+        const toolAllNoelStatus = document.getElementById("toolAllNoelStatus");
         const toolDemoBtn = document.getElementById("toolDemoBtn");
         const toolSpreadBtn = document.getElementById("toolSpreadBtn");
         const toolExportBtn = document.getElementById("toolExportBtn");
@@ -2236,6 +2242,7 @@
         let circleConfigs = {};
         let activeCircles = [];
         let showDefaultCenterLinks = true;
+        let hideAllNoelLinks = false;
         let stateUpdatedAt = 0;
 
         let cloudChannel =
@@ -2608,6 +2615,7 @@
             version: 2,
             updatedAt,
             showDefaultCenterLinks,
+            hideAllNoelLinks,
             nodes: nodes.map((n) => ({
               id: n.id,
               name: n.name,
@@ -2635,11 +2643,14 @@
             links = [];
             circleConfigs = {};
             showDefaultCenterLinks = true;
+            hideAllNoelLinks = false;
             stateUpdatedAt = Date.now();
             return;
           }
           showDefaultCenterLinks =
             parsed.showDefaultCenterLinks !== undefined ? Boolean(parsed.showDefaultCenterLinks) : true;
+          hideAllNoelLinks =
+            parsed.hideAllNoelLinks !== undefined ? Boolean(parsed.hideAllNoelLinks) : false;
           stateUpdatedAt = Number(parsed.updatedAt) || Date.now();
 
           nodes = parsed.nodes.map((n) => ({
@@ -2769,6 +2780,7 @@
             peerLinks === 1 ? "link" : "links"
           } · ${cCount} ${cCount === 1 ? "circle" : "circles"}`;
           toolCenterWebStatus.textContent = showDefaultCenterLinks ? "Low Opacity" : "Hidden";
+          toolAllNoelStatus.textContent = hideAllNoelLinks ? "Hidden" : "Shown";
         }
 
         // ============================================================
@@ -3061,10 +3073,14 @@
           const candidates = nodes.filter((n) => !n.isCenter);
           const nodeById = new Map(candidates.map((n) => [n.id, n]));
           const peerLinkedSet = new Set();
+          const peerDegree = new Map();
           for (const l of links) {
             if (l.a !== "noel_center" && l.b !== "noel_center") {
               peerLinkedSet.add(`${l.a}|${l.b}`);
               peerLinkedSet.add(`${l.b}|${l.a}`);
+              const w = clampStrength(l.strength);
+              peerDegree.set(l.a, (peerDegree.get(l.a) || 0) + w);
+              peerDegree.set(l.b, (peerDegree.get(l.b) || 0) + w);
             }
           }
 
@@ -3083,14 +3099,21 @@
 
             let cx = 0;
             let cy = 0;
+            let wSum = 0;
+            let wx = 0;
+            let wy = 0;
             for (const m of validMembers) {
               cx += m.x;
               cy += m.y;
+              const w = 1 + (peerDegree.get(m.id) || 0) * 0.45;
+              wx += m.x * w;
+              wy += m.y * w;
+              wSum += w;
             }
             cx /= validMembers.length;
             cy /= validMembers.length;
 
-            const autoColor = getLocationColor(cx, cy);
+            const autoColor = getLocationColor(wx / wSum, wy / wSum);
             const finalColor = cfg.color || autoColor;
 
             let maxDist = 0;
@@ -3114,7 +3137,7 @@
             });
           }
 
-          // 2. Build local neighborhood for remaining nodes (triangle/core cohesion prevents bridge merging!)
+          // 2. Build local neighborhood for remaining nodes (web-driven links + triangle/core cohesion)
           const unpinned = candidates.filter((n) => !claimedByPinned.has(n.id));
           const neighborMap = new Map();
           for (const n of unpinned) neighborMap.set(n.id, new Set());
@@ -3125,7 +3148,7 @@
               const b = unpinned[j];
               const d = Math.hypot(a.x - b.x, a.y - b.y);
               const linked = peerLinkedSet.has(`${a.id}|${b.id}`);
-              if (d <= 195 || (linked && d <= 235)) {
+              if ((linked && d <= 340) || (!linked && d <= 155)) {
                 neighborMap.get(a.id).add(b.id);
                 neighborMap.get(b.id).add(a.id);
               }
@@ -3134,7 +3157,9 @@
 
           function sharesCohesion(a, b) {
             const d = Math.hypot(a.x - b.x, a.y - b.y);
-            if (d <= 135) return true; // Physically tight overlap
+            if (d <= 110) return true; // Physically tight overlap
+            const linked = peerLinkedSet.has(`${a.id}|${b.id}`);
+            if (linked && d <= 225) return true; // Direct friend web connection pulls pair into same web circle
             const na = neighborMap.get(a.id);
             const nb = neighborMap.get(b.id);
             if (!na || !nb || !na.has(b.id)) return false;
@@ -3170,9 +3195,16 @@
             if (comp.length >= CLUSTER_MIN_SIZE) {
               let cx = 0;
               let cy = 0;
+              let wSum = 0;
+              let wx = 0;
+              let wy = 0;
               for (const m of comp) {
                 cx += m.x;
                 cy += m.y;
+                const w = 1 + (peerDegree.get(m.id) || 0) * 0.45;
+                wx += m.x * w;
+                wy += m.y * w;
+                wSum += w;
               }
               cx /= comp.length;
               cy /= comp.length;
@@ -3181,7 +3213,7 @@
               const key = matchCircleConfigKey(memberIds, cx, cy);
               const cfg = circleConfigs[key] || {};
 
-              const autoColor = getLocationColor(cx, cy);
+              const autoColor = getLocationColor(wx / wSum, wy / wSum);
               const finalColor = cfg.color || autoColor;
 
               let maxDist = 0;
@@ -3530,6 +3562,40 @@
           ctx.save();
           ctx.globalCompositeOperation = "screen";
 
+          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          const peerNeighbors = new Map();
+          for (const l of links) {
+            if (l.a === "noel_center" || l.b === "noel_center") continue;
+            const a = nodeMap.get(l.a);
+            const b = nodeMap.get(l.b);
+            if (!a || !b) continue;
+            const w = clampStrength(l.strength) * (l.type === "dating" ? 1.2 : 1);
+            if (!peerNeighbors.has(a.id)) peerNeighbors.set(a.id, []);
+            if (!peerNeighbors.has(b.id)) peerNeighbors.set(b.id, []);
+            peerNeighbors.get(a.id).push({ node: b, weight: w });
+            peerNeighbors.get(b.id).push({ node: a, weight: w });
+          }
+
+          function getWebDrivenHex(m) {
+            const selfHex = getLocationColor(m.x, m.y);
+            const nbrs = peerNeighbors.get(m.id);
+            if (!nbrs || nbrs.length === 0) return selfHex;
+            let sr = 0;
+            let sg = 0;
+            let sb = 0;
+            let sw = 0;
+            for (const entry of nbrs) {
+              const rgb = hexToRgb(getLocationColor(entry.node.x, entry.node.y));
+              sr += rgb.r * entry.weight;
+              sg += rgb.g * entry.weight;
+              sb += rgb.b * entry.weight;
+              sw += entry.weight;
+            }
+            const nbrHex = sw > 0 ? rgbToHex(sr / sw, sg / sw, sb / sw) : selfHex;
+            const mix = Math.min(0.62, 0.28 + nbrs.length * 0.08);
+            return blendHex(selfHex, nbrHex, mix);
+          }
+
           for (const circle of activeCircles) {
             if (circle.alpha <= 0.01) continue;
             const { r, g, b } = hexToRgb(circle.color);
@@ -3558,11 +3624,11 @@
             ctx.arc(circle.cx, circle.cy, outerR, 0, Math.PI * 2);
             ctx.fill();
 
-            // Per-person soft background lobe: location-linked hue fades smoothly across wide or adjacent groups
+            // Per-person soft background lobe: flows along peer web neighbors + spatial color field
             for (const m of circle.members) {
               const memberHex = circle.hasCustomColor
                 ? circle.color
-                : blendHex(circle.color, getLocationColor(m.x, m.y), 0.42);
+                : blendHex(circle.color, getWebDrivenHex(m), 0.56);
               const mRgb = hexToRgb(memberHex);
               const mr = m.displayRadius + 108;
               const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.3, m.x, m.y, mr);
@@ -3575,6 +3641,29 @@
               ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
               ctx.fill();
             }
+          }
+
+          // Subtle web-strand background bridges along peer links so colors clearly track the friend web
+          for (const l of links) {
+            if (l.a === "noel_center" || l.b === "noel_center") continue;
+            const a = nodeMap.get(l.a);
+            const b = nodeMap.get(l.b);
+            if (!a || !b) continue;
+            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            if (d > 420) continue;
+            const mx = (a.x + b.x) * 0.5;
+            const my = (a.y + b.y) * 0.5;
+            const bridgeRgb = hexToRgb(blendHex(getWebDrivenHex(a), getWebDrivenHex(b), 0.5));
+            const strengthFactor = 0.032 + clampStrength(l.strength) * 0.012;
+            const br = Math.max(76, Math.min(130, d * 0.45));
+            const bg = ctx.createRadialGradient(mx, my, 4, mx, my, br);
+            bg.addColorStop(0, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, ${strengthFactor.toFixed(3)})`);
+            bg.addColorStop(0.6, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, ${(strengthFactor * 0.35).toFixed(3)})`);
+            bg.addColorStop(1, `rgba(${bridgeRgb.r}, ${bridgeRgb.g}, ${bridgeRgb.b}, 0)`);
+            ctx.fillStyle = bg;
+            ctx.beginPath();
+            ctx.arc(mx, my, br, 0, Math.PI * 2);
+            ctx.fill();
           }
 
           ctx.restore();
@@ -3848,8 +3937,13 @@
             const b = nodeMap.get(l.b);
             if (!a || !b) continue;
 
+            const touchesNoel = l.a === "noel_center" || l.b === "noel_center";
+            if (touchesNoel && hideAllNoelLinks) {
+              continue;
+            }
+
             const isDefaultCenterTether =
-              (l.a === "noel_center" || l.b === "noel_center") &&
+              touchesNoel &&
               l.type === "friend" &&
               clampStrength(l.strength) === 1;
 
@@ -4168,8 +4262,11 @@
           let bestDist = maxDistWorld;
 
           for (const l of links) {
+            const touchesNoel = l.a === "noel_center" || l.b === "noel_center";
+            if (touchesNoel && hideAllNoelLinks) continue;
+
             const isDefaultCenterTether =
-              (l.a === "noel_center" || l.b === "noel_center") &&
+              touchesNoel &&
               l.type === "friend" &&
               clampStrength(l.strength) === 1;
             if (isDefaultCenterTether && !showDefaultCenterLinks) continue;
@@ -5098,6 +5195,12 @@
           showDefaultCenterLinks = !showDefaultCenterLinks;
           saveState();
           showToast(showDefaultCenterLinks ? "Default center web shown (low opacity)" : "Default center web hidden");
+        });
+
+        toolAllNoelToggle.addEventListener("click", () => {
+          hideAllNoelLinks = !hideAllNoelLinks;
+          saveState();
+          showToast(hideAllNoelLinks ? "All links to Noel hidden" : "Links to Noel shown");
         });
 
         // Strength selector inside Link Chooser
