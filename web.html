@@ -1680,6 +1680,7 @@
       <span class="selection-count" id="selectionCountLabel">0 selected</span>
       <button type="button" class="chip-btn" id="selColorBtn">Color Circle</button>
       <button type="button" class="chip-btn" id="selSpaceBtn">Space</button>
+      <button type="button" class="chip-btn" id="selWebBtn">Web</button>
       <button type="button" class="chip-btn" id="selClearBtn">Clear</button>
     </div>
 
@@ -2021,6 +2022,7 @@
         const selectionCountLabel = document.getElementById("selectionCountLabel");
         const selColorBtn = document.getElementById("selColorBtn");
         const selSpaceBtn = document.getElementById("selSpaceBtn");
+        const selWebBtn = document.getElementById("selWebBtn");
         const selClearBtn = document.getElementById("selClearBtn");
         const addQuickBtn = document.getElementById("addQuickBtn");
         const recenterBtn = document.getElementById("recenterBtn");
@@ -4780,8 +4782,39 @@
         linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
           btn.addEventListener("click", () => {
             if (!pendingLinkPair) return;
-            const { a, b, existingLinkId, strength } = pendingLinkPair;
             const type = btn.dataset.type;
+
+            // Group Web mode: connect every selected person to each other
+            if (pendingLinkPair.isGroup && Array.isArray(pendingLinkPair.groupIds)) {
+              const ids = pendingLinkPair.groupIds;
+              const strength = pendingLinkPair.strength || 1;
+              let added = 0;
+              for (let i = 0; i < ids.length; i++) {
+                for (let j = i + 1; j < ids.length; j++) {
+                  if (!findLinkBetween(ids[i], ids[j])) {
+                    links.push({
+                      id: uid("l"),
+                      a: ids[i],
+                      b: ids[j],
+                      type,
+                      strength,
+                      isAutoCenter: false,
+                    });
+                    added++;
+                  }
+                }
+              }
+              saveState();
+              closeAllPopovers();
+              showToast(
+                added > 0
+                  ? `Webbed ${added} new ${LINK_STYLES[type].label.toLowerCase()} ${added === 1 ? "link" : "links"} (S${strength})`
+                  : "All selected pairs are already linked"
+              );
+              return;
+            }
+
+            const { a, b, existingLinkId, strength } = pendingLinkPair;
 
             if (existingLinkId) {
               const found = links.find((l) => l.id === existingLinkId);
@@ -4823,7 +4856,18 @@
         });
 
         removeLinkBtn.addEventListener("click", () => {
-          if (!pendingLinkPair?.existingLinkId) return;
+          if (!pendingLinkPair) return;
+          if (pendingLinkPair.isGroup && Array.isArray(pendingLinkPair.groupIds)) {
+            const idSet = new Set(pendingLinkPair.groupIds);
+            const before = links.length;
+            links = links.filter((l) => !(idSet.has(l.a) && idSet.has(l.b)));
+            const removed = before - links.length;
+            saveState();
+            closeAllPopovers();
+            showToast(removed > 0 ? `Unlinked ${removed} group ${removed === 1 ? "link" : "links"}` : "No links to remove");
+            return;
+          }
+          if (!pendingLinkPair.existingLinkId) return;
           if (pendingLinkPair.isCenterPair) {
             const found = links.find((l) => l.id === pendingLinkPair.existingLinkId);
             if (found) {
@@ -4987,6 +5031,36 @@
             const pt = selColorBtn.getBoundingClientRect();
             openCircleColorPopover(created, pt.left + pt.width / 2, pt.top);
           }
+        });
+
+        selWebBtn.addEventListener("click", () => {
+          const selNodes = nodes.filter((n) => selectedIds.has(n.id) && !n.isCenter);
+          if (selNodes.length < 2) {
+            showToast("Select at least 2 friends to web together");
+            return;
+          }
+          const groupIds = selNodes.map((n) => n.id);
+          const idSet = new Set(groupIds);
+          const hasExistingBetween = links.some((l) => idSet.has(l.a) && idSet.has(l.b));
+
+          closeAllPopovers();
+          pendingLinkPair = {
+            isGroup: true,
+            groupIds,
+            strength: 1,
+          };
+          linkChooserGrid.querySelectorAll("[data-type]").forEach((btn) => {
+            btn.classList.remove("is-current");
+          });
+          removeLinkBtn.hidden = !hasExistingBetween;
+          removeLinkBtn.textContent = "Unlink Group";
+          refreshStrengthButtons();
+
+          const rect = selWebBtn.getBoundingClientRect();
+          linkChooserPopover.classList.add("open");
+          requestAnimationFrame(() =>
+            positionPopover(linkChooserPopover, rect.left + rect.width / 2, rect.top)
+          );
         });
 
         // Search Bar Logic
