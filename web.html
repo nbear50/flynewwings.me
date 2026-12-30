@@ -147,6 +147,109 @@
         animation-play-state: paused;
       }
 
+      /* Additional Stage Themes */
+      body[data-theme="obsidian"] {
+        --bg-deep: #020306;
+        --glass: rgba(8, 10, 16, 0.78);
+      }
+      body[data-theme="obsidian"] .stage-bg {
+        background:
+          radial-gradient(circle at 50% 48%, rgba(16, 20, 32, 0.55) 0%, rgba(2, 3, 6, 0.99) 70%),
+          #020306;
+      }
+      body[data-theme="obsidian"] .ab-1 { background: radial-gradient(circle, rgba(148, 163, 184, 0.55) 0%, transparent 68%); }
+      body[data-theme="obsidian"] .ab-2 { background: radial-gradient(circle, rgba(99, 102, 241, 0.55) 0%, transparent 68%); }
+      body[data-theme="obsidian"] .ab-3 { background: radial-gradient(circle, rgba(71, 85, 105, 0.5) 0%, transparent 68%); }
+      body[data-theme="obsidian"] .ab-4 { background: radial-gradient(circle, rgba(100, 116, 139, 0.45) 0%, transparent 68%); }
+      body[data-theme="obsidian"] .ab-5 { background: radial-gradient(circle, rgba(56, 189, 248, 0.42) 0%, transparent 68%); }
+
+      body[data-theme="emerald"] {
+        --bg-deep: #030c0b;
+        --glass: rgba(7, 20, 19, 0.76);
+      }
+      body[data-theme="emerald"] .stage-bg {
+        background:
+          radial-gradient(circle at 50% 48%, rgba(10, 42, 38, 0.72) 0%, rgba(3, 12, 11, 0.98) 72%),
+          #030c0b;
+      }
+      body[data-theme="emerald"] .ab-1 { background: radial-gradient(circle, rgba(16, 185, 129, 0.85) 0%, rgba(16, 185, 129, 0.22) 36%, transparent 70%); }
+      body[data-theme="emerald"] .ab-2 { background: radial-gradient(circle, rgba(6, 182, 212, 0.82) 0%, rgba(6, 182, 212, 0.2) 36%, transparent 70%); }
+      body[data-theme="emerald"] .ab-3 { background: radial-gradient(circle, rgba(52, 211, 153, 0.78) 0%, transparent 70%); }
+      body[data-theme="emerald"] .ab-4 { background: radial-gradient(circle, rgba(45, 212, 191, 0.75) 0%, transparent 70%); }
+      body[data-theme="emerald"] .ab-5 { background: radial-gradient(circle, rgba(14, 165, 233, 0.7) 0%, transparent 70%); }
+
+      body[data-theme="crimson"] {
+        --bg-deep: #0e050a;
+        --glass: rgba(24, 10, 18, 0.76);
+      }
+      body[data-theme="crimson"] .stage-bg {
+        background:
+          radial-gradient(circle at 50% 48%, rgba(44, 14, 28, 0.74) 0%, rgba(14, 5, 10, 0.98) 72%),
+          #0e050a;
+      }
+      body[data-theme="crimson"] .ab-1 { background: radial-gradient(circle, rgba(244, 63, 94, 0.82) 0%, rgba(244, 63, 94, 0.2) 36%, transparent 70%); }
+      body[data-theme="crimson"] .ab-2 { background: radial-gradient(circle, rgba(245, 158, 11, 0.76) 0%, rgba(245, 158, 11, 0.18) 36%, transparent 70%); }
+      body[data-theme="crimson"] .ab-3 { background: radial-gradient(circle, rgba(236, 72, 153, 0.78) 0%, transparent 70%); }
+      body[data-theme="crimson"] .ab-4 { background: radial-gradient(circle, rgba(168, 85, 247, 0.72) 0%, transparent 70%); }
+      body[data-theme="crimson"] .ab-5 { background: radial-gradient(circle, rgba(251, 113, 133, 0.72) 0%, transparent 70%); }
+
+      body[data-theme="violet"] {
+        --bg-deep: #090412;
+        --glass: rgba(18, 10, 32, 0.76);
+      }
+      body[data-theme="violet"] .stage-bg {
+        background:
+          radial-gradient(circle at 50% 48%, rgba(36, 16, 62, 0.75) 0%, rgba(9, 4, 18, 0.98) 72%),
+          #090412;
+      }
+      body[data-theme="violet"] .ab-1 { background: radial-gradient(circle, rgba(168, 85, 247, 0.85) 0%, rgba(168, 85, 247, 0.22) 36%, transparent 70%); }
+      body[data-theme="violet"] .ab-2 { background: radial-gradient(circle, rgba(236, 72, 153, 0.8) 0%, rgba(236, 72, 153, 0.2) 36%, transparent 70%); }
+      body[data-theme="violet"] .ab-3 { background: radial-gradient(circle, rgba(99, 102, 241, 0.8) 0%, transparent 70%); }
+      body[data-theme="violet"] .ab-4 { background: radial-gradient(circle, rgba(139, 92, 246, 0.78) 0%, transparent 70%); }
+      body[data-theme="violet"] .ab-5 { background: radial-gradient(circle, rgba(56, 189, 248, 0.72) 0%, transparent 70%); }
+
+      .theme-picker-row {
+        display: flex;
+        flex-direction: column;
+        gap: 7px;
+        padding: 7px 10px 8px;
+      }
+
+      .theme-row-label {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--text);
+      }
+
+      .theme-swatches {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .theme-dot {
+        appearance: none;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        border: 2px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        padding: 0;
+        transition: transform 0.2s var(--spring-ease), border-color 0.2s ease;
+      }
+
+      .theme-dot:hover {
+        transform: scale(1.12);
+      }
+
+      .theme-dot.active {
+        border-color: #ffffff;
+        box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.24);
+      }
+
       @keyframes floatBubble1 {
         0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
         33% { transform: translate3d(90px, 50px, 0) scale(1.08); }
@@ -2134,10 +2237,19 @@
         <span>Ambient Wiggle</span>
         <span class="menu-sub" id="toolWiggleStatus">Off</span>
       </button>
-      <button type="button" class="menu-item-btn" id="toolDemoBtn">
-        <span>Load Sample Web</span>
-        <span class="menu-sub">Preview</span>
-      </button>
+      <div class="theme-picker-row" id="toolThemeRow">
+        <span class="theme-row-label">
+          <span>Theme</span>
+          <span class="menu-sub" id="toolThemeName">Midnight</span>
+        </span>
+        <div class="theme-swatches" id="toolThemeSwatches">
+          <button type="button" class="theme-dot active" data-theme="midnight" title="Midnight"></button>
+          <button type="button" class="theme-dot" data-theme="obsidian" title="Obsidian OLED"></button>
+          <button type="button" class="theme-dot" data-theme="emerald" title="Emerald Mist"></button>
+          <button type="button" class="theme-dot" data-theme="crimson" title="Crimson Dusk"></button>
+          <button type="button" class="theme-dot" data-theme="violet" title="Twilight Plum"></button>
+        </div>
+      </div>
       <button type="button" class="menu-item-btn" id="toolSpreadBtn">
         <span>Space Out Nodes</span>
         <span class="menu-sub">Ripple</span>
@@ -2286,6 +2398,15 @@
         const CHANNEL_STORAGE_KEY = "newwings_friend_web_channel_v1";
         const HINT_DISMISSED_KEY = "newwings_friend_web_hint_v1";
         const WIGGLE_PREF_KEY = "newwings_friend_web_wiggle_v1";
+        const THEME_PREF_KEY = "newwings_friend_web_theme_v1";
+
+        const STAGE_THEMES = {
+          midnight: { label: "Midnight", swatch: "linear-gradient(135deg, #0b1328, #65bdf1)" },
+          obsidian: { label: "Obsidian", swatch: "linear-gradient(135deg, #04060b, #64748b)" },
+          emerald: { label: "Emerald", swatch: "linear-gradient(135deg, #06211e, #10b981)" },
+          crimson: { label: "Crimson", swatch: "linear-gradient(135deg, #240916, #f43f5e)" },
+          violet: { label: "Violet", swatch: "linear-gradient(135deg, #1b0a33, #a855f7)" },
+        };
 
         const BASE_RADIUS = 30;
         const CENTER_MULTIPLIER = 1.45; // Noel sits larger in the center without a name tag
@@ -2419,7 +2540,8 @@
         const toolAllNoelStatus = document.getElementById("toolAllNoelStatus");
         const toolWiggleToggle = document.getElementById("toolWiggleToggle");
         const toolWiggleStatus = document.getElementById("toolWiggleStatus");
-        const toolDemoBtn = document.getElementById("toolDemoBtn");
+        const toolThemeName = document.getElementById("toolThemeName");
+        const toolThemeSwatches = document.getElementById("toolThemeSwatches");
         const toolSpreadBtn = document.getElementById("toolSpreadBtn");
         const toolExportBtn = document.getElementById("toolExportBtn");
         const toolImportBtn = document.getElementById("toolImportBtn");
@@ -2608,18 +2730,18 @@
 
         function initUnmetBubbles() {
           unmetBubbles.length = 0;
-          const count = 345;
+          const count = 480;
           const golden = 2.399963229728653;
           for (let i = 0; i < count; i++) {
             const frac = (i + 0.5) / count;
             const angle = i * golden + ((Math.sin(i * 12.9898) * 43758.5453) % 1) * 0.35;
             unmetBubbles.push({
               angle,
-              distOffset: 120 + Math.pow(frac, 0.78) * 4800,
+              distOffset: 45 + Math.pow(frac, 0.76) * 2650,
               r: 20 + (i % 5) * 4.5,
               phase: (i * 1.73) % (Math.PI * 2),
               speed: 0.14 + (i % 4) * 0.04,
-              opacityWeight: 0.52 + ((i * 29) % 48) / 100,
+              opacityWeight: 0.55 + ((i * 29) % 45) / 100,
             });
           }
         }
@@ -2683,14 +2805,14 @@
         }
 
         function drawUnmetBubbles(timeSec, viewBounds) {
-          if (cam.zoom >= 0.46 || unmetBubbles.length === 0) return;
-          const t = Math.min(1, Math.max(0, (0.46 - cam.zoom) / 0.26));
+          if (cam.zoom >= 0.50 || unmetBubbles.length === 0) return;
+          const t = Math.min(1, Math.max(0, (0.50 - cam.zoom) / 0.28));
           const masterAlpha = Math.min(0.95, t * t * (3 - 2 * t) * 0.91);
           if (masterAlpha <= 0.01) return;
 
           const spr = getUnmetBubbleSprite();
           const img = spr.bitmap || spr.canvas;
-          const baseRadius = Math.max(920, outerWebRadius);
+          const baseRadius = Math.max(660, outerWebRadius);
 
           ctx.save();
           for (let i = 0; i < unmetBubbles.length; i++) {
@@ -2999,7 +3121,7 @@
                 .map((w) => w[0].toUpperCase())
                 .join("") || "?";
           }
-          outerWebRadius = Math.max(920, maxDist + 480);
+          outerWebRadius = Math.max(660, maxDist + 230);
         }
 
         function getTargetRadius(node) {
@@ -7178,15 +7300,29 @@
         });
 
         // Tools Menu
+        function applyStageTheme(themeId) {
+          const id = STAGE_THEMES[themeId] ? themeId : "midnight";
+          document.body.dataset.theme = id;
+          toolThemeName.textContent = STAGE_THEMES[id].label;
+          toolThemeSwatches.querySelectorAll(".theme-dot").forEach((btn) => {
+            const k = btn.dataset.theme;
+            if (STAGE_THEMES[k]) btn.style.background = STAGE_THEMES[k].swatch;
+            btn.classList.toggle("active", k === id);
+          });
+          localStorage.setItem(THEME_PREF_KEY, id);
+        }
+
+        toolThemeSwatches.querySelectorAll(".theme-dot").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            applyStageTheme(btn.dataset.theme);
+            showToast(`Theme: ${STAGE_THEMES[btn.dataset.theme]?.label || "Midnight"}`);
+          });
+        });
+
         toolSpreadBtn.addEventListener("click", () => {
           closeAllPopovers();
           triggerGlobalSpaceOutRipple();
           saveState();
-        });
-
-        toolDemoBtn.addEventListener("click", () => {
-          closeAllPopovers();
-          loadSampleWeb();
         });
 
         toolExportBtn.addEventListener("click", () => {
@@ -7376,55 +7512,7 @@
         });
 
         // ============================================================
-        // 15. Sample Demo Web
-        // ============================================================
-        function loadSampleWeb() {
-          const center = nodes.find((n) => n.isCenter) || createCenterNode();
-          center.x = 0;
-          center.y = 0;
-          center.anchorX = 0;
-          center.anchorY = 0;
-
-          const sampleNodes = [
-            center,
-            createPersonNode({ id: "s_1", name: "Liam Carter", x: -245, y: -155 }),
-            createPersonNode({ id: "s_2", name: "Maya Patel", x: -345, y: -65 }),
-            createPersonNode({ id: "s_3", name: "Carter Brooks", x: -210, y: -25 }),
-            createPersonNode({ id: "s_4", name: "Chloe Kim", x: -365, y: -205 }),
-            createPersonNode({ id: "s_5", name: "Hannah Reed", x: 225, y: 150 }),
-            createPersonNode({ id: "s_6", name: "Ethan Cole", x: 335, y: 105 }),
-            createPersonNode({ id: "s_7", name: "Grace Hayes", x: 270, y: 245 }),
-            createPersonNode({ id: "s_8", name: "Jordan Ellis", x: 235, y: -145 }),
-            createPersonNode({ id: "s_9", name: "Sienna Vance", x: 345, y: -115 }),
-            createPersonNode({ id: "s_10", name: "Devon Shaw", x: 295, y: -245 }),
-          ];
-
-          nodes = sampleNodes;
-          links = [
-            { id: uid("l"), a: center.id, b: "s_1", type: "friend", strength: 3 },
-            { id: uid("l"), a: center.id, b: "s_5", type: "family", strength: 3 },
-            { id: uid("l"), a: center.id, b: "s_6", type: "family", strength: 2 },
-            { id: uid("l"), a: "s_1", b: "s_2", type: "friend", strength: 2 },
-            { id: uid("l"), a: "s_1", b: "s_4", type: "friend", strength: 2 },
-            { id: uid("l"), a: "s_2", b: "s_3", type: "friend", strength: 1 },
-            { id: uid("l"), a: "s_3", b: "s_4", type: "dating", strength: 3 },
-            { id: uid("l"), a: "s_5", b: "s_6", type: "family", strength: 3 },
-            { id: uid("l"), a: "s_5", b: "s_7", type: "family", strength: 2 },
-            { id: uid("l"), a: "s_6", b: "s_7", type: "family", strength: 2 },
-            { id: uid("l"), a: "s_8", b: "s_9", type: "dating", strength: 2 },
-            { id: uid("l"), a: "s_8", b: "s_10", type: "friend", strength: 2 },
-            { id: uid("l"), a: "s_9", b: "s_10", type: "friend", strength: 1 },
-          ];
-          circleConfigs = {};
-          ensureCenterLinks();
-          computeCircles();
-          saveState();
-          triggerGlobalSpaceOutRipple();
-          showToast("Sample web loaded");
-        }
-
-        // ============================================================
-        // 16. Resize, Boot & Firebase Auth Listener
+        // 15. Resize, Boot & Firebase Auth Listener
         // ============================================================
         function handleResize() {
           dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -7485,6 +7573,7 @@
         }
 
         handleResize();
+        applyStageTheme(localStorage.getItem(THEME_PREF_KEY) || "midnight");
         syncMobileLockUI();
         initNoiseTexture();
         initAmbientMotes();
