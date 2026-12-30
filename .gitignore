@@ -1,22 +1,23 @@
-
 # OS generated files
-.DS_Store # macOS folder settings
-Thumbs.db # Windows image file cache
-Desktop.ini # Windows desktop icon settings
+.DS_Store
+Thumbs.db
+Desktop.ini
 
 # Editor directories and files
-.vscode/   # Visual Studio Code settings
-.idea/   # IntelliJ IDEA settings
-*.swp   # Vim swap files
-*.swo   # Vim swap files
-*.swn   # Vim swap files
+.vscode/
+.idea/
+*.swp
+*.swo
+*.swn
 
 # Temporary or cache files
-*.tmp   # Temporary files
-*.temp  # Temporary files
-*.cache   # Cache files
-*.bak   # Backup files
+*.tmp
+*.temp
+*.cache
+*.bak
 
 # Others
-*.log   # Log files
-git/    # Ignore nested repo scratch directory so Pages never sees a submodule gitlink
+*.log
+__pycache__/
+# Ignore nested repo scratch directory so Pages never sees a submodule gitlink
+git/
