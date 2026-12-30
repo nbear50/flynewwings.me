@@ -81,14 +81,14 @@
         overflow: hidden;
       }
 
-      /* Super Low-Opacity Floating Gradient Bubbles */
+      /* Low-Opacity Floating Gradient Bubbles */
       .ambient-bubble {
         position: absolute;
         border-radius: 50%;
         pointer-events: none;
         filter: blur(85px);
         will-change: transform;
-        opacity: 0.065;
+        opacity: 0.11;
       }
 
       .ab-1 {
@@ -106,7 +106,7 @@
         top: 22%;
         right: -10%;
         background: radial-gradient(circle, #8a38f5 0%, transparent 72%);
-        opacity: 0.055;
+        opacity: 0.095;
         animation: floatBubble2 29s infinite ease-in-out;
       }
 
@@ -116,7 +116,7 @@
         bottom: -14%;
         left: 18%;
         background: radial-gradient(circle, #38bdf8 0%, transparent 72%);
-        opacity: 0.05;
+        opacity: 0.085;
         animation: floatBubble3 26s infinite ease-in-out;
       }
 
@@ -126,7 +126,7 @@
         bottom: 12%;
         right: 22%;
         background: radial-gradient(circle, #a855f7 0%, transparent 72%);
-        opacity: 0.048;
+        opacity: 0.08;
         animation: floatBubble4 32s infinite ease-in-out;
       }
 
@@ -136,7 +136,7 @@
         top: 40%;
         left: -8%;
         background: radial-gradient(circle, #2dd4bf 0%, transparent 72%);
-        opacity: 0.04;
+        opacity: 0.07;
         animation: floatBubble2 34s infinite reverse ease-in-out;
       }
 
@@ -187,7 +187,7 @@
         height: calc(100vh + 512px);
         z-index: 2;
         pointer-events: none;
-        opacity: 0.055;
+        opacity: 0.13;
         mix-blend-mode: overlay;
         background-repeat: repeat;
         will-change: transform;
@@ -1474,6 +1474,70 @@
         margin-right: 2px;
       }
 
+      /* Quick Link Mode Pill (Bottom Center) */
+      .quick-link-pill {
+        pointer-events: auto;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+        padding: 4px;
+      }
+
+      .ql-btn {
+        appearance: none;
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--text-soft);
+        border-radius: 999px;
+        height: 30px;
+        padding: 0 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-family: inherit;
+        font-size: 11.5px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 0.2s var(--spring-ease), opacity 0.18s ease, background-color 0.18s ease, color 0.18s ease;
+      }
+
+      .ql-btn:hover {
+        color: var(--text);
+        transform: translate3d(0, -1px, 0);
+      }
+
+      .ql-btn.active {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.26);
+        color: #ffffff;
+      }
+
+      .ql-btn.active[data-ql="friend"] {
+        background: rgba(101, 189, 241, 0.18);
+        border-color: rgba(101, 189, 241, 0.55);
+      }
+
+      .ql-btn.active[data-ql="family"] {
+        background: rgba(251, 191, 36, 0.18);
+        border-color: rgba(251, 191, 36, 0.55);
+      }
+
+      .ql-btn.active[data-ql="dating"] {
+        background: rgba(251, 113, 133, 0.2);
+        border-color: rgba(251, 113, 133, 0.6);
+      }
+
+      .ql-btn.active[data-ql="chain"] {
+        background: rgba(138, 56, 245, 0.26);
+        border-color: rgba(168, 85, 247, 0.72);
+      }
+
+      @media (max-width: 680px) {
+        .quick-link-pill {
+          display: none;
+        }
+      }
+
       @media (max-width: 680px) {
         .hint-pill {
           display: none;
@@ -1653,7 +1717,28 @@
           </button>
         </div>
 
-        <div class="glass-pill hint-pill" id="hintPill">
+        <div class="glass-pill quick-link-pill" id="quickLinkPill" title="Quick Link Mode: 1 Friend, 2 Family, 3 Dating, Q Ask, L Chain">
+          <button type="button" class="ql-btn active" data-ql="ask" title="Ask link type on drop (Q)">
+            Ask <kbd class="kbd-chip">Q</kbd>
+          </button>
+          <button type="button" class="ql-btn" data-ql="friend" title="Instant Friend link on drag (1)">
+            <span class="swatch-dot" style="width:7px;height:7px;background:#65bdf1"></span>
+            Friend <kbd class="kbd-chip">1</kbd>
+          </button>
+          <button type="button" class="ql-btn" data-ql="family" title="Instant Family link on drag (2)">
+            <span class="swatch-dot" style="width:7px;height:7px;background:#fbbf24"></span>
+            Family <kbd class="kbd-chip">2</kbd>
+          </button>
+          <button type="button" class="ql-btn" data-ql="dating" title="Instant Dating chain on drag (3)">
+            <span class="swatch-dot" style="width:7px;height:7px;background:#fb7185"></span>
+            Dating <kbd class="kbd-chip">3</kbd>
+          </button>
+          <button type="button" class="ql-btn" id="chainModeBtn" data-ql="chain" title="Rapid click-to-chain links (L)">
+            Chain <kbd class="kbd-chip">L</kbd>
+          </button>
+        </div>
+
+        <div class="glass-pill hint-pill" id="hintPill" hidden>
           <span id="hintText">
             <b>Click</b> empty space to add · <b>Drag</b> to move · <b>Right-drag</b> person to web · Group 3+ for a circle
           </span>
@@ -1716,6 +1801,9 @@
         </button>
         <button type="button" class="link-type-btn" id="simplifyGroupBtn" hidden>
           Simplify (Nearest 3)
+        </button>
+        <button type="button" class="link-type-btn" id="chainGroupBtn" hidden>
+          Chain Path
         </button>
         <button type="button" class="link-type-btn danger" id="unlinkGroupFriendsBtn" hidden>
           Unlink Friends
@@ -2057,7 +2145,10 @@
 
         const linkChooserPopover = document.getElementById("linkChooserPopover");
         const linkChooserGrid = document.getElementById("linkChooserGrid");
+        const quickLinkPill = document.getElementById("quickLinkPill");
+        const chainModeBtn = document.getElementById("chainModeBtn");
         const simplifyGroupBtn = document.getElementById("simplifyGroupBtn");
+        const chainGroupBtn = document.getElementById("chainGroupBtn");
         const unlinkGroupFriendsBtn = document.getElementById("unlinkGroupFriendsBtn");
         const removeLinkBtn = document.getElementById("removeLinkBtn");
         const strengthPills = document.getElementById("strengthPills");
@@ -2156,6 +2247,8 @@
 
         const ripples = [];
         const tapPings = [];
+        const linkDrawAnims = new Map(); // linkId -> { start, duration }
+        const ambientMotes = [];
         const imageCache = new Map(); // src -> { img, loaded, error, crop, croppedUrl }
 
         const pointers = new Map();
@@ -2177,6 +2270,8 @@
         let eyedropperMode = false;
 
         let selectMode = false;
+        let quickLinkMode = "ask"; // ask | friend | family | dating
+        let chainMode = false;
         const selectedIds = new Set();
         let marqueeRect = null; // { x1, y1, x2, y2 }
         let marqueeBaseSelected = new Set();
@@ -2215,8 +2310,8 @@
           const img = tctx.createImageData(size, size);
           const data = img.data;
           for (let i = 0; i < data.length; i += 4) {
-            const v = Math.random() > 0.5 ? 235 : 22;
-            const a = Math.random() * 115;
+            const v = Math.random() > 0.5 ? 245 : 14;
+            const a = 45 + Math.random() * 175;
             data[i] = v;
             data[i + 1] = v;
             data[i + 2] = v;
@@ -2225,6 +2320,38 @@
           tctx.putImageData(img, 0, 0);
           noiseLayer.style.backgroundImage = `url(${tile.toDataURL("image/png")})`;
           noiseLayer.style.backgroundSize = `${size}px ${size}px`;
+        }
+
+        function initAmbientMotes() {
+          ambientMotes.length = 0;
+          const colors = ["#65bdf1", "#8a38f5", "#2dd4bf", "#f43f5e", "#e2e8f0"];
+          for (let i = 0; i < 64; i++) {
+            ambientMotes.push({
+              x: (Math.random() - 0.5) * 2600,
+              y: (Math.random() - 0.5) * 2000,
+              r: 0.9 + Math.random() * 2.1,
+              vx: (Math.random() - 0.5) * 8,
+              vy: (Math.random() - 0.5) * 8,
+              phase: Math.random() * Math.PI * 2,
+              alpha: 0.08 + Math.random() * 0.22,
+              color: colors[i % colors.length],
+            });
+          }
+        }
+
+        function drawAmbientMotes(timeSec) {
+          ctx.save();
+          for (const m of ambientMotes) {
+            const mx = m.x + Math.sin(timeSec * 0.28 + m.phase) * 26 + m.vx * timeSec * 0.15;
+            const my = m.y + Math.cos(timeSec * 0.24 + m.phase * 1.3) * 26 + m.vy * timeSec * 0.15;
+            const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 1.4 + m.phase);
+            const { r, g, b } = hexToRgb(m.color);
+            ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(m.alpha * twinkle).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(mx, my, m.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
         }
 
         function updateNoiseScroll() {
@@ -3480,7 +3607,59 @@
           }
         }
 
-        function drawDatingChain(p0, cp, p2, aRadius, bRadius, strength, isHighlighted, timeSec) {
+        function triggerLinkDrawAnim(linkId, delayMs = 0) {
+          linkDrawAnims.set(linkId, {
+            start: performance.now() + delayMs,
+            duration: 420,
+            pinged: false,
+          });
+        }
+
+        function getLinkAnimProgress(linkId, nowMs, targetNode) {
+          const anim = linkDrawAnims.get(linkId);
+          if (!anim) return 1;
+          const elapsed = nowMs - anim.start;
+          if (elapsed <= 0) return 0;
+          const raw = Math.min(1, elapsed / anim.duration);
+          const eased = 1 - Math.pow(1 - raw, 3);
+          if (raw >= 1) {
+            if (!anim.pinged && targetNode) {
+              anim.pinged = true;
+              tapPings.push({
+                x: targetNode.x,
+                y: targetNode.y,
+                radius: targetNode.displayRadius * 0.85,
+                alpha: 0.55,
+              });
+            }
+            linkDrawAnims.delete(linkId);
+            return 1;
+          }
+          return eased;
+        }
+
+        function traceQuadPartial(p0, cp, p2, progress) {
+          if (progress >= 0.999) {
+            ctx.beginPath();
+            ctx.moveTo(p0.x, p0.y);
+            ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+            return p2;
+          }
+          const t = Math.max(0.001, progress);
+          const q0x = p0.x + (cp.x - p0.x) * t;
+          const q0y = p0.y + (cp.y - p0.y) * t;
+          const q1x = cp.x + (p2.x - cp.x) * t;
+          const q1y = cp.y + (p2.y - cp.y) * t;
+          const endX = q0x + (q1x - q0x) * t;
+          const endY = q0y + (q1y - q0y) * t;
+          ctx.beginPath();
+          ctx.moveTo(p0.x, p0.y);
+          ctx.quadraticCurveTo(q0x, q0y, endX, endY);
+          return { x: endX, y: endY };
+        }
+
+        function drawDatingChain(p0, cp, p2, aRadius, bRadius, strength, isHighlighted, timeSec, progress = 1) {
+          if (progress <= 0.01) return;
           const totalLen = Math.hypot(p2.x - p0.x, p2.y - p0.y);
           if (totalLen < aRadius + bRadius + 10) return;
 
@@ -3493,17 +3672,16 @@
 
           ctx.save();
           ctx.strokeStyle = isHighlighted
-            ? "rgba(251, 113, 133, 0.5)"
-            : `rgba(251, 113, 133, ${(0.12 + strength * 0.08).toFixed(2)})`;
-          ctx.lineWidth = isHighlighted ? 8 : 3 + strength * 1.4;
+            ? "rgba(251, 113, 133, 0.55)"
+            : `rgba(251, 113, 133, ${(0.14 + strength * 0.09).toFixed(2)})`;
+          ctx.lineWidth = isHighlighted ? 8.5 : 3.2 + strength * 1.4;
           ctx.lineCap = "round";
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
+          const tip = traceQuadPartial(p0, cp, p2, progress);
           ctx.stroke();
 
           for (let i = 0; i <= count; i++) {
             const t = tStart + ((tEnd - tStart) * i) / count;
+            if (t > progress) break;
             const pt = evalQuadBezier(p0, cp, p2, t);
             const ptNext = evalQuadBezier(p0, cp, p2, Math.min(1, t + 0.02));
             const angle = Math.atan2(ptNext.y - pt.y, ptNext.x - pt.x);
@@ -3516,43 +3694,51 @@
             if (i % 2 === 0) {
               traceRoundedRect(-7.5, -3.6, 15, 7.2, 3.6);
               ctx.strokeStyle = isHighlighted ? "#fda4af" : "#fb7185";
-              ctx.lineWidth = 2.2;
+              ctx.lineWidth = 2.3;
               ctx.stroke();
 
               ctx.beginPath();
               ctx.moveTo(-4, -2.5);
               ctx.lineTo(4, -2.5);
-              ctx.strokeStyle = "rgba(255, 235, 240, 0.72)";
+              ctx.strokeStyle = "rgba(255, 240, 245, 0.8)";
               ctx.lineWidth = 1;
               ctx.stroke();
             } else {
               traceRoundedRect(-6.5, -1.6, 13, 3.2, 1.6);
               ctx.fillStyle = isHighlighted ? "#ffe4e6" : "#fda4af";
               ctx.fill();
-              ctx.strokeStyle = "#be123c";
+              ctx.strokeStyle = "#9f1239";
               ctx.lineWidth = 0.8;
               ctx.stroke();
             }
             ctx.restore();
           }
 
-          const mid = evalQuadBezier(p0, cp, p2, 0.5);
-          const pulse = 1 + Math.sin(timeSec * 3.2) * 0.12;
-          ctx.save();
-          ctx.translate(mid.x, mid.y);
-          ctx.scale(pulse, pulse);
-          ctx.fillStyle = "#fb7185";
-          ctx.shadowColor = "rgba(251, 113, 133, 0.85)";
-          ctx.shadowBlur = 8 + strength * 3;
-          ctx.beginPath();
-          ctx.arc(0, 0, isHighlighted ? 5.5 : 3.2 + strength * 0.7, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
+          if (progress < 0.98) {
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, 4.5, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffe4e6";
+            ctx.fill();
+          } else {
+            const mid = evalQuadBezier(p0, cp, p2, 0.5);
+            const pulse = 1 + Math.sin(timeSec * 3.0) * 0.12;
+            ctx.save();
+            ctx.translate(mid.x, mid.y);
+            ctx.scale(pulse, pulse);
+            ctx.fillStyle = "#fb7185";
+            ctx.shadowColor = "rgba(251, 113, 133, 0.85)";
+            ctx.shadowBlur = 8 + strength * 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, isHighlighted ? 5.5 : 3.2 + strength * 0.7, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
 
           ctx.restore();
         }
 
-        function drawStandardLink(p0, cp, p2, link, isHighlighted, timeSec) {
+        function drawStandardLink(p0, cp, p2, link, isHighlighted, timeSec, progress = 1) {
+          if (progress <= 0.01) return;
           const style = LINK_STYLES[link.type] || LINK_STYLES.friend;
           const s = clampStrength(link.strength);
           const isLowCenter =
@@ -3561,64 +3747,100 @@
             s === 1;
 
           const baseAlpha = isLowCenter
-            ? 0.16
+            ? 0.17
             : s === 1
-            ? 0.48
+            ? 0.54
             : s === 2
-            ? 0.75
+            ? 0.78
             : 0.96;
 
           const baseWidth = isLowCenter
-            ? 1.4
+            ? 1.3
             : s === 1
-            ? 1.7
+            ? 1.8
             : s === 2
-            ? 2.7
+            ? 2.8
             : 3.9;
 
           ctx.save();
+          ctx.lineCap = "round";
 
-          // Glow halo
-          ctx.beginPath();
-          ctx.moveTo(p0.x, p0.y);
-          ctx.quadraticCurveTo(cp.x, cp.y, p2.x, p2.y);
-          ctx.strokeStyle = style.glow;
-          ctx.lineWidth = isHighlighted ? baseWidth + 6 : baseWidth + (s === 3 ? 4.5 : 2.5);
-          ctx.globalAlpha = isHighlighted ? 0.58 : isLowCenter ? 0.08 : 0.14 + s * 0.08;
-          ctx.stroke();
-
-          // Core strand
-          ctx.globalAlpha = isHighlighted ? 0.98 : baseAlpha;
-          ctx.strokeStyle = style.color;
-          ctx.lineWidth = isHighlighted ? baseWidth + 1 : baseWidth;
-
-          if (link.type === "family") {
-            ctx.stroke();
-            ctx.setLineDash([4, 6]);
-            ctx.lineDashOffset = -timeSec * (10 + s * 4);
-            ctx.strokeStyle = "rgba(255, 248, 220, 0.78)";
-            ctx.lineWidth = 0.9 + s * 0.25;
-            ctx.stroke();
-            ctx.setLineDash([]);
-          } else {
-            ctx.stroke();
+          let strokeGrad = style.color;
+          if (link.type === "friend") {
+            const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
+            if (isLowCenter) {
+              const fromCenter = link.a === "noel_center";
+              grad.addColorStop(0, fromCenter ? "rgba(101, 189, 241, 0.05)" : "rgba(101, 189, 241, 0.25)");
+              grad.addColorStop(1, fromCenter ? "rgba(101, 189, 241, 0.25)" : "rgba(101, 189, 241, 0.05)");
+            } else {
+              grad.addColorStop(0, "#65bdf1");
+              grad.addColorStop(0.5, "#a5f3fc");
+              grad.addColorStop(1, "#818cf8");
+            }
+            strokeGrad = grad;
+          } else if (link.type === "family") {
+            const grad = ctx.createLinearGradient(p0.x, p0.y, p2.x, p2.y);
+            grad.addColorStop(0, "#f59e0b");
+            grad.addColorStop(0.5, "#fde68a");
+            grad.addColorStop(1, "#fbbf24");
+            strokeGrad = grad;
           }
 
-          // Traveling energy pulse on strength 3 or highlighted links
-          if (isHighlighted || (!isLowCenter && s === 3)) {
-            const t = (timeSec * (s === 3 ? 0.55 : 0.65)) % 1;
-            const pt = evalQuadBezier(p0, cp, p2, t);
-            ctx.globalAlpha = isHighlighted ? 1 : 0.78;
-            ctx.beginPath();
-            ctx.arc(pt.x, pt.y, isHighlighted ? 3.5 : 2.7, 0, Math.PI * 2);
+          const tip = traceQuadPartial(p0, cp, p2, progress);
+          ctx.strokeStyle = style.glow;
+          ctx.lineWidth = isHighlighted ? baseWidth + 7 : baseWidth + (s === 3 ? 5.5 : 3);
+          ctx.globalAlpha = isHighlighted ? 0.52 : isLowCenter ? 0.05 : 0.14 + s * 0.08;
+          ctx.stroke();
+
+          ctx.globalAlpha = isHighlighted ? 0.98 : baseAlpha;
+          ctx.strokeStyle = strokeGrad;
+          ctx.lineWidth = isHighlighted ? baseWidth + 1 : baseWidth;
+          ctx.stroke();
+
+          if (!isLowCenter) {
+            if (link.type === "family") {
+              ctx.beginPath();
+              const steps = 16;
+              const dx = p2.x - p0.x;
+              const dy = p2.y - p0.y;
+              const len = Math.hypot(dx, dy) || 1;
+              const nx = -dy / len;
+              const ny = dx / len;
+              for (let i = 0; i <= steps; i++) {
+                const t = (i / steps) * progress;
+                const pt = evalQuadBezier(p0, cp, p2, t);
+                const wave = Math.sin(t * Math.PI * 5 + timeSec * 1.2) * (3 + s * 0.9) * Math.sin(t * Math.PI);
+                const wx = pt.x + nx * wave;
+                const wy = pt.y + ny * wave;
+                if (i === 0) ctx.moveTo(wx, wy);
+                else ctx.lineTo(wx, wy);
+              }
+              ctx.strokeStyle = "rgba(254, 243, 199, 0.72)";
+              ctx.lineWidth = 1.15;
+              ctx.globalAlpha = isHighlighted ? 0.9 : 0.65;
+              ctx.stroke();
+            } else {
+              traceQuadPartial(p0, cp, p2, progress);
+              ctx.strokeStyle = "rgba(224, 247, 255, 0.85)";
+              ctx.lineWidth = Math.max(0.7, baseWidth * 0.28);
+              ctx.globalAlpha = isHighlighted ? 0.9 : 0.35 + s * 0.14;
+              ctx.stroke();
+            }
+          }
+
+          if (progress < 0.98) {
+            ctx.globalAlpha = 0.95;
             ctx.fillStyle = "#ffffff";
+            ctx.beginPath();
+            ctx.arc(tip.x, tip.y, 3.6, 0, Math.PI * 2);
             ctx.fill();
           }
 
           ctx.restore();
         }
 
-        function drawLinks(timeSec) {
+        function drawLinks(timeMs) {
+          const timeSec = timeMs * 0.001;
           const nodeMap = new Map(nodes.map((n) => [n.id, n]));
 
           for (const l of links) {
@@ -3646,6 +3868,7 @@
             const p0 = { x: curve.x1, y: curve.y1 };
             const cp = { x: curve.cx, y: curve.cy };
             const p2 = { x: curve.x2, y: curve.y2 };
+            const progress = getLinkAnimProgress(l.id, timeMs, b);
 
             if (l.type === "dating") {
               drawDatingChain(
@@ -3656,10 +3879,11 @@
                 b.displayRadius,
                 clampStrength(l.strength),
                 isHighlighted,
-                timeSec
+                timeSec,
+                progress
               );
             } else {
-              drawStandardLink(p0, cp, p2, l, isHighlighted, timeSec);
+              drawStandardLink(p0, cp, p2, l, isHighlighted, timeSec, progress);
             }
           }
 
@@ -3898,9 +4122,10 @@
           ctx.scale(cam.zoom, cam.zoom);
           ctx.translate(-cam.x, -cam.y);
 
+          drawAmbientMotes(timeSec);
           drawCircleAuras(timeSec);
           drawRipplesAndPings();
-          drawLinks(timeSec);
+          drawLinks(timeMs);
           drawNodes();
 
           if (marqueeRect) {
@@ -4350,13 +4575,41 @@
             const snapSlop = e.pointerType === "touch" ? 22 / cam.zoom : 12 / cam.zoom;
             const target = hitTestNode(world.x, world.y, snapSlop);
             const srcId = linkSourceId;
+            if (chainMode && target && target.id !== srcId) {
+              const useType = quickLinkMode !== "ask" ? quickLinkMode : "friend";
+              const existing = findLinkBetween(srcId, target.id);
+              if (!existing) {
+                const newId = uid("l");
+                links.push({
+                  id: newId,
+                  a: srcId,
+                  b: target.id,
+                  type: useType,
+                  strength: 1,
+                  isAutoCenter: false,
+                });
+                triggerLinkDrawAnim(newId);
+                saveState();
+                showToast(`Chained ${getFirstName(nodes.find((x) => x.id === srcId)?.name)} → ${getFirstName(target.name)}`);
+              }
+              linkSourceId = target.id;
+              linkDragWorldX = target.x;
+              linkDragWorldY = target.y;
+              linkTargetHoverId = null;
+              pointers.delete(e.pointerId);
+              return;
+            }
             interactMode = "idle";
             linkSourceId = null;
             linkTargetHoverId = null;
             customCursor.classList.remove("linking");
             pointers.delete(e.pointerId);
             if (target && target.id !== srcId) {
-              openLinkChooser(srcId, target.id, e.clientX, e.clientY);
+              if (quickLinkMode !== "ask") {
+                applyInstantLink(srcId, target.id, quickLinkMode, 1);
+              } else {
+                openLinkChooser(srcId, target.id, e.clientX, e.clientY);
+              }
             }
             return;
           }
@@ -4394,6 +4647,17 @@
               linkDragWorldX = world.x;
               linkDragWorldY = world.y;
               customCursor.classList.add("linking");
+              return;
+            }
+
+            if (chainMode) {
+              interactMode = "linking";
+              linkSourceId = hitNode.id;
+              linkDragWorldX = hitNode.x;
+              linkDragWorldY = hitNode.y;
+              customCursor.classList.add("linking");
+              pointers.delete(e.pointerId);
+              showToast(`Click next person to chain from ${getFirstName(hitNode.name)}`);
               return;
             }
 
@@ -4649,7 +4913,11 @@
             if (node) saveState();
           } else if (interactMode === "linking") {
             if (linkSourceId && linkTargetHoverId && linkTargetHoverId !== linkSourceId) {
-              openLinkChooser(linkSourceId, linkTargetHoverId, e.clientX, e.clientY);
+              if (quickLinkMode !== "ask" && !e.altKey) {
+                applyInstantLink(linkSourceId, linkTargetHoverId, quickLinkMode, 1);
+              } else {
+                openLinkChooser(linkSourceId, linkTargetHoverId, e.clientX, e.clientY);
+              }
             }
           } else if (interactMode === "link_tap") {
             const hitLink = hitTestLink(world.x, world.y);
@@ -4933,14 +5201,16 @@
               let added = 0;
               for (const [a, b] of targetPairs) {
                 if (!findLinkBetween(a, b)) {
+                  const newId = uid("l");
                   links.push({
-                    id: uid("l"),
+                    id: newId,
                     a,
                     b,
                     type,
                     strength,
                     isAutoCenter: false,
                   });
+                  triggerLinkDrawAnim(newId, added * 24);
                   added++;
                 }
               }
@@ -4963,36 +5233,102 @@
                 found.strength = strength;
                 found.isAutoCenter = false;
               }
+              triggerLinkDrawAnim(existingLinkId);
               showToast(`Updated: ${LINK_STYLES[type].label} (Strength ${strength})`);
             } else {
+              const newId = uid("l");
               links.push({
-                id: uid("l"),
+                id: newId,
                 a,
                 b,
                 type,
                 strength,
                 isAutoCenter: false,
               });
-              const na = nodes.find((n) => n.id === a);
-              const nb = nodes.find((n) => n.id === b);
-              if (na && nb) {
-                ripples.push({
-                  x: (na.x + nb.x) / 2,
-                  y: (na.y + nb.y) / 2,
-                  radius: 8,
-                  maxRadius: 90,
-                  alpha: 0.42,
-                  color: LINK_STYLES[type].color,
-                  speed: 280,
-                  impulseApplied: new Set(nodes.map((n) => n.id)),
-                  strength: 0,
-                });
-              }
+              triggerLinkDrawAnim(newId);
               showToast(`Linked: ${LINK_STYLES[type].label} (Strength ${strength})`);
             }
             saveState();
             closeAllPopovers();
           });
+        });
+
+        function applyInstantLink(a, b, type, strength = 1) {
+          const existing = findLinkBetween(a, b);
+          if (existing) {
+            existing.type = type;
+            existing.strength = strength;
+            existing.isAutoCenter = false;
+            triggerLinkDrawAnim(existing.id);
+          } else {
+            const newId = uid("l");
+            links.push({
+              id: newId,
+              a,
+              b,
+              type,
+              strength,
+              isAutoCenter: false,
+            });
+            triggerLinkDrawAnim(newId);
+          }
+          saveState();
+          showToast(`Linked (${LINK_STYLES[type].label})`);
+        }
+
+        function setQuickLinkMode(mode) {
+          if (mode === "chain") {
+            chainMode = !chainMode;
+            if (!chainMode && interactMode === "linking") {
+              interactMode = "idle";
+              linkSourceId = null;
+              linkTargetHoverId = null;
+              customCursor.classList.remove("linking");
+            }
+            chainModeBtn.classList.toggle("active", chainMode);
+            showToast(chainMode ? "Chain Mode: click people in sequence to link (L / Esc to stop)" : "Chain Mode off");
+            return;
+          }
+          quickLinkMode = mode;
+          quickLinkPill.querySelectorAll("[data-ql]").forEach((b) => {
+            if (b.dataset.ql !== "chain") {
+              b.classList.toggle("active", b.dataset.ql === mode);
+            }
+          });
+          showToast(
+            mode === "ask"
+              ? "Quick Link: Ask type on drop"
+              : `Quick Link: Instant ${LINK_STYLES[mode].label} on drag`
+          );
+        }
+
+        quickLinkPill.querySelectorAll("[data-ql]").forEach((btn) => {
+          btn.addEventListener("click", () => setQuickLinkMode(btn.dataset.ql));
+        });
+
+        chainGroupBtn.addEventListener("click", () => {
+          if (!pendingLinkPair?.isGroup || !Array.isArray(pendingLinkPair.groupIds)) return;
+          const ids = pendingLinkPair.groupIds;
+          const useType = quickLinkMode !== "ask" ? quickLinkMode : "friend";
+          const strength = pendingLinkPair.strength || 1;
+          const ordered = ids
+            .map((id) => nodes.find((n) => n.id === id))
+            .filter(Boolean)
+            .sort((a, b) => a.x - b.x || a.y - b.y);
+          let added = 0;
+          for (let i = 0; i < ordered.length - 1; i++) {
+            const a = ordered[i].id;
+            const b = ordered[i + 1].id;
+            if (!findLinkBetween(a, b)) {
+              const newId = uid("l");
+              links.push({ id: newId, a, b, type: useType, strength, isAutoCenter: false });
+              triggerLinkDrawAnim(newId, added * 35);
+              added++;
+            }
+          }
+          saveState();
+          closeAllPopovers();
+          showToast(added > 0 ? `Chained ${added} links across group` : "Chain already connected");
         });
 
         simplifyGroupBtn.addEventListener("click", () => {
@@ -5241,6 +5577,7 @@
             btn.classList.remove("is-current");
           });
           simplifyGroupBtn.hidden = !(groupIds.length > 5 && existingInside.length > groupIds.length * 2.2);
+          chainGroupBtn.hidden = groupIds.length < 2;
           unlinkGroupFriendsBtn.hidden = !hasFriendInside;
           removeLinkBtn.hidden = existingInside.length === 0;
           removeLinkBtn.textContent = "Unlink All";
@@ -5804,10 +6141,12 @@
               searchInput.blur();
             } else if (eyedropperMode) {
               setEyedropperMode(false);
-            } else if (interactMode === "linking") {
+            } else if (interactMode === "linking" || chainMode) {
               interactMode = "idle";
               linkSourceId = null;
               linkTargetHoverId = null;
+              chainMode = false;
+              chainModeBtn.classList.remove("active");
               customCursor.classList.remove("linking");
             } else if (selectedIds.size > 0 || selectMode) {
               clearSelection();
@@ -5853,6 +6192,21 @@
           } else if (k === "e") {
             e.preventDefault();
             setEyedropperMode(!eyedropperMode);
+          } else if (k === "1") {
+            e.preventDefault();
+            setQuickLinkMode("friend");
+          } else if (k === "2") {
+            e.preventDefault();
+            setQuickLinkMode("family");
+          } else if (k === "3") {
+            e.preventDefault();
+            setQuickLinkMode("dating");
+          } else if (k === "q") {
+            e.preventDefault();
+            setQuickLinkMode("ask");
+          } else if (k === "l") {
+            e.preventDefault();
+            setQuickLinkMode("chain");
           } else if (k === "0" || k === "h") {
             e.preventDefault();
             recenterBtn.click();
@@ -5962,6 +6316,7 @@
 
         handleResize();
         initNoiseTexture();
+        initAmbientMotes();
         loadLocalState();
         ensureCenterLinks();
         computeCircles();
