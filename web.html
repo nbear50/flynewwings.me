@@ -143,6 +143,10 @@
         animation: floatBubble2 38s infinite reverse ease-in-out;
       }
 
+      body.no-wiggle .ambient-bubble {
+        animation-play-state: paused;
+      }
+
       @keyframes floatBubble1 {
         0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
         33% { transform: translate3d(90px, 50px, 0) scale(1.08); }
@@ -2048,6 +2052,10 @@
         <span>All Links to Noel</span>
         <span class="menu-sub" id="toolAllNoelStatus">Shown</span>
       </button>
+      <button type="button" class="menu-item-btn" id="toolWiggleToggle">
+        <span>Ambient Wiggle</span>
+        <span class="menu-sub" id="toolWiggleStatus">Off</span>
+      </button>
       <button type="button" class="menu-item-btn" id="toolDemoBtn">
         <span>Load Sample Web</span>
         <span class="menu-sub">Preview</span>
@@ -2194,6 +2202,7 @@
         const STORAGE_KEY = "newwings_friend_web_v1";
         const CHANNEL_STORAGE_KEY = "newwings_friend_web_channel_v1";
         const HINT_DISMISSED_KEY = "newwings_friend_web_hint_v1";
+        const WIGGLE_PREF_KEY = "newwings_friend_web_wiggle_v1";
 
         const BASE_RADIUS = 30;
         const CENTER_MULTIPLIER = 1.45; // Noel sits larger in the center without a name tag
@@ -2323,6 +2332,8 @@
         const toolCenterWebStatus = document.getElementById("toolCenterWebStatus");
         const toolAllNoelToggle = document.getElementById("toolAllNoelToggle");
         const toolAllNoelStatus = document.getElementById("toolAllNoelStatus");
+        const toolWiggleToggle = document.getElementById("toolWiggleToggle");
+        const toolWiggleStatus = document.getElementById("toolWiggleStatus");
         const toolDemoBtn = document.getElementById("toolDemoBtn");
         const toolSpreadBtn = document.getElementById("toolSpreadBtn");
         const toolExportBtn = document.getElementById("toolExportBtn");
@@ -2432,6 +2443,13 @@
         let cachedLinkMidAuras = [];
         let circlesDirty = true;
         let lastCircleComputeMs = 0;
+        let enableAmbientWiggle = localStorage.getItem(WIGGLE_PREF_KEY) === "1";
+        const auraLayerCanvas = document.createElement("canvas");
+        const auraLayerCtx = auraLayerCanvas.getContext("2d");
+        let auraLayerDirty = true;
+        let auraLastCamX = NaN;
+        let auraLastCamY = NaN;
+        let auraLastCamZoom = NaN;
         let lastNoiseTx = NaN;
         let lastNoiseTy = NaN;
         let lastZoomText = "";
@@ -2499,8 +2517,12 @@
         function drawAmbientMotes(timeSec, viewBounds) {
           for (let i = 0; i < ambientMotes.length; i++) {
             const m = ambientMotes[i];
-            const mx = m.x + Math.sin(timeSec * 0.28 + m.phase) * 26 + m.vx * timeSec * 0.15;
-            const my = m.y + Math.cos(timeSec * 0.24 + m.phase * 1.3) * 26 + m.vy * timeSec * 0.15;
+            const mx = enableAmbientWiggle
+              ? m.x + Math.sin(timeSec * 0.28 + m.phase) * 26 + m.vx * timeSec * 0.15
+              : m.x;
+            const my = enableAmbientWiggle
+              ? m.y + Math.cos(timeSec * 0.24 + m.phase * 1.3) * 26 + m.vy * timeSec * 0.15
+              : m.y;
             if (
               mx < viewBounds.minX - 20 ||
               mx > viewBounds.maxX + 20 ||
@@ -2509,7 +2531,7 @@
             ) {
               continue;
             }
-            const twinkle = 0.65 + 0.35 * Math.sin(timeSec * 1.4 + m.phase);
+            const twinkle = enableAmbientWiggle ? 0.65 + 0.35 * Math.sin(timeSec * 1.4 + m.phase) : 0.82;
             ctx.fillStyle = `rgba(${m.rgbStr}, ${(m.alpha * twinkle).toFixed(3)})`;
             ctx.beginPath();
             ctx.arc(mx, my, m.r, 0, Math.PI * 2);
@@ -2961,6 +2983,8 @@
           } · ${cCount} ${cCount === 1 ? "circle" : "circles"}`;
           toolCenterWebStatus.textContent = showDefaultCenterLinks ? "Low Opacity" : "Hidden";
           toolAllNoelStatus.textContent = hideAllNoelLinks ? "Hidden" : "Shown";
+          toolWiggleStatus.textContent = enableAmbientWiggle ? "On" : "Off";
+          document.body.classList.toggle("no-wiggle", !enableAmbientWiggle);
         }
 
         // ============================================================
@@ -3521,6 +3545,7 @@
 
           activeCircles = next;
           circlesDirty = false;
+          auraLayerDirty = true;
           lastCircleComputeMs = performance.now();
         }
 
@@ -3578,9 +3603,15 @@
         }
 
         function stepPhysics(dt, timeSec) {
+          let anyRadiusMoving = false;
           for (const n of nodes) {
             const tr = getTargetRadius(n);
-            n.displayRadius += (tr - n.displayRadius) * Math.min(1, dt * 10);
+            if (Math.abs(tr - n.displayRadius) > 0.08) {
+              n.displayRadius += (tr - n.displayRadius) * Math.min(1, dt * 10);
+              anyRadiusMoving = true;
+            } else {
+              n.displayRadius = tr;
+            }
           }
 
           // Gentle kinetic ripples (~50% softer push & anchor shift)
@@ -3618,105 +3649,135 @@
           const anyGroupDrag = interactMode === "dragging_node" && selectedIds.has(dragNodeId);
           if (dragNodeId) circlesDirty = true;
 
-          // Pairwise clean spacing repulsion
-          for (let i = 0; i < nodes.length; i++) {
-            const a = nodes[i];
-            for (let j = i + 1; j < nodes.length; j++) {
-              const b = nodes[j];
-              const dx = b.x - a.x;
-              const dy = b.y - a.y;
-              const minDist = a.displayRadius + b.displayRadius + 46;
-              if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
-              let dist = Math.hypot(dx, dy);
-              if (dist < 0.01) dist = 0.01;
-
-              if (dist < minDist) {
-                if (anyGroupDrag && selectedIds.has(a.id) && selectedIds.has(b.id)) {
-                  continue;
-                }
-                const overlap = minDist - dist;
-                if (overlap > 2.2) circlesDirty = true;
-                const nx = dx / dist;
-                const ny = dy / dist;
-                const force = overlap * 15;
-
-                const aLocked = a.isCenter || a.id === dragNodeId || (anyGroupDrag && selectedIds.has(a.id));
-                const bLocked = b.isCenter || b.id === dragNodeId || (anyGroupDrag && selectedIds.has(b.id));
-
-                if (!aLocked) {
-                  a.vx -= nx * force * dt * 8.2;
-                  a.vy -= ny * force * dt * 8.2;
-                  a.anchorX -= nx * overlap * 0.15 * dt * 10;
-                  a.anchorY -= ny * overlap * 0.15 * dt * 10;
-                }
-                if (!bLocked) {
-                  b.vx += nx * force * dt * 8.2;
-                  b.vy += ny * force * dt * 8.2;
-                  b.anchorX += nx * overlap * 0.15 * dt * 10;
-                  b.anchorY += ny * overlap * 0.15 * dt * 10;
-                }
+          // Check whether nodes are settled when wiggle is disabled to avoid wasted N^2 physics passes
+          let needsPhysicsStep = enableAmbientWiggle || anyRadiusMoving || Boolean(dragNodeId) || ripples.length > 0;
+          if (!needsPhysicsStep) {
+            for (let i = 0; i < nodes.length; i++) {
+              const n = nodes[i];
+              if (
+                Math.abs(n.vx) > 0.08 ||
+                Math.abs(n.vy) > 0.08 ||
+                Math.abs(n.anchorX - n.x) > 0.12 ||
+                Math.abs(n.anchorY - n.y) > 0.12
+              ) {
+                needsPhysicsStep = true;
+                break;
               }
             }
           }
 
-          // Elastic link pull when dragging (scaled by strength 1-3)
-          if (dragNodeId) {
-            const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-            const dragged = nodeMap.get(dragNodeId);
-            if (dragged) {
-              for (const l of links) {
-                const other = l.a === dragNodeId ? nodeMap.get(l.b) : l.b === dragNodeId ? nodeMap.get(l.a) : null;
-                if (other && !other.isCenter) {
-                  const dx = dragged.x - other.x;
-                  const dy = dragged.y - other.y;
-                  const dist = Math.hypot(dx, dy);
-                  if (dist > 145) {
-                    const sMult = 0.7 + clampStrength(l.strength) * 0.25;
-                    const pull = Math.min(185, (dist - 145) * 0.45 * sMult);
-                    other.vx += (dx / dist) * pull * dt * 3.5;
-                    other.vy += (dy / dist) * pull * dt * 3.5;
+          if (needsPhysicsStep) {
+            // Pairwise clean spacing repulsion
+            for (let i = 0; i < nodes.length; i++) {
+              const a = nodes[i];
+              for (let j = i + 1; j < nodes.length; j++) {
+                const b = nodes[j];
+                const dx = b.x - a.x;
+                const dy = b.y - a.y;
+                const minDist = a.displayRadius + b.displayRadius + 46;
+                if (Math.abs(dx) >= minDist || Math.abs(dy) >= minDist) continue;
+                let dist = Math.hypot(dx, dy);
+                if (dist < 0.01) dist = 0.01;
+
+                if (dist < minDist) {
+                  if (anyGroupDrag && selectedIds.has(a.id) && selectedIds.has(b.id)) {
+                    continue;
+                  }
+                  const overlap = minDist - dist;
+                  if (overlap > 2.2) circlesDirty = true;
+                  const nx = dx / dist;
+                  const ny = dy / dist;
+                  const force = overlap * 15;
+
+                  const aLocked = a.isCenter || a.id === dragNodeId || (anyGroupDrag && selectedIds.has(a.id));
+                  const bLocked = b.isCenter || b.id === dragNodeId || (anyGroupDrag && selectedIds.has(b.id));
+
+                  if (!aLocked) {
+                    a.vx -= nx * force * dt * 8.2;
+                    a.vy -= ny * force * dt * 8.2;
+                    a.anchorX -= nx * overlap * 0.15 * dt * 10;
+                    a.anchorY -= ny * overlap * 0.15 * dt * 10;
+                  }
+                  if (!bLocked) {
+                    b.vx += nx * force * dt * 8.2;
+                    b.vy += ny * force * dt * 8.2;
+                    b.anchorX += nx * overlap * 0.15 * dt * 10;
+                    b.anchorY += ny * overlap * 0.15 * dt * 10;
                   }
                 }
               }
             }
-          }
 
-          // Anchor spring & damping
-          for (const n of nodes) {
-            if (n.isCenter) {
-              n.anchorX = 0;
-              n.anchorY = 0;
-              n.x += (0 - n.x) * Math.min(1, dt * 14);
-              n.y += (0 - n.y) * Math.min(1, dt * 14);
-              n.vx = 0;
-              n.vy = 0;
-              continue;
+            // Elastic link pull when dragging (scaled by strength 1-3)
+            if (dragNodeId) {
+              const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+              const dragged = nodeMap.get(dragNodeId);
+              if (dragged) {
+                for (const l of links) {
+                  const other = l.a === dragNodeId ? nodeMap.get(l.b) : l.b === dragNodeId ? nodeMap.get(l.a) : null;
+                  if (other && !other.isCenter) {
+                    const dx = dragged.x - other.x;
+                    const dy = dragged.y - other.y;
+                    const dist = Math.hypot(dx, dy);
+                    if (dist > 145) {
+                      const sMult = 0.7 + clampStrength(l.strength) * 0.25;
+                      const pull = Math.min(185, (dist - 145) * 0.45 * sMult);
+                      other.vx += (dx / dist) * pull * dt * 3.5;
+                      other.vy += (dy / dist) * pull * dt * 3.5;
+                    }
+                  }
+                }
+              }
             }
 
-            if (
-              n.id === dragNodeId ||
-              (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(n.id))
-            ) {
-              n.vx *= 0.6;
-              n.vy *= 0.6;
-              continue;
+            // Anchor spring & damping
+            for (const n of nodes) {
+              if (n.isCenter) {
+                n.anchorX = 0;
+                n.anchorY = 0;
+                n.x += (0 - n.x) * Math.min(1, dt * 14);
+                n.y += (0 - n.y) * Math.min(1, dt * 14);
+                n.vx = 0;
+                n.vy = 0;
+                continue;
+              }
+
+              if (
+                n.id === dragNodeId ||
+                (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(n.id))
+              ) {
+                n.vx *= 0.6;
+                n.vy *= 0.6;
+                continue;
+              }
+
+              const floatX = enableAmbientWiggle ? Math.sin(timeSec * 0.9 + n.phase) * 1.4 : 0;
+              const floatY = enableAmbientWiggle ? Math.cos(timeSec * 0.75 + n.phase * 1.3) * 1.4 : 0;
+              const ax = n.anchorX + floatX;
+              const ay = n.anchorY + floatY;
+
+              const k = 15.5;
+              n.vx += (ax - n.x) * k * dt;
+              n.vy += (ay - n.y) * k * dt;
+
+              const damping = Math.pow(0.018, dt);
+              n.vx *= damping;
+              n.vy *= damping;
+
+              n.x += n.vx * dt;
+              n.y += n.vy * dt;
+
+              if (
+                !enableAmbientWiggle &&
+                Math.hypot(n.vx, n.vy) < 0.12 &&
+                Math.hypot(n.anchorX - n.x, n.anchorY - n.y) < 0.12
+              ) {
+                n.x = n.anchorX;
+                n.y = n.anchorY;
+                n.vx = 0;
+                n.vy = 0;
+              }
             }
-
-            const floatX = Math.sin(timeSec * 0.9 + n.phase) * 1.4;
-            const floatY = Math.cos(timeSec * 0.75 + n.phase * 1.3) * 1.4;
-            const ax = n.anchorX + floatX;
-            const ay = n.anchorY + floatY;
-
-            const k = 15.5;
-            n.vx += (ax - n.x) * k * dt;
-            n.vy += (ay - n.y) * k * dt;
-
-            const damping = Math.pow(0.018, dt);
-            n.vx *= damping;
-            n.vy *= damping;
-
-            n.x += n.vx * dt;
-            n.y += n.vy * dt;
           }
 
           const nowPerf = performance.now();
@@ -3724,7 +3785,12 @@
             computeCircles();
           }
           for (const c of activeCircles) {
-            c.alpha += (c.targetAlpha - c.alpha) * Math.min(1, dt * 5.5);
+            if (Math.abs(c.targetAlpha - c.alpha) > 0.008) {
+              c.alpha += (c.targetAlpha - c.alpha) * Math.min(1, dt * 5.5);
+              auraLayerDirty = true;
+            } else {
+              c.alpha = c.targetAlpha;
+            }
           }
 
           for (let i = tapPings.length - 1; i >= 0; i--) {
@@ -3822,75 +3888,116 @@
           grad.addColorStop(1, `rgba(${qr}, ${qg}, ${qb}, 0)`);
           sctx.fillStyle = grad;
           sctx.fillRect(0, 0, size, size);
-          auraSpriteCache.set(key, sprite);
-          return sprite;
+          const entry = { canvas: sprite, bitmap: null };
+          if (typeof createImageBitmap === "function") {
+            createImageBitmap(sprite).then((bmp) => {
+              entry.bitmap = bmp;
+              auraLayerDirty = true;
+            }).catch(() => {});
+          }
+          auraSpriteCache.set(key, entry);
+          return entry;
         }
 
         function drawCircleAuras(timeSec, viewBounds) {
-          ctx.save();
-          ctx.globalCompositeOperation = "screen";
+          const camMoved =
+            Math.abs(cam.x - auraLastCamX) > 0.25 ||
+            Math.abs(cam.y - auraLastCamY) > 0.25 ||
+            Math.abs(cam.zoom - auraLastCamZoom) > 0.002;
 
-          for (const circle of activeCircles) {
-            if (circle.alpha <= 0.01) continue;
-            const alpha = circle.alpha;
-            const outerR = circle.radius;
+          if (auraLayerDirty || camMoved || dragNodeId) {
+            auraLayerDirty = false;
+            auraLastCamX = cam.x;
+            auraLastCamY = cam.y;
+            auraLastCamZoom = cam.zoom;
 
-            if (
-              circle.cx + outerR >= viewBounds.minX &&
-              circle.cx - outerR <= viewBounds.maxX &&
-              circle.cy + outerR >= viewBounds.minY &&
-              circle.cy - outerR <= viewBounds.maxY
-            ) {
-              const sprite = getAuraSprite(circle.color);
-              ctx.globalAlpha = 0.48 * alpha;
-              ctx.drawImage(
-                sprite,
-                circle.cx - outerR,
-                circle.cy - outerR,
-                outerR * 2,
-                outerR * 2
-              );
+            const aw = auraLayerCanvas.width;
+            const ah = auraLayerCanvas.height;
+            const scaleX = aw / Math.max(1, vw);
+            const scaleY = ah / Math.max(1, vh);
+            auraLayerCtx.setTransform(1, 0, 0, 1, 0, 0);
+            auraLayerCtx.clearRect(0, 0, aw, ah);
+
+            auraLayerCtx.save();
+            auraLayerCtx.translate(aw / 2, ah / 2);
+            auraLayerCtx.scale(cam.zoom * scaleX, cam.zoom * scaleY);
+            auraLayerCtx.translate(-cam.x, -cam.y);
+            auraLayerCtx.globalCompositeOperation = "screen";
+
+            for (const circle of activeCircles) {
+              if (circle.alpha <= 0.01) continue;
+              const alpha = circle.alpha;
+              const outerR = circle.radius;
+
+              if (
+                circle.cx + outerR >= viewBounds.minX &&
+                circle.cx - outerR <= viewBounds.maxX &&
+                circle.cy + outerR >= viewBounds.minY &&
+                circle.cy - outerR <= viewBounds.maxY
+              ) {
+                const spr = getAuraSprite(circle.color);
+                auraLayerCtx.globalAlpha = 0.5 * alpha;
+                auraLayerCtx.drawImage(
+                  spr.bitmap || spr.canvas,
+                  circle.cx - outerR,
+                  circle.cy - outerR,
+                  outerR * 2,
+                  outerR * 2
+                );
+              }
+
+              // Sample dense member lobes cleanly to cut fill-rate overdraw
+              const step = circle.hasCustomColor && circle.members.length > 6 ? 2 : 1;
+              for (let mi = 0; mi < circle.members.length; mi += step) {
+                const m = circle.members[mi];
+                const ax = m.anchorX;
+                const ay = m.anchorY;
+                const mr = (m._targetRadius || m.displayRadius) + 105;
+                if (
+                  ax + mr < viewBounds.minX ||
+                  ax - mr > viewBounds.maxX ||
+                  ay + mr < viewBounds.minY ||
+                  ay - mr > viewBounds.maxY
+                ) {
+                  continue;
+                }
+                const memberHex = circle.hasCustomColor
+                  ? circle.color
+                  : blendHex(circle.color, m._webColor || circle.color, 0.56);
+                const spr = getAuraSprite(memberHex);
+                auraLayerCtx.globalAlpha = 0.36 * alpha;
+                auraLayerCtx.drawImage(spr.bitmap || spr.canvas, ax - mr, ay - mr, mr * 2, mr * 2);
+              }
             }
 
-            // Per-person soft background lobe anchored to anchorX/anchorY (zero wiggle flicker!)
-            for (const m of circle.members) {
-              const ax = m.anchorX;
-              const ay = m.anchorY;
-              const mr = (m._targetRadius || m.displayRadius) + 108;
+            // Cap midpoint link glow bridges so large 30+ meshes stay ultra fast
+            const bridgeStep = cachedLinkMidAuras.length > 36 ? Math.ceil(cachedLinkMidAuras.length / 36) : 1;
+            for (let i = 0; i < cachedLinkMidAuras.length; i += bridgeStep) {
+              const lm = cachedLinkMidAuras[i];
+              const mx = (lm.a.anchorX + lm.b.anchorX) * 0.5;
+              const my = (lm.a.anchorY + lm.b.anchorY) * 0.5;
+              const br = lm.br;
               if (
-                ax + mr < viewBounds.minX ||
-                ax - mr > viewBounds.maxX ||
-                ay + mr < viewBounds.minY ||
-                ay - mr > viewBounds.maxY
+                mx + br < viewBounds.minX ||
+                mx - br > viewBounds.maxX ||
+                my + br < viewBounds.minY ||
+                my - br > viewBounds.maxY
               ) {
                 continue;
               }
-              const memberHex = circle.hasCustomColor
-                ? circle.color
-                : blendHex(circle.color, m._webColor || circle.color, 0.56);
-              ctx.globalAlpha = 0.4 * alpha;
-              ctx.drawImage(getAuraSprite(memberHex), ax - mr, ay - mr, mr * 2, mr * 2);
+              const spr = getAuraSprite(lm.color);
+              auraLayerCtx.globalAlpha = lm.alpha;
+              auraLayerCtx.drawImage(spr.bitmap || spr.canvas, mx - br, my - br, br * 2, br * 2);
             }
+
+            auraLayerCtx.restore();
           }
 
-          // Subtle web-strand midpoint glow bridges anchored to peer anchor positions
-          for (let i = 0; i < cachedLinkMidAuras.length; i++) {
-            const lm = cachedLinkMidAuras[i];
-            const mx = (lm.a.anchorX + lm.b.anchorX) * 0.5;
-            const my = (lm.a.anchorY + lm.b.anchorY) * 0.5;
-            const br = lm.br;
-            if (
-              mx + br < viewBounds.minX ||
-              mx - br > viewBounds.maxX ||
-              my + br < viewBounds.minY ||
-              my - br > viewBounds.maxY
-            ) {
-              continue;
-            }
-            ctx.globalAlpha = lm.alpha;
-            ctx.drawImage(getAuraSprite(lm.color), mx - br, my - br, br * 2, br * 2);
-          }
-
+          // Single GPU screen-blit of the cached low-res aura canvas across the viewport!
+          ctx.save();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.globalCompositeOperation = "screen";
+          ctx.drawImage(auraLayerCanvas, 0, 0, vw, vh);
           ctx.restore();
 
           // Eyedropper outlines & circle labels in normal composite mode
@@ -4332,6 +4439,8 @@
           const r = Math.max(24, Math.round(n._targetRadius || n.displayRadius));
           const cached = n.photo ? getCachedImage(n.photo) : null;
           const photoReady = Boolean(cached && cached.loaded && !cached.error);
+          const firstName = n._firstName || getFirstName(n.name);
+          const pillW = Math.ceil(n._pillW || 46);
           const initials =
             n._initials ||
             (n.name || "")
@@ -4341,23 +4450,34 @@
               .map((w) => w[0].toUpperCase())
               .join("") ||
             "?";
-          const key = `${r}|${n.gender || ""}|${n.isCenter ? 1 : 0}|${n.paletteIdx}|${photoReady ? n.photo.slice(0, 48) + ":" + n.photo.length : ""}|${initials}`;
+          const key = `${r}|${n.gender || ""}|${n.isCenter ? 1 : 0}|${n.paletteIdx}|${photoReady ? n.photo.slice(0, 48) + ":" + n.photo.length : ""}|${initials}|${n.isCenter ? "" : firstName}`;
           if (n._spriteCanvas && n._spriteKey === key) {
-            return { canvas: n._spriteCanvas, r, pad: 14 };
+            return {
+              drawable: n._spriteBitmap || n._spriteCanvas,
+              r,
+              cx: n._spriteCx,
+              cy: n._spriteCy,
+              w: n._spriteW,
+              h: n._spriteH,
+            };
           }
 
-          const pad = 14;
-          const scale = 2; // crisp 2x sprite resolution
-          const size = (r + pad) * 2;
+          const padX = Math.max(14, Math.ceil(pillW * 0.5) - r + 8);
+          const padTop = 14;
+          const padBottom = n.isCenter ? 14 : 30;
+          const scale = 1.5;
+          const w = (r + padX) * 2;
+          const h = r * 2 + padTop + padBottom;
+          const cx = r + padX;
+          const cy = r + padTop;
+
           const spr = document.createElement("canvas");
-          spr.width = size * scale;
-          spr.height = size * scale;
+          spr.width = Math.ceil(w * scale);
+          spr.height = Math.ceil(h * scale);
           const sctx = spr.getContext("2d");
           sctx.scale(scale, scale);
-          const cx = r + pad;
-          const cy = r + pad;
 
-          // Pre-baked soft drop shadow + subtle gender radial glow (zero per-frame shadowBlur!)
+          // Pre-baked soft drop shadow + subtle gender radial glow
           const shadowGrad = sctx.createRadialGradient(cx, cy + 4, Math.max(2, r * 0.65), cx, cy + 4, r + 11);
           shadowGrad.addColorStop(0, "rgba(0, 0, 0, 0.5)");
           shadowGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
@@ -4449,9 +4569,46 @@
           }
           sctx.stroke();
 
+          // Bake floating first-name pill into sprite (0 per-frame text rasterization!)
+          if (!n.isCenter) {
+            const labelY = cy + r + 15;
+            const pillH = 20;
+            sctx.fillStyle = "rgba(7, 11, 20, 0.78)";
+            sctx.beginPath();
+            sctx.roundRect(cx - pillW / 2, labelY - pillH / 2, pillW, pillH, 10);
+            sctx.fill();
+
+            sctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
+            sctx.textAlign = "center";
+            sctx.textBaseline = "middle";
+            sctx.fillStyle = "#f4f7fb";
+            sctx.fillText(firstName, cx, labelY + 0.5);
+          }
+
+          if (n._spriteBitmap && typeof n._spriteBitmap.close === "function") {
+            n._spriteBitmap.close();
+          }
+          n._spriteBitmap = null;
           n._spriteCanvas = spr;
           n._spriteKey = key;
-          return { canvas: spr, r, pad };
+          n._spriteCx = cx;
+          n._spriteCy = cy;
+          n._spriteW = w;
+          n._spriteH = h;
+
+          if (typeof createImageBitmap === "function") {
+            createImageBitmap(spr)
+              .then((bmp) => {
+                if (n._spriteKey === key) {
+                  n._spriteBitmap = bmp;
+                } else {
+                  bmp.close();
+                }
+              })
+              .catch(() => {});
+          }
+
+          return { drawable: spr, r, cx, cy, w, h };
         }
 
         function drawNodes(viewBounds) {
@@ -4476,9 +4633,9 @@
             const r = n.displayRadius * scaleBoost;
 
             if (
-              n.x + r + 40 < viewBounds.minX ||
-              n.x - r - 40 > viewBounds.maxX ||
-              n.y + r + 50 < viewBounds.minY ||
+              n.x + r + 50 < viewBounds.minX ||
+              n.x - r - 50 > viewBounds.maxX ||
+              n.y + r + 55 < viewBounds.minY ||
               n.y - r - 40 > viewBounds.maxY
             ) {
               continue;
@@ -4487,10 +4644,11 @@
             if (n.isCenter || isHovered || isLinkSnap || isSelected || isFocused) {
               const glowR = r * (n.isCenter ? 1.72 : isFocused ? 2.1 : 1.55);
               const glowHex = n.isCenter ? "#8a38f5" : isFocused ? "#ffffff" : "#65bdf1";
+              const auraSpr = getAuraSprite(glowHex);
               ctx.save();
               ctx.globalCompositeOperation = "screen";
               ctx.globalAlpha = n.isCenter ? 0.85 : isFocused ? 0.95 : 0.72;
-              ctx.drawImage(getAuraSprite(glowHex), n.x - glowR, n.y - glowR, glowR * 2, glowR * 2);
+              ctx.drawImage(auraSpr.bitmap || auraSpr.canvas, n.x - glowR, n.y - glowR, glowR * 2, glowR * 2);
               ctx.restore();
             }
 
@@ -4517,11 +4675,16 @@
               ctx.stroke();
             }
 
-            // Single GPU blit for drop shadow + gender glow + clipped avatar + ombre border ring!
+            // 1 single ImageBitmap GPU blit draws shadow + gender glow + photo + ombre ring + name pill!
             const sprInfo = getNodeSprite(n);
             const scaleRatio = r / sprInfo.r;
-            const halfSize = (sprInfo.r + sprInfo.pad) * scaleRatio;
-            ctx.drawImage(sprInfo.canvas, n.x - halfSize, n.y - halfSize, halfSize * 2, halfSize * 2);
+            ctx.drawImage(
+              sprInfo.drawable,
+              n.x - sprInfo.cx * scaleRatio,
+              n.y - sprInfo.cy * scaleRatio,
+              sprInfo.w * scaleRatio,
+              sprInfo.h * scaleRatio
+            );
 
             if (!n.isCenter && (isLinkSnap || isHovered || isDragged)) {
               ctx.beginPath();
@@ -4529,30 +4692,6 @@
               ctx.strokeStyle = isLinkSnap ? "#65bdf1" : "rgba(255, 255, 255, 0.55)";
               ctx.lineWidth = isLinkSnap ? 2.1 : 1.2;
               ctx.stroke();
-            }
-
-            // Only show floating first name below non-center friends (Noel has no name tag)
-            if (!n.isCenter) {
-              const firstName = n._firstName || getFirstName(n.name);
-              const labelY = n.y + r + 15;
-              const pillH = 20;
-              const pillW = n._pillW || 46;
-
-              ctx.fillStyle = "rgba(7, 11, 20, 0.74)";
-              traceRoundedRect(n.x - pillW / 2, labelY - pillH / 2, pillW, pillH, 999);
-              ctx.fill();
-
-              if (isHovered) {
-                ctx.strokeStyle = "rgba(101, 189, 241, 0.35)";
-                ctx.lineWidth = 1;
-                ctx.stroke();
-              }
-
-              ctx.font = `600 12px "Plus Jakarta Sans", sans-serif`;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillStyle = "#f4f7fb";
-              ctx.fillText(firstName, n.x, labelY + 0.5);
             }
           }
         }
@@ -5752,6 +5891,13 @@
           hideAllNoelLinks = !hideAllNoelLinks;
           saveState();
           showToast(hideAllNoelLinks ? "All links to Noel hidden" : "Links to Noel shown");
+        });
+
+        toolWiggleToggle.addEventListener("click", () => {
+          enableAmbientWiggle = !enableAmbientWiggle;
+          localStorage.setItem(WIGGLE_PREF_KEY, enableAmbientWiggle ? "1" : "0");
+          updateStats();
+          showToast(enableAmbientWiggle ? "Ambient wiggle On" : "Ambient wiggle Off (max FPS)");
         });
 
         // Strength selector inside Link Chooser
@@ -6994,6 +7140,9 @@
           canvas.height = Math.floor(vh * dpr);
           canvas.style.width = `${vw}px`;
           canvas.style.height = `${vh}px`;
+          auraLayerCanvas.width = Math.max(1, Math.floor(vw * 0.42));
+          auraLayerCanvas.height = Math.max(1, Math.floor(vh * 0.42));
+          auraLayerDirty = true;
         }
 
         window.addEventListener("resize", handleResize);
