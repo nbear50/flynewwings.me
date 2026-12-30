@@ -359,6 +359,66 @@
         justify-self: end;
       }
 
+      /* Distinct Mobile Lock Button (Bottom Right) */
+      .mobile-lock-btn {
+        display: none;
+        grid-column: 3;
+        justify-self: end;
+        pointer-events: auto;
+        appearance: none;
+        width: 46px;
+        height: 46px;
+        border-radius: 15px;
+        border: 1.5px solid rgba(52, 211, 153, 0.62);
+        background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.16));
+        color: #a7f3d0;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45), 0 0 18px rgba(16, 185, 129, 0.18);
+        place-items: center;
+        cursor: pointer;
+        transition: transform 0.24s var(--spring-ease), opacity 0.2s ease;
+      }
+
+      .mobile-lock-btn.locked {
+        border-color: rgba(251, 191, 36, 0.82);
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.3), rgba(217, 119, 6, 0.22));
+        color: #fde68a;
+        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55), 0 0 22px rgba(245, 158, 11, 0.26);
+      }
+
+      .mobile-lock-btn:active {
+        transform: scale(0.92);
+      }
+
+      @media (pointer: coarse), (max-width: 680px) {
+        .mobile-lock-btn {
+          display: grid;
+        }
+      }
+
+      body.mobile-locked .top-actions > :not(#menuBtn),
+      body.mobile-locked .quick-link-pill,
+      body.mobile-locked .eyedropper-banner,
+      body.mobile-locked .selection-bar {
+        display: none !important;
+      }
+
+      .dup-warning {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        background: rgba(248, 113, 113, 0.14);
+        border: 1px solid rgba(248, 113, 113, 0.5);
+        color: #fecaca;
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
       /* Glass Pills & Magnetic Buttons (transform + opacity GPU transitions only) */
       .glass-pill {
         pointer-events: auto;
@@ -1890,6 +1950,25 @@
           </span>
           <button type="button" class="hint-close" id="hintClose" aria-label="Dismiss tip">×</button>
         </div>
+
+        <button
+          type="button"
+          class="mobile-lock-btn locked"
+          id="mobileLockBtn"
+          title="Lock web editing (pan &amp; zoom only)"
+          aria-label="Toggle mobile edit lock"
+        >
+          <svg id="lockClosedSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4.5" y="10.5" width="15" height="10" rx="3" stroke="currentColor" stroke-width="2" />
+            <path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.35" fill="currentColor" />
+          </svg>
+          <svg id="lockOpenSvg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true" hidden>
+            <rect x="4.5" y="10.5" width="15" height="10" rx="3" stroke="currentColor" stroke-width="2" />
+            <path d="M8 10.5V7.5a4 4 0 0 1 7.6-1.7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="15.5" r="1.35" fill="currentColor" />
+          </svg>
+        </button>
       </div>
     </div>
 
@@ -2161,6 +2240,11 @@
             <div class="conn-list" id="modalConnectionsList"></div>
           </div>
 
+          <div class="dup-warning" id="modalDupWarning" hidden>
+            <span id="modalDupText"></span>
+            <button type="button" class="chip-btn" id="modalDupFocusBtn">Locate</button>
+          </div>
+
           <div class="modal-footer">
             <div style="display: flex; gap: 8px">
               <button type="button" class="btn-danger" id="deletePersonBtn" hidden>Delete</button>
@@ -2283,6 +2367,9 @@
         const addQuickBtn = document.getElementById("addQuickBtn");
         const recenterBtn = document.getElementById("recenterBtn");
         const menuBtn = document.getElementById("menuBtn");
+        const mobileLockBtn = document.getElementById("mobileLockBtn");
+        const lockClosedSvg = document.getElementById("lockClosedSvg");
+        const lockOpenSvg = document.getElementById("lockOpenSvg");
         const zoomInBtn = document.getElementById("zoomInBtn");
         const zoomOutBtn = document.getElementById("zoomOutBtn");
         const eyedropperBtn = document.getElementById("eyedropperBtn");
@@ -2359,6 +2446,9 @@
         const igResults = document.getElementById("igResults");
         const modalConnectionsSection = document.getElementById("modalConnectionsSection");
         const modalConnectionsList = document.getElementById("modalConnectionsList");
+        const modalDupWarning = document.getElementById("modalDupWarning");
+        const modalDupText = document.getElementById("modalDupText");
+        const modalDupFocusBtn = document.getElementById("modalDupFocusBtn");
         const deletePersonBtn = document.getElementById("deletePersonBtn");
         const startWebFromModalBtn = document.getElementById("startWebFromModalBtn");
         const cancelPersonBtn = document.getElementById("cancelPersonBtn");
@@ -2427,6 +2517,7 @@
         let cutCount = 0;
 
         let selectMode = false;
+        let mobileLocked = isTouchPrimary || window.innerWidth <= 680;
         let quickLinkMode = "ask"; // ask | friend | family | dating
         let chainMode = false;
         const selectedIds = new Set();
@@ -5176,10 +5267,13 @@
             wy,
             photoDataUrl: "",
             gender: "boy",
+            dupConfirmedNorm: "",
+            dupNodeId: null,
           };
           personModalTitle.textContent = "Add Person";
           savePersonBtn.textContent = "Add to Web";
           personNameInput.value = "";
+          modalDupWarning.hidden = true;
           modalGenderGroup.hidden = false;
           syncModalGenderUI();
           deletePersonBtn.hidden = true;
@@ -5198,10 +5292,13 @@
             nodeId: node.id,
             photoDataUrl: node.photo || "",
             gender: node.gender === "girl" ? "girl" : "boy",
+            dupConfirmedNorm: "",
+            dupNodeId: null,
           };
           personModalTitle.textContent = node.isCenter ? "Center Profile (You)" : `Edit ${node.name}`;
           savePersonBtn.textContent = "Save";
           personNameInput.value = node.name;
+          modalDupWarning.hidden = true;
           modalGenderGroup.hidden = Boolean(node.isCenter);
           syncModalGenderUI();
           deletePersonBtn.hidden = Boolean(node.isCenter);
@@ -5362,6 +5459,11 @@
 
           cam.vx = 0;
           cam.vy = 0;
+
+          if (mobileLocked) {
+            interactMode = "blank_pending";
+            return;
+          }
 
           if (e.pointerType !== "touch" && (e.button === 2 || (e.button === 0 && e.metaKey)) && e.shiftKey) {
             interactMode = "cutting_links";
@@ -5636,7 +5738,13 @@
           const moveDist = Math.hypot(e.clientX - p.startX, e.clientY - p.startY);
 
           if (interactMode === "blank_pending" && moveDist <= 6) {
-            if (e.pointerType !== "touch" && p.button === 0) {
+            if (mobileLocked) {
+              const tappedNode = hitTestNode(world.x, world.y, e.pointerType === "touch" ? 12 / cam.zoom : 4 / cam.zoom);
+              if (tappedNode) {
+                focusedNodeId = tappedNode.id;
+                focusedUntil = performance.now() + 1800;
+              }
+            } else if (e.pointerType !== "touch" && p.button === 0) {
               openAddPersonModal(world.x, world.y);
             } else if (e.pointerType === "touch") {
               const now = performance.now();
@@ -6617,10 +6725,47 @@
         });
 
         // Person Modal + IG Fetch
+        function syncMobileLockUI() {
+          document.body.classList.toggle("mobile-locked", mobileLocked);
+          mobileLockBtn.classList.toggle("locked", mobileLocked);
+          lockClosedSvg.hidden = !mobileLocked;
+          lockOpenSvg.hidden = mobileLocked;
+          mobileLockBtn.title = mobileLocked ? "Locked (tap to unlock editing)" : "Unlocked (tap to lock web)";
+          if (mobileLocked) {
+            setEyedropperMode(false);
+            setSelectMode(false);
+            clearSelection();
+            chainMode = false;
+            chainModeBtn.classList.remove("active");
+            interactMode = "idle";
+            dragNodeId = null;
+            linkSourceId = null;
+            linkTargetHoverId = null;
+            closeAllPopovers();
+          }
+        }
+
+        mobileLockBtn.addEventListener("click", () => {
+          mobileLocked = !mobileLocked;
+          syncMobileLockUI();
+          showToast(mobileLocked ? "Locked — pan & zoom only" : "Unlocked — editing enabled");
+        });
+
         personNameInput.addEventListener("input", () => {
           if (modalContext) {
+            modalContext.dupConfirmedNorm = "";
+            modalContext.dupNodeId = null;
+            modalDupWarning.hidden = true;
+            savePersonBtn.textContent = modalContext.mode === "add" ? "Add to Web" : "Save";
             updateModalPreview(personNameInput.value, modalContext.photoDataUrl);
           }
+        });
+
+        modalDupFocusBtn.addEventListener("click", () => {
+          const targetId = modalContext?.dupNodeId;
+          closePersonModalFn();
+          const target = nodes.find((n) => n.id === targetId);
+          if (target) focusNodeOnCanvas(target);
         });
 
         photoFileInput.addEventListener("change", async (e) => {
@@ -6826,6 +6971,21 @@
           if (!modalContext) return;
           const name = personNameInput.value.trim();
           if (!name) return;
+
+          const norm = name.toLowerCase().replace(/\s+/g, " ");
+          const excludeId = modalContext.mode === "edit" ? modalContext.nodeId : null;
+          const dup = nodes.find(
+            (n) => n.id !== excludeId && n.name.trim().toLowerCase().replace(/\s+/g, " ") === norm
+          );
+          if (dup && modalContext.dupConfirmedNorm !== norm) {
+            modalContext.dupConfirmedNorm = norm;
+            modalContext.dupNodeId = dup.id;
+            const actionWord = modalContext.mode === "add" ? "Add Anyway" : "Save Anyway";
+            modalDupText.textContent = `Duplicate warning: "${dup.name}" already exists. Click "${actionWord}" or press Enter to confirm.`;
+            modalDupWarning.hidden = false;
+            savePersonBtn.textContent = actionWord;
+            return;
+          }
 
           if (modalContext.mode === "add") {
             let x = modalContext.wx;
@@ -7205,6 +7365,7 @@
         }
 
         handleResize();
+        syncMobileLockUI();
         initNoiseTexture();
         initAmbientMotes();
         loadLocalState();
