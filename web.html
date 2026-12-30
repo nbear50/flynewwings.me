@@ -1289,11 +1289,196 @@
         transform: translate3d(-50%, 0, 0) scale(1);
       }
 
+      /* Top Search Pill */
+      .search-wrap {
+        position: relative;
+        flex: 1;
+        max-width: 280px;
+        pointer-events: auto;
+      }
+
+      .search-pill {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        height: 40px;
+        padding: 0 12px;
+        border-radius: 999px;
+        background: var(--glass);
+        backdrop-filter: blur(18px) saturate(145%);
+        -webkit-backdrop-filter: blur(18px) saturate(145%);
+        border: 1px solid var(--border);
+        box-shadow: 0 12px 34px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        transition: border-color 0.2s ease, transform 0.24s var(--spring-ease);
+      }
+
+      .search-pill:focus-within {
+        border-color: rgba(101, 189, 241, 0.65);
+      }
+
+      .search-input {
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        font-family: inherit;
+        font-size: 12.5px;
+        font-weight: 500;
+        width: 100%;
+        min-width: 0;
+        outline: none;
+      }
+
+      .search-input::placeholder {
+        color: var(--text-soft);
+      }
+
+      .search-dropdown {
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 0;
+        right: 0;
+        background: var(--glass-strong);
+        backdrop-filter: blur(22px) saturate(160%);
+        -webkit-backdrop-filter: blur(22px) saturate(160%);
+        border: 1px solid var(--border-bright);
+        border-radius: 18px;
+        box-shadow: 0 22px 60px rgba(0, 0, 0, 0.72);
+        padding: 6px;
+        max-height: 290px;
+        overflow-y: auto;
+        opacity: 0;
+        transform: translate3d(0, 6px, 0) scale(0.97);
+        pointer-events: none;
+        transition: transform 0.22s var(--spring-ease), opacity 0.18s ease;
+        z-index: 70;
+      }
+
+      .search-dropdown.open {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        pointer-events: auto;
+      }
+
+      .search-item {
+        width: 100%;
+        appearance: none;
+        border: 0;
+        background: transparent;
+        color: var(--text);
+        border-radius: 12px;
+        padding: 7px 9px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        text-align: left;
+        cursor: pointer;
+        font-family: inherit;
+        transition: transform 0.16s var(--spring-ease), background-color 0.16s ease;
+      }
+
+      .search-item:hover,
+      .search-item.active {
+        background: rgba(255, 255, 255, 0.09);
+        transform: translate3d(2px, 0, 0);
+      }
+
+      .search-avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        overflow: hidden;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        color: #fff;
+        background: linear-gradient(135deg, #3b82f6, #8a38f5);
+      }
+
+      .search-avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .search-meta {
+        min-width: 0;
+        flex: 1;
+      }
+
+      .search-name {
+        font-size: 12.5px;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .search-sub {
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .kbd-chip {
+        font-family: inherit;
+        font-size: 10px;
+        font-weight: 700;
+        padding: 2px 5px;
+        border-radius: 6px;
+        background: rgba(255, 255, 255, 0.09);
+        color: var(--text-soft);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        line-height: 1.1;
+      }
+
+      /* Floating Group Selection Bar */
+      .selection-bar {
+        position: fixed;
+        bottom: max(76px, calc(env(safe-area-inset-bottom) + 64px));
+        left: 50%;
+        transform: translate3d(-50%, 16px, 0) scale(0.94);
+        opacity: 0;
+        pointer-events: none;
+        z-index: 45;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 10px 7px 14px;
+        background: var(--glass-strong);
+        backdrop-filter: blur(20px) saturate(150%);
+        -webkit-backdrop-filter: blur(20px) saturate(150%);
+        border: 1px solid rgba(101, 189, 241, 0.45);
+        border-radius: 999px;
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 28px rgba(101, 189, 241, 0.16);
+        transition: transform 0.28s var(--spring-ease), opacity 0.2s ease;
+        max-width: calc(100vw - 24px);
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+
+      .selection-bar.show {
+        opacity: 1;
+        transform: translate3d(-50%, 0, 0) scale(1);
+        pointer-events: auto;
+      }
+
+      .selection-count {
+        font-family: "Space Grotesk", sans-serif;
+        font-size: 12.5px;
+        font-weight: 700;
+        color: #ffffff;
+        margin-right: 2px;
+      }
+
       @media (max-width: 680px) {
         .hint-pill {
           display: none;
         }
-        .mag-btn .btn-label {
+        .mag-btn .btn-label,
+        .kbd-chip {
           display: none;
         }
         .mag-btn.compact-mobile {
@@ -1302,6 +1487,9 @@
         }
         .sync-label {
           display: none;
+        }
+        .search-wrap {
+          max-width: 145px;
         }
       }
     </style>
@@ -1349,6 +1537,25 @@
           </div>
         </div>
 
+        <div class="search-wrap" id="searchWrap">
+          <div class="search-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" style="color: var(--text-soft); flex-shrink: 0">
+              <circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2" />
+              <path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <input
+              type="text"
+              class="search-input"
+              id="searchInput"
+              placeholder="Search friends… (/)"
+              autocomplete="off"
+              spellcheck="false"
+            />
+            <button type="button" class="hint-close" id="searchClearBtn" hidden aria-label="Clear search">×</button>
+          </div>
+          <div class="search-dropdown" id="searchDropdown" role="listbox"></div>
+        </div>
+
         <div class="top-actions">
           <button
             type="button"
@@ -1363,13 +1570,27 @@
           <button
             type="button"
             class="mag-btn compact-mobile"
+            id="selectModeBtn"
+            title="Select group (S or Shift+Drag)"
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            </svg>
+            <span class="btn-label">Select</span>
+            <kbd class="kbd-chip">S</kbd>
+          </button>
+
+          <button
+            type="button"
+            class="mag-btn compact-mobile"
             id="addQuickBtn"
-            title="Add a person"
+            title="Add a person (N)"
           >
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" />
             </svg>
             <span class="btn-label">Add</span>
+            <kbd class="kbd-chip">N</kbd>
           </button>
 
           <button
@@ -1452,6 +1673,14 @@
       <button type="button" class="hint-close" id="eyedropperCancel" aria-label="Exit Eyedropper">×</button>
     </div>
 
+    <!-- Group Selection Floating Bar -->
+    <div class="selection-bar" id="selectionBar">
+      <span class="selection-count" id="selectionCountLabel">0 selected</span>
+      <button type="button" class="chip-btn" id="selColorBtn">Color Circle</button>
+      <button type="button" class="chip-btn" id="selSpaceBtn">Space</button>
+      <button type="button" class="chip-btn" id="selClearBtn">Clear</button>
+    </div>
+
     <!-- Link Type & Strength Chooser Popover -->
     <div class="floating-popover" id="linkChooserPopover" role="dialog" aria-label="Choose link type and strength">
       <div class="link-chooser-grid" id="linkChooserGrid">
@@ -1521,6 +1750,10 @@
         <input type="color" class="color-input-native" id="circleCustomColor" value="#3b82f6" />
         <span style="font-size: 12px; color: var(--text-soft); flex: 1">Custom color</span>
         <button type="button" class="chip-btn" id="circleAutoColorBtn">Auto</button>
+      </div>
+      <div style="display: flex; gap: 6px; margin-top: 8px">
+        <button type="button" class="chip-btn" id="circleSelectGroupBtn" style="flex: 1; justify-content: center">Select Group</button>
+        <button type="button" class="chip-btn" id="circleUnpinBtn" style="justify-content: center" hidden>Unpin</button>
       </div>
     </div>
 
@@ -1777,6 +2010,16 @@
 
         const syncBtn = document.getElementById("syncBtn");
         const syncLabel = document.getElementById("syncLabel");
+        const searchWrap = document.getElementById("searchWrap");
+        const searchInput = document.getElementById("searchInput");
+        const searchClearBtn = document.getElementById("searchClearBtn");
+        const searchDropdown = document.getElementById("searchDropdown");
+        const selectModeBtn = document.getElementById("selectModeBtn");
+        const selectionBar = document.getElementById("selectionBar");
+        const selectionCountLabel = document.getElementById("selectionCountLabel");
+        const selColorBtn = document.getElementById("selColorBtn");
+        const selSpaceBtn = document.getElementById("selSpaceBtn");
+        const selClearBtn = document.getElementById("selClearBtn");
         const addQuickBtn = document.getElementById("addQuickBtn");
         const recenterBtn = document.getElementById("recenterBtn");
         const menuBtn = document.getElementById("menuBtn");
@@ -1802,6 +2045,8 @@
         const circleSwatchGrid = document.getElementById("circleSwatchGrid");
         const circleCustomColor = document.getElementById("circleCustomColor");
         const circleAutoColorBtn = document.getElementById("circleAutoColorBtn");
+        const circleSelectGroupBtn = document.getElementById("circleSelectGroupBtn");
+        const circleUnpinBtn = document.getElementById("circleUnpinBtn");
         const closeCirclePopover = document.getElementById("closeCirclePopover");
 
         const cloudPopover = document.getElementById("cloudPopover");
@@ -1902,6 +2147,17 @@
         let hoveredNodeId = null;
         let hoveredLinkId = null;
         let eyedropperMode = false;
+
+        let selectMode = false;
+        const selectedIds = new Set();
+        let marqueeRect = null; // { x1, y1, x2, y2 }
+        let marqueeBaseSelected = new Set();
+        let groupDragSnapshots = null; // Map<id, { x, y }>
+        let dragAnchorWorld = null; // { x, y }
+        let focusedNodeId = null;
+        let focusedUntil = 0;
+        let lastMouseWorld = null;
+        let nodeAffiliations = new Map(); // nodeId -> Array<{ key, color, cx, cy, label }>
 
         let pendingLinkPair = null; // { a, b, existingLinkId, strength }
         let activeContextNodeId = null;
@@ -2545,13 +2801,125 @@
           return newKey;
         }
 
+        function colorDistance(hexA, hexB) {
+          const a = hexToRgb(hexA);
+          const b = hexToRgb(hexB);
+          return Math.hypot(a.r - b.r, a.g - b.g, a.b - b.b);
+        }
+
+        function pickDistinctCircleColor(key, usedColors) {
+          const startIdx = hashString(key) % CIRCLE_PALETTE.length;
+          if (!usedColors.length) return CIRCLE_PALETTE[startIdx];
+
+          let bestColor = CIRCLE_PALETTE[startIdx];
+          let bestMinDist = -1;
+          for (let offset = 0; offset < CIRCLE_PALETTE.length; offset++) {
+            const cand = CIRCLE_PALETTE[(startIdx + offset) % CIRCLE_PALETTE.length];
+            let minDist = Infinity;
+            for (const u of usedColors) {
+              const d = colorDistance(cand, u);
+              if (d < minDist) minDist = d;
+            }
+            if (minDist > bestMinDist) {
+              bestMinDist = minDist;
+              bestColor = cand;
+            }
+          }
+          return bestColor;
+        }
+
         function computeCircles() {
           const candidates = nodes.filter((n) => !n.isCenter);
-          const visited = new Set();
-          const detected = [];
+          const nodeById = new Map(candidates.map((n) => [n.id, n]));
+          const peerLinkedSet = new Set();
+          for (const l of links) {
+            if (l.a !== "noel_center" && l.b !== "noel_center") {
+              peerLinkedSet.add(`${l.a}|${l.b}`);
+              peerLinkedSet.add(`${l.b}|${l.a}`);
+            }
+          }
 
-          for (let i = 0; i < candidates.length; i++) {
-            const start = candidates[i];
+          const detected = [];
+          const claimedByPinned = new Set();
+          const usedColors = [];
+
+          // 1. Honor Pinned / Custom Circles first so overlapping groups NEVER merge
+          for (const [key, cfg] of Object.entries(circleConfigs)) {
+            if (!cfg || !cfg.pinned || !Array.isArray(cfg.members)) continue;
+            const validMembers = cfg.members.map((id) => nodeById.get(id)).filter(Boolean);
+            if (validMembers.length < 2) continue;
+
+            const memberIds = validMembers.map((m) => m.id).sort();
+            cfg.members = memberIds;
+            for (const id of memberIds) claimedByPinned.add(id);
+
+            const autoColor = pickDistinctCircleColor(key, usedColors);
+            const finalColor = cfg.color || autoColor;
+            usedColors.push(finalColor);
+
+            let cx = 0;
+            let cy = 0;
+            for (const m of validMembers) {
+              cx += m.x;
+              cy += m.y;
+            }
+            cx /= validMembers.length;
+            cy /= validMembers.length;
+
+            let maxDist = 0;
+            for (const m of validMembers) {
+              const d = Math.hypot(m.x - cx, m.y - cy) + m.displayRadius;
+              if (d > maxDist) maxDist = d;
+            }
+
+            detected.push({
+              key,
+              pinned: true,
+              members: validMembers,
+              memberIds,
+              cx,
+              cy,
+              radius: Math.max(120, maxDist + 76),
+              autoColor,
+              color: finalColor,
+              label: cfg.label || "",
+            });
+          }
+
+          // 2. Build local neighborhood for remaining nodes (triangle/core cohesion prevents bridge merging!)
+          const unpinned = candidates.filter((n) => !claimedByPinned.has(n.id));
+          const neighborMap = new Map();
+          for (const n of unpinned) neighborMap.set(n.id, new Set());
+
+          for (let i = 0; i < unpinned.length; i++) {
+            for (let j = i + 1; j < unpinned.length; j++) {
+              const a = unpinned[i];
+              const b = unpinned[j];
+              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              const linked = peerLinkedSet.has(`${a.id}|${b.id}`);
+              if (d <= 195 || (linked && d <= 235)) {
+                neighborMap.get(a.id).add(b.id);
+                neighborMap.get(b.id).add(a.id);
+              }
+            }
+          }
+
+          function sharesCohesion(a, b) {
+            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            if (d <= 135) return true; // Physically tight overlap
+            const na = neighborMap.get(a.id);
+            const nb = neighborMap.get(b.id);
+            if (!na || !nb || !na.has(b.id)) return false;
+            // Require at least 1 common neighbor so a lone bridge friend doesn't fuse two separate groups
+            for (const nid of na) {
+              if (nb.has(nid)) return true;
+            }
+            return false;
+          }
+
+          const visited = new Set();
+          for (let i = 0; i < unpinned.length; i++) {
+            const start = unpinned[i];
             if (visited.has(start.id)) continue;
 
             const queue = [start];
@@ -2561,11 +2929,10 @@
             while (queue.length > 0) {
               const curr = queue.shift();
               comp.push(curr);
-              for (let j = 0; j < candidates.length; j++) {
-                const other = candidates[j];
+              for (let j = 0; j < unpinned.length; j++) {
+                const other = unpinned[j];
                 if (visited.has(other.id)) continue;
-                const dist = Math.hypot(curr.x - other.x, curr.y - other.y);
-                if (dist <= CLUSTER_EPS) {
+                if (sharesCohesion(curr, other)) {
                   visited.add(other.id);
                   queue.push(other);
                 }
@@ -2577,15 +2944,9 @@
               const key = matchCircleConfigKey(memberIds);
               const cfg = circleConfigs[key] || {};
 
-              const usedAutoColors = new Set(detected.map((d) => d.autoColor));
-              let colorIdx = hashString(key) % CIRCLE_PALETTE.length;
-              let attempts = 0;
-              while (usedAutoColors.has(CIRCLE_PALETTE[colorIdx]) && attempts < CIRCLE_PALETTE.length) {
-                colorIdx = (colorIdx + 1) % CIRCLE_PALETTE.length;
-                attempts++;
-              }
-              const autoColor = CIRCLE_PALETTE[colorIdx];
+              const autoColor = pickDistinctCircleColor(key, usedColors);
               const finalColor = cfg.color || autoColor;
+              usedColors.push(finalColor);
 
               let cx = 0;
               let cy = 0;
@@ -2604,15 +2965,44 @@
 
               detected.push({
                 key,
+                pinned: false,
                 members: comp,
                 memberIds,
                 cx,
                 cy,
-                radius: Math.max(120, maxDist + 78),
+                radius: Math.max(120, maxDist + 76),
                 autoColor,
                 color: finalColor,
                 label: cfg.label || "",
               });
+            }
+          }
+
+          // 3. Compute overlapping & bridge affiliations for fluid color fading
+          nodeAffiliations = new Map();
+          for (const n of candidates) {
+            const affs = [];
+            for (const c of detected) {
+              const isMember = c.memberIds.includes(n.id);
+              const minToMember = c.members.reduce(
+                (best, m) => Math.min(best, Math.hypot(n.x - m.x, n.y - m.y)),
+                Infinity
+              );
+              const linkedToCircle = c.members.some((m) => peerLinkedSet.has(`${n.id}|${m.id}`));
+              if (isMember || minToMember <= 220 || (linkedToCircle && minToMember <= 300)) {
+                affs.push({
+                  key: c.key,
+                  color: c.color,
+                  cx: c.cx,
+                  cy: c.cy,
+                  label: c.label,
+                  dist: minToMember,
+                });
+              }
+            }
+            if (affs.length > 0) {
+              affs.sort((a, b) => a.dist - b.dist);
+              nodeAffiliations.set(n.id, affs);
             }
           }
 
@@ -2743,18 +3133,28 @@
 
               const minDist = a.displayRadius + b.displayRadius + 46;
               if (dist < minDist) {
+                if (
+                  interactMode === "dragging_node" &&
+                  selectedIds.has(a.id) &&
+                  selectedIds.has(b.id)
+                ) {
+                  continue;
+                }
                 const overlap = minDist - dist;
                 const nx = dx / dist;
                 const ny = dy / dist;
                 const force = overlap * 15;
 
-                if (!a.isCenter && a.id !== dragNodeId) {
+                const aLocked = a.isCenter || a.id === dragNodeId || (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(a.id));
+                const bLocked = b.isCenter || b.id === dragNodeId || (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(b.id));
+
+                if (!aLocked) {
                   a.vx -= nx * force * dt * 8.2;
                   a.vy -= ny * force * dt * 8.2;
                   a.anchorX -= nx * overlap * 0.15 * dt * 10;
                   a.anchorY -= ny * overlap * 0.15 * dt * 10;
                 }
-                if (!b.isCenter && b.id !== dragNodeId) {
+                if (!bLocked) {
                   b.vx += nx * force * dt * 8.2;
                   b.vy += ny * force * dt * 8.2;
                   b.anchorX += nx * overlap * 0.15 * dt * 10;
@@ -2802,7 +3202,10 @@
               continue;
             }
 
-            if (n.id === dragNodeId) {
+            if (
+              n.id === dragNodeId ||
+              (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(n.id))
+            ) {
               n.vx *= 0.6;
               n.vy *= 0.6;
               continue;
@@ -2896,24 +3299,30 @@
         }
 
         function drawCircleAuras(timeSec) {
+          ctx.save();
+          ctx.globalCompositeOperation = "screen";
+
           for (const circle of activeCircles) {
             if (circle.alpha <= 0.01) continue;
             const { r, g, b } = hexToRgb(circle.color);
             const alpha = circle.alpha;
 
-            ctx.save();
+            // Subtle fluid dual-lobe drift for organic depth
+            const driftX = Math.sin(timeSec * 0.55 + circle.cx * 0.01) * 14;
+            const driftY = Math.cos(timeSec * 0.48 + circle.cy * 0.01) * 14;
             const pulse = 1 + Math.sin(timeSec * 0.9 + circle.cx * 0.01) * 0.025;
             const outerR = circle.radius * pulse;
+
             const bigGrad = ctx.createRadialGradient(
-              circle.cx,
-              circle.cy,
-              outerR * 0.1,
+              circle.cx + driftX * 0.4,
+              circle.cy + driftY * 0.4,
+              outerR * 0.08,
               circle.cx,
               circle.cy,
               outerR
             );
-            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.24 * alpha).toFixed(3)})`);
-            bigGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.12 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.21 * alpha).toFixed(3)})`);
+            bigGrad.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.1 * alpha).toFixed(3)})`);
             bigGrad.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
             ctx.fillStyle = bigGrad;
             ctx.beginPath();
@@ -2921,19 +3330,62 @@
             ctx.fill();
 
             for (const m of circle.members) {
-              const mr = m.displayRadius + 108;
-              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.4, m.x, m.y, mr);
-              mg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.22 * alpha).toFixed(3)})`);
-              mg.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.08 * alpha).toFixed(3)})`);
+              const mr = m.displayRadius + 104;
+              const mg = ctx.createRadialGradient(m.x, m.y, m.displayRadius * 0.35, m.x, m.y, mr);
+              mg.addColorStop(0, `rgba(${r}, ${g}, ${b}, ${(0.19 * alpha).toFixed(3)})`);
+              mg.addColorStop(0.55, `rgba(${r}, ${g}, ${b}, ${(0.07 * alpha).toFixed(3)})`);
               mg.addColorStop(1, `rgba(${r}, ${g}, ${b}, 0)`);
               ctx.fillStyle = mg;
               ctx.beginPath();
               ctx.arc(m.x, m.y, mr, 0, Math.PI * 2);
               ctx.fill();
             }
+          }
+
+          // Fluid Chromatic Bridge Halos where a friend overlaps/connects 2+ circles
+          for (const n of nodes) {
+            if (n.isCenter) continue;
+            const affs = nodeAffiliations.get(n.id);
+            if (!affs || affs.length < 2) continue;
+            const c1 = affs[0];
+            const c2 = affs[1];
+            const rgb1 = hexToRgb(c1.color);
+            const rgb2 = hexToRgb(c2.color);
+            const dx = c2.cx - c1.cx;
+            const dy = c2.cy - c1.cy;
+            const len = Math.hypot(dx, dy) || 1;
+            const span = 140;
+            const ux = (dx / len) * span;
+            const uy = (dy / len) * span;
+
+            const bridgeGrad = ctx.createLinearGradient(n.x - ux, n.y - uy, n.x + ux, n.y + uy);
+            bridgeGrad.addColorStop(0, `rgba(${rgb1.r}, ${rgb1.g}, ${rgb1.b}, 0.24)`);
+            bridgeGrad.addColorStop(0.5, `rgba(${Math.round((rgb1.r + rgb2.r) / 2)}, ${Math.round((rgb1.g + rgb2.g) / 2)}, ${Math.round((rgb1.b + rgb2.b) / 2)}, 0.2)`);
+            bridgeGrad.addColorStop(1, `rgba(${rgb2.r}, ${rgb2.g}, ${rgb2.b}, 0.24)`);
+
+            const maskGrad = ctx.createRadialGradient(n.x, n.y, 12, n.x, n.y, span);
+            maskGrad.addColorStop(0, "rgba(255,255,255,1)");
+            maskGrad.addColorStop(1, "rgba(255,255,255,0)");
+
+            ctx.save();
+            ctx.fillStyle = bridgeGrad;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, span, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+          }
+
+          ctx.restore();
+
+          // Eyedropper outlines & circle labels in normal composite mode
+          for (const circle of activeCircles) {
+            if (circle.alpha <= 0.01) continue;
+            const { r, g, b } = hexToRgb(circle.color);
+            const alpha = circle.alpha;
+            ctx.save();
 
             if (eyedropperMode) {
-              ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.65 * alpha).toFixed(3)})`;
+              ctx.strokeStyle = `rgba(${r}, ${g}, ${b}, ${(0.7 * alpha).toFixed(3)})`;
               ctx.lineWidth = 2 / cam.zoom;
               ctx.setLineDash([8 / cam.zoom, 6 / cam.zoom]);
               ctx.beginPath();
@@ -2946,7 +3398,7 @@
               ctx.font = `700 12px "Space Grotesk", "Plus Jakarta Sans", sans-serif`;
               ctx.textAlign = "center";
               ctx.textBaseline = "bottom";
-              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.88 * alpha).toFixed(3)})`;
+              ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${(0.9 * alpha).toFixed(3)})`;
               ctx.fillText(circle.label.toUpperCase(), circle.cx, circle.cy - circle.radius * 0.72);
             }
             ctx.restore();
@@ -3202,19 +3654,29 @@
 
           for (const n of ordered) {
             const isHovered = hoveredNodeId === n.id;
-            const isDragged = dragNodeId === n.id;
+            const isDragged =
+              dragNodeId === n.id ||
+              (interactMode === "dragging_node" && selectedIds.has(dragNodeId) && selectedIds.has(n.id));
+            const isSelected = selectedIds.has(n.id);
+            const isFocused = focusedNodeId === n.id && performance.now() < focusedUntil;
             const isLinkSnap = linkTargetHoverId === n.id || linkSourceId === n.id;
             const scaleBoost = isDragged ? 1.09 : isHovered || isLinkSnap ? 1.05 : 1;
             const r = n.displayRadius * scaleBoost;
+            const affs = !n.isCenter ? nodeAffiliations.get(n.id) : null;
+            const isBridge = affs && affs.length >= 2;
 
             ctx.save();
 
-            if (n.isCenter || isHovered || isLinkSnap) {
-              const glowR = r * (n.isCenter ? 1.72 : 1.55);
+            if (n.isCenter || isHovered || isLinkSnap || isSelected || isFocused) {
+              const glowR = r * (n.isCenter ? 1.72 : isFocused ? 2.1 : 1.55);
               const grad = ctx.createRadialGradient(n.x, n.y, r * 0.5, n.x, n.y, glowR);
               if (n.isCenter) {
                 grad.addColorStop(0, "rgba(138, 56, 245, 0.38)");
                 grad.addColorStop(0.55, "rgba(101, 189, 241, 0.16)");
+                grad.addColorStop(1, "rgba(101, 189, 241, 0)");
+              } else if (isFocused) {
+                grad.addColorStop(0, "rgba(255, 255, 255, 0.42)");
+                grad.addColorStop(0.5, "rgba(101, 189, 241, 0.25)");
                 grad.addColorStop(1, "rgba(101, 189, 241, 0)");
               } else {
                 grad.addColorStop(0, "rgba(101, 189, 241, 0.32)");
@@ -3224,6 +3686,16 @@
               ctx.beginPath();
               ctx.arc(n.x, n.y, glowR, 0, Math.PI * 2);
               ctx.fill();
+            }
+
+            if (isSelected) {
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, r + 6, 0, Math.PI * 2);
+              ctx.strokeStyle = "rgba(101, 189, 241, 0.92)";
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 4]);
+              ctx.stroke();
+              ctx.setLineDash([]);
             }
 
             if (longPressRing && longPressRing.nodeId === n.id) {
@@ -3304,6 +3776,12 @@
             } else if (isLinkSnap) {
               ctx.strokeStyle = "#65bdf1";
               ctx.lineWidth = 2.8;
+            } else if (isBridge) {
+              const bGrad = ctx.createLinearGradient(n.x - r, n.y - r, n.x + r, n.y + r);
+              bGrad.addColorStop(0, affs[0].color);
+              bGrad.addColorStop(1, affs[1].color);
+              ctx.strokeStyle = bGrad;
+              ctx.lineWidth = isHovered || isDragged ? 3.2 : 2.5;
             } else if (isHovered || isDragged) {
               ctx.strokeStyle = "rgba(255, 255, 255, 0.85)";
               ctx.lineWidth = 2.4;
@@ -3357,6 +3835,22 @@
           drawRipplesAndPings();
           drawLinks(timeSec);
           drawNodes();
+
+          if (marqueeRect) {
+            const x = Math.min(marqueeRect.x1, marqueeRect.x2);
+            const y = Math.min(marqueeRect.y1, marqueeRect.y2);
+            const w = Math.abs(marqueeRect.x2 - marqueeRect.x1);
+            const h = Math.abs(marqueeRect.y2 - marqueeRect.y1);
+            ctx.save();
+            ctx.fillStyle = "rgba(101, 189, 241, 0.12)";
+            ctx.strokeStyle = "rgba(101, 189, 241, 0.82)";
+            ctx.lineWidth = 1.6 / cam.zoom;
+            ctx.setLineDash([6 / cam.zoom, 5 / cam.zoom]);
+            traceRoundedRect(x, y, w, h, 10 / cam.zoom);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
 
           ctx.restore();
         }
@@ -3496,6 +3990,7 @@
           circlePopoverTitle.textContent = `Circle (${circle.members.length} friends)`;
           circleLabelInput.value = circle.label || "";
           circleCustomColor.value = circle.color;
+          circleUnpinBtn.hidden = !circle.pinned;
 
           circleSwatchGrid.innerHTML = "";
           CIRCLE_PALETTE.forEach((hex) => {
@@ -3517,7 +4012,9 @@
         function applyCircleColor(key, hexColor) {
           if (!circleConfigs[key]) circleConfigs[key] = { members: [] };
           circleConfigs[key].color = hexColor;
+          circleConfigs[key].pinned = true; // Keep custom colored circles separate even when overlapping
           circleCustomColor.value = hexColor;
+          circleUnpinBtn.hidden = false;
           circleSwatchGrid.querySelectorAll(".color-swatch").forEach((el) => {
             el.classList.toggle(
               "selected",
@@ -3526,6 +4023,27 @@
           });
           computeCircles();
           saveState();
+        }
+
+        function updateSelectionUI() {
+          const count = selectedIds.size;
+          selectionCountLabel.textContent = `${count} selected`;
+          selectionBar.classList.toggle("show", count > 0);
+        }
+
+        function setSelectMode(on) {
+          selectMode = on;
+          selectModeBtn.classList.toggle("active", on);
+          if (on) {
+            setEyedropperMode(false);
+            showToast("Drag to box-select a group, or tap friends");
+          }
+        }
+
+        function clearSelection() {
+          selectedIds.clear();
+          marqueeRect = null;
+          updateSelectionUI();
         }
 
         function setEyedropperMode(on) {
@@ -3808,8 +4326,21 @@
             dragNodeId = hitNode.id;
             dragOffsetX = hitNode.x - world.x;
             dragOffsetY = hitNode.y - world.y;
+            dragAnchorWorld = { x: world.x, y: world.y };
 
-            if (e.pointerType === "touch") {
+            if (selectedIds.has(hitNode.id) && selectedIds.size > 1) {
+              groupDragSnapshots = new Map();
+              for (const id of selectedIds) {
+                const sn = nodes.find((x) => x.id === id);
+                if (sn && !sn.isCenter) {
+                  groupDragSnapshots.set(id, { x: sn.x, y: sn.y });
+                }
+              }
+            } else {
+              groupDragSnapshots = null;
+            }
+
+            if (e.pointerType === "touch" && !selectMode) {
               longPressRing = {
                 nodeId: hitNode.id,
                 startTime: performance.now(),
@@ -3821,6 +4352,7 @@
                 interactMode = "linking";
                 linkSourceId = hitNode.id;
                 dragNodeId = null;
+                groupDragSnapshots = null;
                 longPressRing = null;
                 const w = screenToWorld(p.x, p.y);
                 linkDragWorldX = w.x;
@@ -3829,6 +4361,13 @@
                 showToast(`Drag onto someone to link with ${getFirstName(hitNode.name)}`);
               }, 330);
             }
+            return;
+          }
+
+          if (selectMode || e.shiftKey) {
+            interactMode = "marquee";
+            marqueeBaseSelected = e.shiftKey ? new Set(selectedIds) : new Set();
+            marqueeRect = { x1: world.x, y1: world.y, x2: world.x, y2: world.y };
             return;
           }
 
@@ -3844,6 +4383,7 @@
 
         canvas.addEventListener("pointermove", (e) => {
           const world = screenToWorld(e.clientX, e.clientY);
+          lastMouseWorld = world;
 
           if (e.pointerType !== "touch") {
             cursorState.tx = e.clientX;
@@ -3913,6 +4453,25 @@
             }
           }
 
+          if (interactMode === "marquee" && marqueeRect) {
+            marqueeRect.x2 = world.x;
+            marqueeRect.y2 = world.y;
+            const minX = Math.min(marqueeRect.x1, marqueeRect.x2);
+            const maxX = Math.max(marqueeRect.x1, marqueeRect.x2);
+            const minY = Math.min(marqueeRect.y1, marqueeRect.y2);
+            const maxY = Math.max(marqueeRect.y1, marqueeRect.y2);
+            selectedIds.clear();
+            for (const id of marqueeBaseSelected) selectedIds.add(id);
+            for (const n of nodes) {
+              if (n.isCenter) continue;
+              if (n.x >= minX && n.x <= maxX && n.y >= minY && n.y <= maxY) {
+                selectedIds.add(n.id);
+              }
+            }
+            updateSelectionUI();
+            return;
+          }
+
           if (interactMode === "panning") {
             const wxDelta = dx / cam.zoom;
             const wyDelta = dy / cam.zoom;
@@ -3923,12 +4482,26 @@
             cam.vx = Math.max(-1800, Math.min(1800, -wxDelta * 45));
             cam.vy = Math.max(-1800, Math.min(1800, -wyDelta * 45));
           } else if (interactMode === "dragging_node" && dragNodeId) {
-            const node = nodes.find((n) => n.id === dragNodeId);
-            if (node && !node.isCenter) {
-              node.x = world.x + dragOffsetX;
-              node.y = world.y + dragOffsetY;
-              node.anchorX = node.x;
-              node.anchorY = node.y;
+            if (groupDragSnapshots && dragAnchorWorld) {
+              const gdx = world.x - dragAnchorWorld.x;
+              const gdy = world.y - dragAnchorWorld.y;
+              for (const [id, snap] of groupDragSnapshots.entries()) {
+                const gn = nodes.find((x) => x.id === id);
+                if (gn && !gn.isCenter) {
+                  gn.x = snap.x + gdx;
+                  gn.y = snap.y + gdy;
+                  gn.anchorX = gn.x;
+                  gn.anchorY = gn.y;
+                }
+              }
+            } else {
+              const node = nodes.find((n) => n.id === dragNodeId);
+              if (node && !node.isCenter) {
+                node.x = world.x + dragOffsetX;
+                node.y = world.y + dragOffsetY;
+                node.anchorX = node.x;
+                node.anchorY = node.y;
+              }
             }
           } else if (interactMode === "linking" && linkSourceId) {
             linkDragWorldX = world.x;
@@ -3977,10 +4550,17 @@
                 tapPings.push({ x: world.x, y: world.y, radius: 4, alpha: 0.7 });
               }
             }
+          } else if (interactMode === "marquee") {
+            marqueeRect = null;
+            updateSelectionUI();
           } else if (interactMode === "node_pending") {
             const node = nodes.find((n) => n.id === dragNodeId);
             if (node) {
-              if (e.pointerType !== "touch" && p.button === 2) {
+              if ((selectMode || e.shiftKey) && !node.isCenter) {
+                if (selectedIds.has(node.id)) selectedIds.delete(node.id);
+                else selectedIds.add(node.id);
+                updateSelectionUI();
+              } else if (e.pointerType !== "touch" && p.button === 2) {
                 openNodeContextMenu(node, e.clientX, e.clientY);
               } else {
                 openEditPersonModal(node);
@@ -3988,10 +4568,10 @@
             }
           } else if (interactMode === "dragging_node") {
             const node = nodes.find((n) => n.id === dragNodeId);
-            if (node) {
+            if (node && !groupDragSnapshots) {
               triggerDropRipple(node);
-              saveState();
             }
+            if (node) saveState();
           } else if (interactMode === "linking") {
             if (linkSourceId && linkTargetHoverId && linkTargetHoverId !== linkSourceId) {
               openLinkChooser(linkSourceId, linkTargetHoverId, e.clientX, e.clientY);
@@ -4004,6 +4584,9 @@
           }
 
           dragNodeId = null;
+          groupDragSnapshots = null;
+          dragAnchorWorld = null;
+          marqueeRect = null;
           linkSourceId = null;
           linkTargetHoverId = null;
           interactMode = "idle";
@@ -4321,6 +4904,263 @@
           }
           saveState();
           showToast("Reset to auto circle color");
+        });
+
+        circleSelectGroupBtn.addEventListener("click", () => {
+          const c = activeCircles.find((x) => x.key === activeCircleKey);
+          closeAllPopovers();
+          if (!c) return;
+          selectedIds.clear();
+          for (const id of c.memberIds) selectedIds.add(id);
+          updateSelectionUI();
+          showToast(`Selected ${c.memberIds.length} friends in circle`);
+        });
+
+        circleUnpinBtn.addEventListener("click", () => {
+          if (!activeCircleKey || !circleConfigs[activeCircleKey]) return;
+          delete circleConfigs[activeCircleKey].pinned;
+          closeAllPopovers();
+          computeCircles();
+          saveState();
+          showToast("Circle unpinned to auto clustering");
+        });
+
+        // Group Selection Controls
+        selectModeBtn.addEventListener("click", () => setSelectMode(!selectMode));
+        selClearBtn.addEventListener("click", () => {
+          clearSelection();
+          setSelectMode(false);
+        });
+
+        selSpaceBtn.addEventListener("click", () => {
+          if (selectedIds.size < 2) return;
+          const sel = nodes.filter((n) => selectedIds.has(n.id) && !n.isCenter);
+          let cx = 0;
+          let cy = 0;
+          for (const n of sel) {
+            cx += n.x;
+            cy += n.y;
+          }
+          cx /= sel.length;
+          cy /= sel.length;
+          for (const n of sel) {
+            const dx = n.x - cx;
+            const dy = n.y - cy;
+            const d = Math.hypot(dx, dy) || 1;
+            n.anchorX += (dx / d) * 28;
+            n.anchorY += (dy / d) * 28;
+          }
+          saveState();
+          showToast(`Spaced ${sel.length} selected friends`);
+        });
+
+        selColorBtn.addEventListener("click", () => {
+          const selNodes = nodes.filter((n) => selectedIds.has(n.id) && !n.isCenter);
+          if (selNodes.length < 2) {
+            showToast("Select at least 2 friends to form a Circle");
+            return;
+          }
+          const memberIds = selNodes.map((n) => n.id).sort();
+          const key = `pin_${hashString(memberIds.join("|")).toString(36)}`;
+          const usedColors = activeCircles.map((c) => c.color);
+          const color = pickDistinctCircleColor(key, usedColors);
+          circleConfigs[key] = {
+            members: memberIds,
+            color,
+            pinned: true,
+            label: circleConfigs[key]?.label || "",
+          };
+          computeCircles();
+          saveState();
+          const created = activeCircles.find((c) => c.key === key);
+          if (created) {
+            const pt = selColorBtn.getBoundingClientRect();
+            openCircleColorPopover(created, pt.left + pt.width / 2, pt.top);
+          }
+        });
+
+        // Search Bar Logic
+        function focusNodeOnCanvas(node) {
+          cam.vx = 0;
+          cam.vy = 0;
+          cam.targetX = node.x;
+          cam.targetY = node.y;
+          cam.targetZoom = Math.max(cam.targetZoom, 1.05);
+          focusedNodeId = node.id;
+          focusedUntil = performance.now() + 2600;
+          ripples.push({
+            x: node.x,
+            y: node.y,
+            radius: node.displayRadius,
+            maxRadius: node.displayRadius + 85,
+            alpha: 0.65,
+            color: "#65bdf1",
+            speed: 220,
+            impulseApplied: new Set(nodes.map((x) => x.id)),
+            strength: 0,
+          });
+        }
+
+        let searchActiveIdx = 0;
+        let currentSearchHits = [];
+
+        function renderSearchDropdown() {
+          const q = searchInput.value.trim().toLowerCase();
+          searchClearBtn.hidden = q.length === 0;
+
+          if (!q && document.activeElement !== searchInput) {
+            searchDropdown.classList.remove("open");
+            return;
+          }
+
+          const hits = [];
+          // Match named circles first if query matches label
+          for (const c of activeCircles) {
+            if (c.label && c.label.toLowerCase().includes(q)) {
+              hits.push({ kind: "circle", circle: c });
+            }
+          }
+
+          const sortedNodes = nodes
+            .filter((n) => n.name.toLowerCase().includes(q))
+            .sort((a, b) => {
+              const aStarts = a.name.toLowerCase().startsWith(q) ? 0 : 1;
+              const bStarts = b.name.toLowerCase().startsWith(q) ? 0 : 1;
+              if (aStarts !== bStarts) return aStarts - bStarts;
+              return a.name.localeCompare(b.name);
+            })
+            .slice(0, 12);
+
+          for (const n of sortedNodes) {
+            hits.push({ kind: "node", node: n });
+          }
+
+          currentSearchHits = hits;
+          searchActiveIdx = Math.min(searchActiveIdx, Math.max(0, hits.length - 1));
+          searchDropdown.innerHTML = "";
+
+          if (hits.length === 0) {
+            const empty = document.createElement("div");
+            empty.style.cssText = "padding: 10px; font-size: 12px; color: var(--text-soft); text-align: center";
+            empty.textContent = "No matching friends or circles";
+            searchDropdown.appendChild(empty);
+            searchDropdown.classList.add("open");
+            return;
+          }
+
+          hits.forEach((h, idx) => {
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "search-item" + (idx === searchActiveIdx ? " active" : "");
+
+            if (h.kind === "circle") {
+              const c = h.circle;
+              btn.innerHTML = `
+                <div class="search-avatar" style="background: ${c.color}; color: #060912">◎</div>
+                <div class="search-meta">
+                  <div class="search-name"></div>
+                  <div class="search-sub"></div>
+                </div>
+              `;
+              btn.querySelector(".search-name").textContent = c.label;
+              btn.querySelector(".search-sub").textContent = `Circle · ${c.members.length} friends`;
+              btn.addEventListener("click", () => {
+                cam.vx = 0;
+                cam.vy = 0;
+                cam.targetX = c.cx;
+                cam.targetY = c.cy;
+                selectedIds.clear();
+                for (const id of c.memberIds) selectedIds.add(id);
+                updateSelectionUI();
+                searchDropdown.classList.remove("open");
+                searchInput.blur();
+              });
+            } else {
+              const n = h.node;
+              const affs = nodeAffiliations.get(n.id);
+              const bridgeNote = affs && affs.length >= 2 ? " · Bridge" : affs?.[0]?.label ? ` · ${affs[0].label}` : "";
+              const peerCount = links.filter(
+                (l) => (l.a === n.id || l.b === n.id) && !(l.isAutoCenter && l.type === "friend" && l.strength === 1)
+              ).length;
+              const initials =
+                n.name
+                  .split(/\s+/)
+                  .filter(Boolean)
+                  .slice(0, 2)
+                  .map((w) => w[0].toUpperCase())
+                  .join("") || "?";
+              const pair = AVATAR_GRADIENTS[n.paletteIdx % AVATAR_GRADIENTS.length];
+              const cached = n.photo ? getCachedImage(n.photo) : null;
+              const thumbSrc = (cached && cached.croppedUrl) || n.photo;
+
+              btn.innerHTML = `
+                <div class="search-avatar" style="background: linear-gradient(135deg, ${pair[0]}, ${pair[1]})">
+                  ${thumbSrc ? `<img src="${thumbSrc}" alt="" />` : initials}
+                </div>
+                <div class="search-meta">
+                  <div class="search-name"></div>
+                  <div class="search-sub"></div>
+                </div>
+              `;
+              btn.querySelector(".search-name").textContent = n.name;
+              btn.querySelector(".search-sub").textContent = `${peerCount} ${peerCount === 1 ? "link" : "links"}${bridgeNote}`;
+              btn.addEventListener("click", () => {
+                focusNodeOnCanvas(n);
+                searchDropdown.classList.remove("open");
+                searchInput.blur();
+              });
+            }
+            searchDropdown.appendChild(btn);
+          });
+
+          searchDropdown.classList.add("open");
+        }
+
+        searchInput.addEventListener("focus", () => {
+          searchActiveIdx = 0;
+          renderSearchDropdown();
+        });
+
+        searchInput.addEventListener("input", () => {
+          searchActiveIdx = 0;
+          renderSearchDropdown();
+        });
+
+        searchInput.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (currentSearchHits.length > 0) {
+              searchActiveIdx = (searchActiveIdx + 1) % currentSearchHits.length;
+              renderSearchDropdown();
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (currentSearchHits.length > 0) {
+              searchActiveIdx = (searchActiveIdx - 1 + currentSearchHits.length) % currentSearchHits.length;
+              renderSearchDropdown();
+            }
+          } else if (e.key === "Enter") {
+            e.preventDefault();
+            const chosen = currentSearchHits[searchActiveIdx];
+            if (chosen) {
+              searchDropdown.querySelectorAll(".search-item")[searchActiveIdx]?.click();
+            }
+          } else if (e.key === "Escape") {
+            searchDropdown.classList.remove("open");
+            searchInput.blur();
+          }
+        });
+
+        searchClearBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          searchClearBtn.hidden = true;
+          searchDropdown.classList.remove("open");
+        });
+
+        document.addEventListener("pointerdown", (e) => {
+          if (!e.target.closest("#searchWrap")) {
+            searchDropdown.classList.remove("open");
+          }
         });
 
         // Person Modal + IG Fetch
@@ -4661,9 +5501,19 @@
         });
 
         document.addEventListener("keydown", (e) => {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+            return;
+          }
+
           if (e.key === "Escape") {
             if (personModalBackdrop.classList.contains("open")) {
               closePersonModalFn();
+            } else if (document.activeElement === searchInput) {
+              searchDropdown.classList.remove("open");
+              searchInput.blur();
             } else if (eyedropperMode) {
               setEyedropperMode(false);
             } else if (interactMode === "linking") {
@@ -4671,9 +5521,49 @@
               linkSourceId = null;
               linkTargetHoverId = null;
               customCursor.classList.remove("linking");
+            } else if (selectedIds.size > 0 || selectMode) {
+              clearSelection();
+              setSelectMode(false);
             } else {
               closeAllPopovers();
             }
+            return;
+          }
+
+          // Ignore single-key shortcuts while typing inside inputs or when modal is open
+          const tag = (e.target && e.target.tagName) || "";
+          if (
+            tag === "INPUT" ||
+            tag === "TEXTAREA" ||
+            e.ctrlKey ||
+            e.metaKey ||
+            e.altKey ||
+            personModalBackdrop.classList.contains("open")
+          ) {
+            return;
+          }
+
+          const k = e.key.toLowerCase();
+          if (k === "/") {
+            e.preventDefault();
+            searchInput.focus();
+            searchInput.select();
+          } else if (k === "n" || k === "a" || e.key === "+") {
+            e.preventDefault();
+            const pt = lastMouseWorld || {
+              x: cam.x + (Math.random() - 0.5) * 140,
+              y: cam.y + (Math.random() - 0.5) * 140,
+            };
+            openAddPersonModal(pt.x, pt.y);
+          } else if (k === "s") {
+            e.preventDefault();
+            setSelectMode(!selectMode);
+          } else if (k === "e") {
+            e.preventDefault();
+            setEyedropperMode(!eyedropperMode);
+          } else if (k === "0" || k === "h") {
+            e.preventDefault();
+            recenterBtn.click();
           }
         });
 
