@@ -21,6 +21,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 PORT = int(os.environ.get("IG_HELPER_PORT", "8765"))
@@ -264,33 +265,48 @@ def search_profiles(query: str, limit: int = 3) -> tuple[list[dict], str]:
             if not last_err:
                 last_err = str(exc)
 
-    # 3. Fallback: smart username candidates derived from the person's name
+    # 3. Parallel smart username permutations derived from the person's name (works without login!)
     if len(results) < limit:
         parts = ["".join(ch for ch in p.lower() if ch.isalnum()) for p in q.split() if p.strip()]
         candidates = []
         if len(parts) >= 2:
             first, last = parts[0], parts[-1]
-            candidates = [f"{first}{last}", f"{first}.{last}", f"{first}_{last}"]
+            fi = first[:1]
+            candidates = [
+                f"{first}{last}",
+                f"{first}.{last}",
+                f"{first}_{last}",
+                f"{first}{last}_",
+                f"{first}.{last}_",
+                f"{fi}{last}",
+                f"{fi}.{last}",
+                f"{last}.{first}",
+                f"{first}{last}1",
+            ]
         elif len(parts) == 1:
             base = parts[0]
-            candidates = [base, f"{base}._", f"_{base}"]
-        for cand in candidates:
-            if len(results) >= limit:
-                break
-            if not cand or cand in seen:
-                continue
-            try:
-                prof = fetch_profile(cand)
-                if prof.get("ok") and prof.get("data_url"):
-                    add_match(
-                        prof.get("username") or cand,
-                        prof.get("full_name") or cand,
-                        raw_data_url=prof["data_url"],
-                    )
-            except Exception as exc:
-                if not last_err:
-                    last_err = str(exc)
-                continue
+            candidates = [base, f"{base}._", f"_{base}", f"{base}1", f"its{base}", f"{base}.spam"]
+
+        to_probe = [c for c in dict.fromkeys(candidates) if c and c not in seen]
+        if to_probe:
+            def probe_one(cand: str):
+                try:
+                    return fetch_profile(cand)
+                except Exception as exc:
+                    return {"ok": False, "error": str(exc)}
+
+            with ThreadPoolExecutor(max_workers=6) as pool:
+                for cand, prof in zip(to_probe, pool.map(probe_one, to_probe)):
+                    if len(results) >= limit:
+                        break
+                    if prof and prof.get("ok") and prof.get("data_url"):
+                        add_match(
+                            prof.get("username") or cand,
+                            prof.get("full_name") or cand,
+                            raw_data_url=prof["data_url"],
+                        )
+                    elif prof and prof.get("error") and not last_err:
+                        last_err = prof["error"]
 
     return results[:limit], last_err
 

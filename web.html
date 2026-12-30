@@ -2666,6 +2666,15 @@
         const unmetBubbles = [];
         let outerWebRadius = 920;
         let unmetBubbleSprite = null;
+        let unmetAtlasCache = null;
+        let nodeByIdCache = new Map();
+        const staticFrameCanvas = document.createElement("canvas");
+        const staticFrameCtx = staticFrameCanvas.getContext("2d");
+        let staticFrameDirty = true;
+        let staticFrameValid = false;
+        let staticLastSig = "";
+        let lastHoverCheckMs = 0;
+        let physicsWasActive = false;
         const imageCache = new Map(); // src -> { img, loaded, error, crop, croppedUrl }
 
         const pointers = new Map();
@@ -2862,41 +2871,73 @@
           return entry;
         }
 
+        function getUnmetAtlas(baseRadius) {
+          if (unmetAtlasCache && Math.abs(unmetAtlasCache.baseRadius - baseRadius) < 60) {
+            return unmetAtlasCache;
+          }
+          const worldExtent = baseRadius + 2800;
+          const atlasScale = 0.24; // ~0.24x resolution keeps darkened blurred horizon super fast
+          const sizePx = Math.min(2048, Math.ceil(worldExtent * 2 * atlasScale));
+          const effScale = sizePx / (worldExtent * 2);
+          const ac = document.createElement("canvas");
+          ac.width = sizePx;
+          ac.height = sizePx;
+          const actx = ac.getContext("2d");
+          actx.translate(sizePx * 0.5, sizePx * 0.5);
+          actx.scale(effScale, effScale);
+
+          const spr = getUnmetBubbleSprite();
+          const img = spr.canvas;
+          for (let i = 0; i < unmetBubbles.length; i++) {
+            const b = unmetBubbles[i];
+            const dist = baseRadius + b.distOffset;
+            const bx = Math.cos(b.angle) * dist;
+            const by = Math.sin(b.angle) * dist;
+            const drawSize = (spr.size * b.r) / spr.r;
+            const half = drawSize * 0.5;
+            actx.globalAlpha = b.opacityWeight;
+            actx.drawImage(img, bx - half, by - half, drawSize, drawSize);
+          }
+
+          const entry = {
+            canvas: ac,
+            bitmap: null,
+            baseRadius,
+            worldExtent,
+          };
+          if (typeof createImageBitmap === "function") {
+            createImageBitmap(ac).then((bmp) => {
+              if (unmetAtlasCache === entry) {
+                entry.bitmap = bmp;
+                staticFrameDirty = true;
+              } else {
+                bmp.close();
+              }
+            }).catch(() => {});
+          }
+          unmetAtlasCache = entry;
+          return entry;
+        }
+
         function drawUnmetBubbles(timeSec, viewBounds) {
           if (cam.zoom >= 0.50 || unmetBubbles.length === 0) return;
           const t = Math.min(1, Math.max(0, (0.50 - cam.zoom) / 0.28));
           const masterAlpha = Math.min(0.95, t * t * (3 - 2 * t) * 0.91);
           if (masterAlpha <= 0.01) return;
 
-          const spr = getUnmetBubbleSprite();
-          const img = spr.bitmap || spr.canvas;
-          const baseRadius = Math.max(660, outerWebRadius);
           const bgMult = introAnim.active ? introAnim.bgAlpha : 1;
           if (bgMult <= 0.01) return;
 
+          const baseRadius = Math.max(660, outerWebRadius);
+          const atlas = getUnmetAtlas(baseRadius);
+          const img = atlas.bitmap || atlas.canvas;
+          const ext = atlas.worldExtent;
+          const driftX = enableAmbientWiggle ? Math.sin(timeSec * 0.16) * 14 : 0;
+          const driftY = enableAmbientWiggle ? Math.cos(timeSec * 0.13) * 14 : 0;
+
           ctx.save();
-          for (let i = 0; i < unmetBubbles.length; i++) {
-            const b = unmetBubbles[i];
-            const dist = baseRadius + b.distOffset;
-            const driftX = Math.sin(timeSec * b.speed + b.phase) * 24;
-            const driftY = Math.cos(timeSec * b.speed * 0.85 + b.phase * 1.3) * 24;
-            const bx = Math.cos(b.angle) * dist + driftX;
-            const by = Math.sin(b.angle) * dist + driftY;
-            const drawSize = (spr.size * b.r) / spr.r;
-            const half = drawSize * 0.5;
-
-            if (
-              bx + half < viewBounds.minX ||
-              bx - half > viewBounds.maxX ||
-              by + half < viewBounds.minY ||
-              by - half > viewBounds.maxY
-            ) {
-              continue;
-            }
-
-            ctx.globalAlpha = masterAlpha * b.opacityWeight * bgMult;
-            ctx.drawImage(img, bx - half, by - half, drawSize, drawSize);
-          }
+          ctx.globalAlpha = masterAlpha * bgMult;
+          ctx.drawImage(img, -ext + driftX, -ext + driftY, ext * 2, ext * 2);
           ctx.restore();
         }
 
@@ -3157,6 +3198,7 @@
 
         function recomputeNodeTargets() {
           const scores = new Map();
+          nodeByIdCache = new Map();
           for (const l of links) {
             const s = clampStrength(l.strength);
             const add = l.isAutoCenter && s === 1 && l.type === "friend" ? 0.45 : 0.65 + s * 0.25;
@@ -3165,6 +3207,7 @@
           }
           let maxDist = 420;
           for (const n of nodes) {
+            nodeByIdCache.set(n.id, n);
             const d = Math.hypot(n.anchorX || 0, n.anchorY || 0);
             if (d > maxDist) maxDist = d;
             const score = scores.get(n.id) || 0;
@@ -3183,6 +3226,7 @@
                 .join("") || "?";
           }
           outerWebRadius = Math.max(660, maxDist + 230);
+          staticFrameDirty = true;
         }
 
         function getTargetRadius(node) {
@@ -3951,6 +3995,7 @@
           activeCircles = next;
           circlesDirty = false;
           auraLayerDirty = true;
+          staticFrameDirty = true;
           lastCircleComputeMs = performance.now();
         }
 
@@ -4220,6 +4265,7 @@
               lastZoomText = zStr;
               zoomReadout.textContent = zStr;
             }
+            physicsWasActive = true;
 
             if (elapsed >= introAnim.durationMs) {
               cancelIntroAnimation();
@@ -4435,6 +4481,9 @@
               cam.vy = 0;
             }
           }
+
+          physicsWasActive = needsPhysicsStep || ripples.length > 0 || tapPings.length > 0;
+          if (physicsWasActive) staticFrameDirty = true;
 
           const camLerp = Math.min(1, dt * 16);
           cam.x += (cam.targetX - cam.x) * camLerp;
@@ -4924,9 +4973,15 @@
 
         function drawLinks(timeMs, viewBounds) {
           const timeSec = timeMs * 0.001;
-          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
-          const denseMode = links.length > 55;
+          const nodeMap = nodeByIdCache.size === nodes.length ? nodeByIdCache : new Map(nodes.map((n) => [n.id, n]));
+          const denseMode = links.length > 65;
           const batchedLowCenter = [];
+          const batchedFriend1 = [];
+          const batchedFriend2 = [];
+          const batchedFriend3 = [];
+          const batchedFamily1 = [];
+          const batchedFamily2 = [];
+          const batchedFamily3 = [];
 
           for (const l of links) {
             const a = nodeMap.get(l.a);
@@ -4949,10 +5004,8 @@
               continue;
             }
 
-            const isDefaultCenterTether =
-              touchesNoel &&
-              l.type === "friend" &&
-              clampStrength(l.strength) === 1;
+            const s = clampStrength(l.strength);
+            const isDefaultCenterTether = touchesNoel && l.type === "friend" && s === 1;
 
             const isHighlighted =
               hoveredLinkId === l.id ||
@@ -4965,9 +5018,6 @@
             }
 
             const curve = getLinkCurvePoints(a, b);
-            const p0 = { x: curve.x1, y: curve.y1 };
-            const cp = { x: curve.cx, y: curve.cy };
-            const p2 = { x: curve.x2, y: curve.y2 };
             let progress = getLinkAnimProgress(l.id, timeMs, b);
             if (introAnim.active) {
               const elapsedIntro = timeMs - introAnim.startMs;
@@ -4976,10 +5026,28 @@
               if (progress <= 0.01) continue;
             }
 
-            if (isDefaultCenterTether && !isHighlighted && progress >= 0.999) {
-              batchedLowCenter.push(curve);
-              continue;
+            if (!isHighlighted && progress >= 0.999 && l.type !== "dating") {
+              if (isDefaultCenterTether) {
+                batchedLowCenter.push(curve);
+                continue;
+              }
+              if (l.type === "friend") {
+                if (s === 1) batchedFriend1.push(curve);
+                else if (s === 2) batchedFriend2.push(curve);
+                else batchedFriend3.push(curve);
+                continue;
+              }
+              if (l.type === "family" && denseMode) {
+                if (s === 1) batchedFamily1.push(curve);
+                else if (s === 2) batchedFamily2.push(curve);
+                else batchedFamily3.push(curve);
+                continue;
+              }
             }
+
+            const p0 = { x: curve.x1, y: curve.y1 };
+            const cp = { x: curve.cx, y: curve.cy };
+            const p2 = { x: curve.x2, y: curve.y2 };
 
             if (l.type === "dating") {
               drawDatingChain(
@@ -4988,7 +5056,7 @@
                 p2,
                 a.displayRadius,
                 b.displayRadius,
-                clampStrength(l.strength),
+                s,
                 isHighlighted,
                 timeSec,
                 progress
@@ -4998,23 +5066,46 @@
             }
           }
 
+          function strokeCurveBatch(list, strokeStyle, lineWidth) {
+            if (list.length === 0) return;
+            ctx.beginPath();
+            for (let i = 0; i < list.length; i++) {
+              const c = list[i];
+              ctx.moveTo(c.x1, c.y1);
+              ctx.quadraticCurveTo(c.cx, c.cy, c.x2, c.y2);
+            }
+            ctx.strokeStyle = strokeStyle;
+            ctx.lineWidth = lineWidth;
+            ctx.stroke();
+          }
+
+          ctx.save();
+          ctx.lineCap = "round";
           if (batchedLowCenter.length > 0) {
             const centerFade = introAnim.active ? introAnim.centerLinkAlpha : 1;
             if (centerFade > 0.01) {
-              ctx.save();
-              ctx.beginPath();
-              for (let i = 0; i < batchedLowCenter.length; i++) {
-                const c = batchedLowCenter[i];
-                ctx.moveTo(c.x1, c.y1);
-                ctx.quadraticCurveTo(c.cx, c.cy, c.x2, c.y2);
-              }
-              ctx.strokeStyle = `rgba(101, 189, 241, ${(0.16 * centerFade).toFixed(3)})`;
-              ctx.lineWidth = 1.3;
-              ctx.lineCap = "round";
-              ctx.stroke();
-              ctx.restore();
+              strokeCurveBatch(batchedLowCenter, `rgba(101, 189, 241, ${(0.16 * centerFade).toFixed(3)})`, 1.3);
             }
           }
+          strokeCurveBatch(batchedFriend1, "rgba(108, 196, 244, 0.56)", 1.85);
+          if (batchedFriend2.length > 0) {
+            strokeCurveBatch(batchedFriend2, "rgba(101, 189, 241, 0.16)", 5.6);
+            strokeCurveBatch(batchedFriend2, "rgba(108, 196, 244, 0.80)", 2.8);
+          }
+          if (batchedFriend3.length > 0) {
+            strokeCurveBatch(batchedFriend3, "rgba(101, 189, 241, 0.22)", 8.8);
+            strokeCurveBatch(batchedFriend3, "rgba(125, 211, 252, 0.96)", 3.9);
+          }
+          strokeCurveBatch(batchedFamily1, "rgba(251, 191, 36, 0.56)", 1.85);
+          if (batchedFamily2.length > 0) {
+            strokeCurveBatch(batchedFamily2, "rgba(251, 191, 36, 0.16)", 5.6);
+            strokeCurveBatch(batchedFamily2, "rgba(251, 191, 36, 0.80)", 2.8);
+          }
+          if (batchedFamily3.length > 0) {
+            strokeCurveBatch(batchedFamily3, "rgba(251, 191, 36, 0.22)", 8.8);
+            strokeCurveBatch(batchedFamily3, "rgba(253, 224, 71, 0.96)", 3.9);
+          }
+          ctx.restore();
 
           if (interactMode === "linking" && linkSourceId) {
             const src = nodeMap.get(linkSourceId);
@@ -5101,7 +5192,7 @@
           const padX = Math.max(14, Math.ceil(pillW * 0.5) - r + 8);
           const padTop = 14;
           const padBottom = n.isCenter ? 14 : 30;
-          const scale = 1.5;
+          const scale = nodes.length >= 90 ? 1.15 : 1.5;
           const w = (r + padX) * 2;
           const h = r * 2 + padTop + padBottom;
           const cx = r + padX;
@@ -5237,6 +5328,7 @@
               .then((bmp) => {
                 if (n._spriteKey === key) {
                   n._spriteBitmap = bmp;
+                  staticFrameDirty = true;
                 } else {
                   bmp.close();
                 }
@@ -5353,6 +5445,29 @@
 
         function render(timeMs) {
           const timeSec = timeMs * 0.001;
+          const focusActive = focusedNodeId !== null && performance.now() < focusedUntil;
+          const hasDynamic =
+            introAnim.active ||
+            enableAmbientWiggle ||
+            physicsWasActive ||
+            Boolean(dragNodeId) ||
+            Boolean(marqueeRect) ||
+            ripples.length > 0 ||
+            tapPings.length > 0 ||
+            linkDrawAnims.size > 0 ||
+            cutTrail.length > 0 ||
+            interactMode !== "idle" ||
+            focusActive ||
+            Boolean(longPressRing);
+
+          const sceneSig = `${cam.x.toFixed(2)},${cam.y.toFixed(2)},${cam.zoom.toFixed(4)}|${hoveredNodeId || ""}|${hoveredLinkId || ""}|${selectedIds.size}|${eyedropperMode ? 1 : 0}|${showDefaultCenterLinks ? 1 : 0}|${hideAllNoelLinks ? 1 : 0}|${stateUpdatedAt}`;
+          if (!hasDynamic && !staticFrameDirty && staticFrameValid && sceneSig === staticLastSig) {
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(staticFrameCanvas, 0, 0);
+            return;
+          }
+
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
           ctx.clearRect(0, 0, vw, vh);
 
@@ -5422,6 +5537,17 @@
           }
 
           ctx.restore();
+
+          if (!hasDynamic) {
+            staticLastSig = sceneSig;
+            staticFrameDirty = false;
+            staticFrameCtx.setTransform(1, 0, 0, 1, 0, 0);
+            staticFrameCtx.clearRect(0, 0, staticFrameCanvas.width, staticFrameCanvas.height);
+            staticFrameCtx.drawImage(canvas, 0, 0);
+            staticFrameValid = true;
+          } else {
+            staticFrameValid = false;
+          }
         }
 
         function distPointToSegment(px, py, ax, ay, bx, by) {
@@ -5513,7 +5639,7 @@
         }
 
         function hitTestLink(wx, wy) {
-          const nodeMap = new Map(nodes.map((n) => [n.id, n]));
+          const nodeMap = nodeByIdCache.size === nodes.length ? nodeByIdCache : new Map(nodes.map((n) => [n.id, n]));
           const maxDistWorld = 14 / cam.zoom;
           let best = null;
           let bestDist = maxDistWorld;
@@ -5531,13 +5657,22 @@
             const a = nodeMap.get(l.a);
             const b = nodeMap.get(l.b);
             if (!a || !b) continue;
+            const pad = maxDistWorld + 28;
+            if (
+              wx < Math.min(a.x, b.x) - pad ||
+              wx > Math.max(a.x, b.x) + pad ||
+              wy < Math.min(a.y, b.y) - pad ||
+              wy > Math.max(a.y, b.y) + pad
+            ) {
+              continue;
+            }
             const c = getLinkCurvePoints(a, b);
             const p0 = { x: c.x1, y: c.y1 };
             const cp = { x: c.cx, y: c.cy };
             const p2 = { x: c.x2, y: c.y2 };
 
-            for (let s = 1; s < 16; s++) {
-              const pt = evalQuadBezier(p0, cp, p2, s / 16);
+            for (let s = 1; s < 12; s++) {
+              const pt = evalQuadBezier(p0, cp, p2, s / 12);
               const d = Math.hypot(wx - pt.x, wy - pt.y);
               if (d < bestDist) {
                 bestDist = d;
@@ -6146,15 +6281,19 @@
             cursorState.ty = e.clientY;
             cursorState.visible = true;
 
-            const hNode = hitTestNode(world.x, world.y, 4 / cam.zoom);
-            hoveredNodeId = hNode ? hNode.id : null;
-            hoveredLinkId = !hNode ? hitTestLink(world.x, world.y)?.id || null : null;
+            const nowHover = performance.now();
+            if (interactMode === "idle" && nowHover - lastHoverCheckMs >= 40) {
+              lastHoverCheckMs = nowHover;
+              const hNode = hitTestNode(world.x, world.y, 4 / cam.zoom);
+              hoveredNodeId = hNode ? hNode.id : null;
+              hoveredLinkId = !hNode ? hitTestLink(world.x, world.y)?.id || null : null;
 
-            customCursor.classList.toggle("over-node", Boolean(hNode) && interactMode !== "linking");
-            customCursor.classList.toggle(
-              "over-blank",
-              !hNode && !hoveredLinkId && interactMode === "idle" && !eyedropperMode
-            );
+              customCursor.classList.toggle("over-node", Boolean(hNode));
+              customCursor.classList.toggle(
+                "over-blank",
+                !hNode && !hoveredLinkId && !eyedropperMode
+              );
+            }
           }
 
           if (interactMode === "linking" && linkSourceId && !pointers.has(e.pointerId)) {
@@ -7406,12 +7545,27 @@
           if (cleanParts.length >= 2) {
             const f = cleanParts[0];
             const l = cleanParts[cleanParts.length - 1];
-            out.push(`${f}${l}`, `${f}.${l}`, `${f}_${l}`);
+            const fi = f.slice(0, 1);
+            out.push(
+              `${f}${l}`,
+              `${f}.${l}`,
+              `${f}_${l}`,
+              `${f}${l}_`,
+              `${f}.${l}_`,
+              `${fi}${l}`,
+              `${fi}.${l}`,
+              `${lastFirst(f, l)}`,
+              `${f}${l}1`
+            );
           } else if (cleanParts.length === 1) {
             const b = cleanParts[0];
-            out.push(b, `${b}._`, `_${b}`);
+            out.push(b, `${b}._`, `_${b}`, `${b}1`, `its${b}`);
           }
-          return Array.from(new Set(out)).slice(0, 3);
+          return Array.from(new Set(out)).slice(0, 9);
+        }
+
+        function lastFirst(f, l) {
+          return `${l}.${f}`;
         }
 
         async function applyCompressedDataUrl(rawUrl, suggestedName = "") {
@@ -7962,13 +8116,18 @@
         // 15. Resize, Boot & Firebase Auth Listener
         // ============================================================
         function handleResize() {
-          dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+          const maxDpr = nodes.length >= 90 ? 1.15 : 1.5;
+          dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
           vw = window.innerWidth;
           vh = window.innerHeight;
           canvas.width = Math.floor(vw * dpr);
           canvas.height = Math.floor(vh * dpr);
           canvas.style.width = `${vw}px`;
           canvas.style.height = `${vh}px`;
+          staticFrameCanvas.width = canvas.width;
+          staticFrameCanvas.height = canvas.height;
+          staticFrameDirty = true;
+          staticFrameValid = false;
           auraLayerCanvas.width = Math.max(1, Math.floor(vw * 0.42));
           auraLayerCanvas.height = Math.max(1, Math.floor(vh * 0.42));
           auraLayerDirty = true;
@@ -8028,6 +8187,7 @@
         loadLocalState();
         ensureCenterLinks();
         recomputeNodeTargets();
+        handleResize();
         computeCircles();
         fitCameraToWeb(true);
         if (nodes.length > 1) {
