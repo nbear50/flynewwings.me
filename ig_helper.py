@@ -12,8 +12,12 @@ Optional (if Instagram rate-limits anonymous requests):
 """
 
 import base64
+import html
 import json
 import os
+import re
+import socket
+import threading
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -111,7 +115,11 @@ def fetch_profile(username: str) -> dict:
         )
         raw_json, _ = fetch_url_bytes(
             api_url,
-            headers={"x-ig-app-id": "936619743392459", "Accept": "*/*"},
+            headers={
+                "x-ig-app-id": "936619743392459",
+                "Accept": "*/*",
+                "Referer": f"https://www.instagram.com/{clean}/",
+            },
         )
         data = json.loads(raw_json.decode("utf-8"))
         user = (data.get("data") or {}).get("user") or {}
@@ -125,7 +133,38 @@ def fetch_profile(username: str) -> dict:
                 "data_url": to_data_url(raw, ctype),
             }
     except Exception as exc:
-        last_err = f"{last_err}; fallback: {exc}"
+        last_err = f"{last_err}; api: {exc}"
+
+    # 3. Fallback to public profile HTML og:image meta tag
+    try:
+        page_url = f"https://www.instagram.com/{urllib.parse.quote(clean)}/"
+        raw_html, _ = fetch_url_bytes(
+            page_url,
+            headers={"Accept": "text/html,application/xhtml+xml", "Accept-Language": "en-US,en;q=0.9"},
+        )
+        text = raw_html.decode("utf-8", errors="ignore")
+        m_img = re.search(
+            r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
+            text,
+            flags=re.IGNORECASE,
+        ) or re.search(
+            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+            text,
+            flags=re.IGNORECASE,
+        )
+        if m_img:
+            pic_url = html.unescape(m_img.group(1))
+            m_title = re.search(r"<title>(.*?)\s*\(@", text, flags=re.IGNORECASE | re.DOTALL)
+            full_name = html.unescape(m_title.group(1)).strip() if m_title else clean
+            raw, ctype = fetch_url_bytes(pic_url)
+            return {
+                "ok": True,
+                "username": clean,
+                "full_name": full_name or clean,
+                "data_url": to_data_url(raw, ctype),
+            }
+    except Exception as exc:
+        last_err = f"{last_err}; html: {exc}"
 
     raise RuntimeError(last_err)
 
@@ -228,11 +267,13 @@ def search_profiles(query: str, limit: int = 3) -> list[dict]:
 
 class Handler(BaseHTTPRequestHandler):
     def _send_cors(self, status: int = 200, content_type: str = "application/json"):
+        origin = self.headers.get("Origin") or "*"
         self.send_response(status)
         self.send_header("Content-Type", content_type)
-        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Origin", origin)
+        self.send_header("Vary", "Origin, Access-Control-Request-Private-Network")
         self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
-        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Headers", "*")
         self.send_header("Access-Control-Allow-Private-Network", "true")
         self.end_headers()
 
@@ -248,15 +289,18 @@ class Handler(BaseHTTPRequestHandler):
         qs = urllib.parse.parse_qs(parsed.query)
 
         if parsed.path == "/health":
-            self._send_json({"ok": True, "instaloader": HAS_INSTALOADER})
+            authenticated = bool(os.environ.get("IG_USER", "").strip())
+            self._send_json({"ok": True, "instaloader": HAS_INSTALOADER, "authenticated": authenticated})
             return
 
         if parsed.path == "/ig":
             username = (qs.get("u") or [""])[0]
             try:
                 result = fetch_profile(username)
+                print(f"[ig_helper] Fetched @{result.get('username', username)}")
                 self._send_json(result)
             except Exception as exc:
+                print(f"[ig_helper] /ig error for '{username}': {exc}")
                 self._send_json({"ok": False, "error": str(exc)}, status=502)
             return
 
@@ -268,8 +312,10 @@ class Handler(BaseHTTPRequestHandler):
                 lim = 3
             try:
                 users = search_profiles(q, limit=lim)
+                print(f"[ig_helper] /search '{q}' -> {len(users)} result(s)")
                 self._send_json({"ok": True, "users": users})
             except Exception as exc:
+                print(f"[ig_helper] /search error for '{q}': {exc}")
                 self._send_json({"ok": False, "error": str(exc)}, status=502)
             return
 
@@ -279,13 +325,23 @@ class Handler(BaseHTTPRequestHandler):
         print(f"[ig_helper] {format % args}")
 
 
+class IPv6ThreadingHTTPServer(ThreadingHTTPServer):
+    address_family = socket.AF_INET6
+
+
 if __name__ == "__main__":
-    print(f"IG Helper listening on http://127.0.0.1:{PORT}")
+    print(f"IG Helper listening on http://localhost:{PORT} and http://127.0.0.1:{PORT}")
     print(f"Instaloader installed: {HAS_INSTALOADER}")
     if not HAS_INSTALOADER:
         print("Tip: run `pip install instaloader` for best Instagram HD profile pic support.")
-    server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    server_v4 = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
     try:
-        server.serve_forever()
+        server_v6 = IPv6ThreadingHTTPServer(("::1", PORT), Handler)
+        t6 = threading.Thread(target=server_v6.serve_forever, daemon=True)
+        t6.start()
+    except Exception:
+        server_v6 = None
+    try:
+        server_v4.serve_forever()
     except KeyboardInterrupt:
         print("\nStopped.")

@@ -1865,7 +1865,16 @@
           display: none;
         }
         .search-wrap {
-          max-width: 145px;
+          flex: 1 1 auto;
+          min-width: 0;
+          max-width: none;
+        }
+        .search-pill {
+          padding: 0 10px;
+          gap: 6px;
+        }
+        .search-input {
+          font-size: 12px;
         }
       }
     </style>
@@ -3347,9 +3356,9 @@
         function updateStats() {
           const pCount = nodes.length;
           const relCount = links.filter((l) => !(l.isAutoCenter && l.type === "friend" && l.strength === 1)).length;
-          const compactSearch = isTouchPrimary || vw <= 760;
+          const compactSearch = isTouchPrimary || vw <= 680;
           const nextPlaceholder = compactSearch
-            ? `Search ${pCount} people · ${relCount} links`
+            ? `Search ${pCount} people & ${relCount} links`
             : `Search ${pCount} ${pCount === 1 ? "person" : "people"} and ${relCount} ${
                 relCount === 1 ? "relationship" : "relationships"
               } with /`;
@@ -7335,11 +7344,21 @@
           updateModalPreview(personNameInput.value, "");
         });
 
-        igToggleBtn.addEventListener("click", () => {
+        igToggleBtn.addEventListener("click", async () => {
           const show = igDrawer.hidden;
           igDrawer.hidden = !show;
           igToggleBtn.classList.toggle("active", show);
-          if (show) igHandleInput.focus();
+          if (show) {
+            igHandleInput.focus();
+            const h = await tryLocalIgHelper("/health", 2500);
+            if (h && h.ok) {
+              igStatus.innerHTML = h.instaloader
+                ? `Connected to local helper (Instaloader ready) — search any name!`
+                : `Connected to local helper — install <code>instaloader</code> for best results.`;
+            } else {
+              igStatus.innerHTML = `Local helper not reachable from browser. Run <code>python ig_helper.py</code> &amp; allow Local Network access if prompted, or type a name / <b>@username</b>.`;
+            }
+          }
         });
 
         function extractIgHandle(raw) {
@@ -7390,18 +7409,23 @@
           return false;
         }
 
-        async function tryLocalIgHelper(path) {
-          const ctrl = new AbortController();
-          const timer = setTimeout(() => ctrl.abort(), 5000);
-          try {
-            const res = await fetch(`http://127.0.0.1:8765${path}`, { signal: ctrl.signal });
-            if (!res.ok) return null;
-            return await res.json();
-          } catch {
-            return null;
-          } finally {
-            clearTimeout(timer);
+        async function tryLocalIgHelper(path, timeoutMs = 18000) {
+          const hosts = ["http://localhost:8765", "http://127.0.0.1:8765"];
+          for (const base of hosts) {
+            const ctrl = new AbortController();
+            const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+            try {
+              const res = await fetch(`${base}${path}`, { signal: ctrl.signal });
+              const data = await res.json().catch(() => null);
+              if (data) return data;
+              if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
+            } catch (_) {
+              // Try next host or fall through
+            } finally {
+              clearTimeout(timer);
+            }
           }
+          return null;
         }
 
         async function fetchInstagramPfp() {
@@ -7459,6 +7483,8 @@
             });
           }
 
+          let helperErr = "";
+
           // 1. Check local Instaloader helper (python ig_helper.py) first
           if (parsed.type === "search") {
             const sRes = await tryLocalIgHelper(`/search?q=${encodeURIComponent(parsed.value)}&limit=3`);
@@ -7468,6 +7494,7 @@
               renderTopMatchList(sRes.users, true);
               return;
             }
+            if (sRes && sRes.error) helperErr = sRes.error;
 
             // Browser fallback: probe top 3 guessed handles cleanly in parallel
             const guesses = buildHandleGuesses(parsed.value);
@@ -7491,22 +7518,33 @@
             }
 
             const igSearchUrl = `https://www.instagram.com/explore/search/keyword/?q=${encodeURIComponent(parsed.value)}`;
-            igStatus.innerHTML = `Run <code>python ig_helper.py</code> on your PC for live Instagram name search, or <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">search "${parsed.value}" on IG</a>, Copy Image &amp; press <b>Ctrl+V</b> here.`;
+            if (sRes) {
+              igStatus.innerHTML = `Instagram returned 0 matches${helperErr ? ` (${helperErr})` : " — Instagram may require burner login <code>IG_USER</code>/<code>IG_PASS</code> in <code>ig_helper.py</code>"}. <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">Search "${parsed.value}" on IG</a> &amp; paste (<b>Ctrl+V</b>).`;
+            } else {
+              igStatus.innerHTML = `Browser couldn't reach <code>ig_helper.py</code> (blocked by Chrome Local Network permission or not running). <a href="${igSearchUrl}" target="_blank" rel="noopener noreferrer">Search "${parsed.value}" on IG</a>, Copy Image &amp; press <b>Ctrl+V</b>.`;
+            }
             return;
           }
 
+          let helperHandleErr = "";
+          let helperConnected = false;
           if (parsed.type === "handle") {
             const localRes = await tryLocalIgHelper(`/ig?u=${encodeURIComponent(parsed.value)}`);
-            if (localRes && localRes.ok && localRes.data_url) {
-              try {
-                if (await applyCompressedDataUrl(localRes.data_url, localRes.full_name)) {
-                  igFetchBtn.disabled = false;
-                  igFetchBtn.textContent = "Search";
-                  igStatus.textContent = `Imported HD PFP for @${localRes.username}!`;
-                  showToast(`Imported @${localRes.username}`);
-                  return;
-                }
-              } catch (_) {}
+            if (localRes) {
+              helperConnected = true;
+              if (localRes.ok && localRes.data_url) {
+                try {
+                  if (await applyCompressedDataUrl(localRes.data_url, localRes.full_name)) {
+                    igFetchBtn.disabled = false;
+                    igFetchBtn.textContent = "Search";
+                    igStatus.textContent = `Imported HD PFP for @${localRes.username}!`;
+                    showToast(`Imported @${localRes.username}`);
+                    return;
+                  }
+                } catch (_) {}
+              } else if (localRes.error) {
+                helperHandleErr = localRes.error;
+              }
             }
           }
 
@@ -7540,7 +7578,11 @@
           } else {
             const handleGuess = parsed.value.replace(/\s+/g, "");
             const profileUrl = `https://www.instagram.com/${encodeURIComponent(handleGuess)}/`;
-            igStatus.innerHTML = `Instagram blocks browser scraping without the local helper. Run <code>python ig_helper.py</code> on your PC, or <a href="${profileUrl}" target="_blank" rel="noopener noreferrer">open @${handleGuess}</a>, Copy Image &amp; press <b>Ctrl+V</b> here.`;
+            if (helperConnected) {
+              igStatus.innerHTML = `Helper error: <code>${helperHandleErr || "Instagram rate-limited anonymous lookup"}</code>. <a href="${profileUrl}" target="_blank" rel="noopener noreferrer">Open @${handleGuess}</a>, Copy Image &amp; <b>Ctrl+V</b> (or set <code>IG_USER</code>/<code>IG_PASS</code>).`;
+            } else {
+              igStatus.innerHTML = `Browser couldn't reach <code>ig_helper.py</code> (make sure it's running &amp; allow Local Network access). Or <a href="${profileUrl}" target="_blank" rel="noopener noreferrer">open @${handleGuess}</a>, Copy Image &amp; press <b>Ctrl+V</b> here.`;
+            }
           }
         }
 
