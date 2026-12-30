@@ -55,6 +55,10 @@
         -webkit-tap-highlight-color: transparent;
       }
 
+      [hidden] {
+        display: none !important;
+      }
+
       html,
       body {
         margin: 0;
@@ -905,6 +909,7 @@
       }
 
       .avatar-preview-circle {
+        position: relative;
         width: 72px;
         height: 72px;
         border-radius: 50%;
@@ -925,11 +930,20 @@
         background: #0c1222;
       }
 
+      .avatar-preview-circle span {
+        position: relative;
+        z-index: 1;
+        line-height: 1;
+      }
+
       .avatar-preview-circle img {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
         object-fit: cover;
         object-position: center center;
+        border-radius: 50%;
         display: block;
       }
 
@@ -983,6 +997,18 @@
         padding-left: 22px;
       }
 
+      .gender-chip.boy {
+        border-color: rgba(96, 165, 250, 0.42);
+        background: rgba(59, 130, 246, 0.14);
+        color: #dbeafe;
+      }
+
+      .gender-chip.girl {
+        border-color: rgba(244, 114, 182, 0.42);
+        background: rgba(236, 72, 153, 0.14);
+        color: #fce7f3;
+      }
+
       .gender-chip::before {
         content: "";
         position: absolute;
@@ -995,23 +1021,25 @@
       }
 
       .gender-chip.boy::before {
-        background: linear-gradient(135deg, #93c5fd, #2563eb);
-        box-shadow: 0 0 8px rgba(59, 130, 246, 0.65);
+        background: #60a5fa;
+        box-shadow: 0 0 8px rgba(59, 130, 246, 0.7);
       }
 
       .gender-chip.girl::before {
-        background: linear-gradient(135deg, #fbcfe8, #ec4899, #fb7185);
-        box-shadow: 0 0 8px rgba(236, 72, 153, 0.65);
+        background: #f472b6;
+        box-shadow: 0 0 8px rgba(236, 72, 153, 0.7);
       }
 
       .gender-chip.boy.active {
-        border-color: rgba(96, 165, 250, 0.72);
-        background: rgba(59, 130, 246, 0.2);
+        border-color: #60a5fa;
+        background: rgba(59, 130, 246, 0.34);
+        color: #ffffff;
       }
 
       .gender-chip.girl.active {
-        border-color: rgba(244, 114, 182, 0.75);
-        background: linear-gradient(135deg, rgba(244, 114, 182, 0.24), rgba(251, 113, 133, 0.2));
+        border-color: #f472b6;
+        background: rgba(236, 72, 153, 0.34);
+        color: #ffffff;
       }
 
       .gender-segmented {
@@ -1874,8 +1902,8 @@
       <button type="button" class="chip-btn" id="selColorBtn">Color Circle</button>
       <button type="button" class="chip-btn" id="selSpaceBtn">Space</button>
       <button type="button" class="chip-btn" id="selWebBtn">Web</button>
-      <button type="button" class="chip-btn gender-chip boy" id="selBoyBtn" title="Set selected friends to Boy (blue ring)">Boy</button>
-      <button type="button" class="chip-btn gender-chip girl" id="selGirlBtn" title="Set selected friends to Girl (pink ring)">Girl</button>
+      <button type="button" class="chip-btn gender-chip boy" id="selBoyBtn" title="Set selected friends to Man">Man</button>
+      <button type="button" class="chip-btn gender-chip girl" id="selGirlBtn" title="Set selected friends to Woman">Woman</button>
       <button type="button" class="chip-btn" id="selClearBtn">Clear</button>
     </div>
 
@@ -2114,10 +2142,10 @@
           </div>
 
           <div class="field-group" id="modalGenderGroup">
-            <label class="field-label">Outline Ring</label>
+            <label class="field-label">Gender</label>
             <div class="gender-segmented">
-              <button type="button" class="chip-btn gender-chip boy active" id="modalGenderBoyBtn">Boy (Blue Ring)</button>
-              <button type="button" class="chip-btn gender-chip girl" id="modalGenderGirlBtn">Girl (Pink Ombre)</button>
+              <button type="button" class="chip-btn gender-chip boy active" id="modalGenderBoyBtn">Man</button>
+              <button type="button" class="chip-btn gender-chip girl" id="modalGenderGirlBtn">Woman</button>
             </div>
           </div>
 
@@ -3247,7 +3275,7 @@
           }
 
           for (const m of candidates) {
-            const selfHex = getLocationColor(m.x, m.y);
+            const selfHex = getLocationColor(m.anchorX, m.anchorY);
             const nbrs = peerNeighbors.get(m.id);
             if (!nbrs || nbrs.length === 0) {
               m._webColor = selfHex;
@@ -3258,7 +3286,7 @@
             let sb = 0;
             let sw = 0;
             for (const entry of nbrs) {
-              const rgb = hexToRgb(getLocationColor(entry.node.x, entry.node.y));
+              const rgb = hexToRgb(getLocationColor(entry.node.anchorX, entry.node.anchorY));
               sr += rgb.r * entry.weight;
               sg += rgb.g * entry.weight;
               sb += rgb.b * entry.weight;
@@ -3275,7 +3303,7 @@
             const a = nodeById.get(l.a);
             const b = nodeById.get(l.b);
             if (!a || !b) continue;
-            const d = Math.hypot(b.x - a.x, b.y - a.y);
+            const d = Math.hypot(b.anchorX - a.anchorX, b.anchorY - a.anchorY);
             if (d < 70 || d > 420) continue;
             cachedLinkMidAuras.push({
               a,
@@ -3305,11 +3333,11 @@
             let wx = 0;
             let wy = 0;
             for (const m of validMembers) {
-              cx += m.x;
-              cy += m.y;
+              cx += m.anchorX;
+              cy += m.anchorY;
               const w = 1 + (peerDegree.get(m.id) || 0) * 0.45;
-              wx += m.x * w;
-              wy += m.y * w;
+              wx += m.anchorX * w;
+              wy += m.anchorY * w;
               wSum += w;
             }
             cx /= validMembers.length;
@@ -3320,7 +3348,7 @@
 
             let maxDist = 0;
             for (const m of validMembers) {
-              const d = Math.hypot(m.x - cx, m.y - cy) + m.displayRadius;
+              const d = Math.hypot(m.anchorX - cx, m.anchorY - cy) + (m._targetRadius || m.displayRadius);
               if (d > maxDist) maxDist = d;
             }
 
@@ -3339,7 +3367,7 @@
             });
           }
 
-          // 2. Build local neighborhood for remaining nodes (web-driven links + triangle/core cohesion)
+          // 2. Build local neighborhood from settled anchor positions (zero wiggle flicker!)
           const unpinned = candidates.filter((n) => !claimedByPinned.has(n.id));
           const neighborMap = new Map();
           for (const n of unpinned) neighborMap.set(n.id, new Set());
@@ -3348,7 +3376,7 @@
             for (let j = i + 1; j < unpinned.length; j++) {
               const a = unpinned[i];
               const b = unpinned[j];
-              const d = Math.hypot(a.x - b.x, a.y - b.y);
+              const d = Math.hypot(a.anchorX - b.anchorX, a.anchorY - b.anchorY);
               const linked = peerLinkedSet.has(`${a.id}|${b.id}`);
               if ((linked && d <= 340) || (!linked && d <= 155)) {
                 neighborMap.get(a.id).add(b.id);
@@ -3358,7 +3386,7 @@
           }
 
           function sharesCohesion(a, b) {
-            const d = Math.hypot(a.x - b.x, a.y - b.y);
+            const d = Math.hypot(a.anchorX - b.anchorX, a.anchorY - b.anchorY);
             if (d <= 110) return true; // Physically tight overlap
             const linked = peerLinkedSet.has(`${a.id}|${b.id}`);
             if (linked && d <= 225) return true; // Direct friend web connection pulls pair into same web circle
@@ -3401,11 +3429,11 @@
               let wx = 0;
               let wy = 0;
               for (const m of comp) {
-                cx += m.x;
-                cy += m.y;
+                cx += m.anchorX;
+                cy += m.anchorY;
                 const w = 1 + (peerDegree.get(m.id) || 0) * 0.45;
-                wx += m.x * w;
-                wy += m.y * w;
+                wx += m.anchorX * w;
+                wy += m.anchorY * w;
                 wSum += w;
               }
               cx /= comp.length;
@@ -3420,7 +3448,7 @@
 
               let maxDist = 0;
               for (const m of comp) {
-                const d = Math.hypot(m.x - cx, m.y - cy) + m.displayRadius;
+                const d = Math.hypot(m.anchorX - cx, m.anchorY - cy) + (m._targetRadius || m.displayRadius);
                 if (d > maxDist) maxDist = d;
               }
 
@@ -3447,7 +3475,7 @@
             for (const c of detected) {
               const isMember = c.memberIds.includes(n.id);
               const minToMember = c.members.reduce(
-                (best, m) => Math.min(best, Math.hypot(n.x - m.x, n.y - m.y)),
+                (best, m) => Math.min(best, Math.hypot(n.anchorX - m.anchorX, n.anchorY - m.anchorY)),
                 Infinity
               );
               const linkedToCircle = c.members.some((m) => peerLinkedSet.has(`${n.id}|${m.id}`));
@@ -3606,8 +3634,8 @@
                 if (anyGroupDrag && selectedIds.has(a.id) && selectedIds.has(b.id)) {
                   continue;
                 }
-                circlesDirty = true;
                 const overlap = minDist - dist;
+                if (overlap > 2.2) circlesDirty = true;
                 const nx = dx / dist;
                 const ny = dy / dist;
                 const force = overlap * 15;
@@ -3770,14 +3798,14 @@
 
         function getAuraSprite(hex) {
           const { r, g, b } = hexToRgb(hex);
-          const qr = Math.min(255, Math.round(r / 12) * 12);
-          const qg = Math.min(255, Math.round(g / 12) * 12);
-          const qb = Math.min(255, Math.round(b / 12) * 12);
+          const qr = Math.min(255, Math.round(r / 4) * 4);
+          const qg = Math.min(255, Math.round(g / 4) * 4);
+          const qb = Math.min(255, Math.round(b / 4) * 4);
           const key = `${qr},${qg},${qb}`;
           let sprite = auraSpriteCache.get(key);
           if (sprite) return sprite;
 
-          if (auraSpriteCache.size > 160) {
+          if (auraSpriteCache.size > 220) {
             auraSpriteCache.clear();
           }
 
@@ -3805,10 +3833,6 @@
           for (const circle of activeCircles) {
             if (circle.alpha <= 0.01) continue;
             const alpha = circle.alpha;
-
-            // Gentle fluid drift inside each circle's background field
-            const driftX = Math.sin(timeSec * 0.45 + circle.cx * 0.008) * 12;
-            const driftY = Math.cos(timeSec * 0.4 + circle.cy * 0.008) * 12;
             const outerR = circle.radius;
 
             if (
@@ -3821,21 +3845,23 @@
               ctx.globalAlpha = 0.48 * alpha;
               ctx.drawImage(
                 sprite,
-                circle.cx + driftX * 0.25 - outerR,
-                circle.cy + driftY * 0.25 - outerR,
+                circle.cx - outerR,
+                circle.cy - outerR,
                 outerR * 2,
                 outerR * 2
               );
             }
 
-            // Per-person soft background lobe using pre-baked aura sprite (zero gradient allocation!)
+            // Per-person soft background lobe anchored to anchorX/anchorY (zero wiggle flicker!)
             for (const m of circle.members) {
-              const mr = m.displayRadius + 108;
+              const ax = m.anchorX;
+              const ay = m.anchorY;
+              const mr = (m._targetRadius || m.displayRadius) + 108;
               if (
-                m.x + mr < viewBounds.minX ||
-                m.x - mr > viewBounds.maxX ||
-                m.y + mr < viewBounds.minY ||
-                m.y - mr > viewBounds.maxY
+                ax + mr < viewBounds.minX ||
+                ax - mr > viewBounds.maxX ||
+                ay + mr < viewBounds.minY ||
+                ay - mr > viewBounds.maxY
               ) {
                 continue;
               }
@@ -3843,15 +3869,15 @@
                 ? circle.color
                 : blendHex(circle.color, m._webColor || circle.color, 0.56);
               ctx.globalAlpha = 0.4 * alpha;
-              ctx.drawImage(getAuraSprite(memberHex), m.x - mr, m.y - mr, mr * 2, mr * 2);
+              ctx.drawImage(getAuraSprite(memberHex), ax - mr, ay - mr, mr * 2, mr * 2);
             }
           }
 
-          // Subtle web-strand midpoint glow bridges along peer links
+          // Subtle web-strand midpoint glow bridges anchored to peer anchor positions
           for (let i = 0; i < cachedLinkMidAuras.length; i++) {
             const lm = cachedLinkMidAuras[i];
-            const mx = (lm.a.x + lm.b.x) * 0.5;
-            const my = (lm.a.y + lm.b.y) * 0.5;
+            const mx = (lm.a.anchorX + lm.b.anchorX) * 0.5;
+            const my = (lm.a.anchorY + lm.b.anchorY) * 0.5;
             const br = lm.br;
             if (
               mx + br < viewBounds.minX ||
@@ -4890,32 +4916,40 @@
         }
 
         function updateModalPreview(name, photo) {
+          const initials =
+            (name || "")
+              .trim()
+              .split(/\s+/)
+              .filter(Boolean)
+              .slice(0, 2)
+              .map((w) => w[0].toUpperCase())
+              .join("") || "?";
+          modalAvatarInitials.textContent = initials;
+
           if (photo) {
             modalAvatarPreview.classList.add("has-photo");
             modalAvatarInitials.hidden = true;
             clearPhotoBtn.hidden = false;
             modalAvatarImg.hidden = false;
 
+            modalAvatarImg.onerror = () => {
+              modalAvatarPreview.classList.remove("has-photo");
+              modalAvatarImg.hidden = true;
+              modalAvatarInitials.hidden = false;
+            };
+
             const cached = getCachedImage(photo, (entry) => {
-              if (modalContext && modalContext.photoDataUrl === photo) {
+              if (modalContext && modalContext.photoDataUrl === photo && !entry.error) {
                 modalAvatarImg.src = entry.croppedUrl || photo;
               }
             });
             modalAvatarImg.src = (cached && cached.croppedUrl) || photo;
           } else {
             modalAvatarPreview.classList.remove("has-photo");
+            modalAvatarImg.onerror = null;
             modalAvatarImg.hidden = true;
             modalAvatarImg.removeAttribute("src");
             modalAvatarInitials.hidden = false;
-            const initials =
-              (name || "")
-                .trim()
-                .split(/\s+/)
-                .filter(Boolean)
-                .slice(0, 2)
-                .map((w) => w[0].toUpperCase())
-                .join("") || "?";
-            modalAvatarInitials.textContent = initials;
             clearPhotoBtn.hidden = true;
           }
         }
@@ -5198,7 +5232,7 @@
           cam.vx = 0;
           cam.vy = 0;
 
-          if (e.pointerType !== "touch" && e.button === 2 && e.shiftKey) {
+          if (e.pointerType !== "touch" && (e.button === 2 || (e.button === 0 && e.metaKey)) && e.shiftKey) {
             interactMode = "cutting_links";
             cutPrevWorld = { x: world.x, y: world.y };
             cutTrail = [{ x: world.x, y: world.y, t: performance.now() }];
@@ -5211,7 +5245,7 @@
           const hitNode = hitTestNode(world.x, world.y, touchSlop);
 
           if (hitNode) {
-            if (e.pointerType !== "touch" && e.button === 2) {
+            if (e.pointerType !== "touch" && (e.button === 2 || (e.button === 0 && e.metaKey))) {
               interactMode = "linking";
               linkSourceId = hitNode.id;
               linkDragWorldX = world.x;
@@ -6127,7 +6161,7 @@
             n.gender = gender;
           }
           saveState();
-          showToast(`Set ${sel.length} ${sel.length === 1 ? "friend" : "friends"} to ${gender === "girl" ? "Girl" : "Boy"}`);
+          showToast(`Set ${sel.length} ${sel.length === 1 ? "friend" : "friends"} to ${gender === "girl" ? "Woman" : "Man"}`);
         }
 
         selBoyBtn.addEventListener("click", () => applyBulkGender("boy"));
@@ -6400,6 +6434,9 @@
             const chosen = currentSearchHits[searchActiveIdx];
             if (chosen) {
               searchDropdown.querySelectorAll(".search-item")[searchActiveIdx]?.click();
+            } else {
+              searchDropdown.classList.remove("open");
+              searchInput.blur();
             }
           } else if (e.key === "Escape") {
             searchDropdown.classList.remove("open");
@@ -6780,6 +6817,30 @@
             searchInput.focus();
             searchInput.select();
             return;
+          }
+
+          if (e.key === "Enter") {
+            if (personModalBackdrop.classList.contains("open")) {
+              const activeEl = document.activeElement;
+              const skipSaveIds = new Set(["igHandleInput", "igFetchBtn", "deletePersonBtn", "cancelPersonBtn", "closePersonModal"]);
+              if (!activeEl || !skipSaveIds.has(activeEl.id)) {
+                e.preventDefault();
+                personForm.requestSubmit();
+              }
+              return;
+            }
+            const hasOpenPopover = Boolean(document.querySelector(".floating-popover.open"));
+            if (hasOpenPopover) {
+              const activeEl = document.activeElement;
+              if (activeEl === cloudChannelInput) {
+                e.preventDefault();
+                cloudApplyChannelBtn.click();
+                return;
+              }
+              e.preventDefault();
+              closeAllPopovers();
+              return;
+            }
           }
 
           if (e.key === "Escape") {
